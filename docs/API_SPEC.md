@@ -11,16 +11,28 @@
 
 FastAPI assigns `X-Request-ID`. Errors use `{"error":{"code":"...","message":"...","request_id":"..."}}`. Local CORS allows the configured `WEB_BASE_URL` for `GET`. Next.js exposes a same-origin `GET /api/status` which returns `{"status":"connected"}` or a `503 {"status":"unavailable"}` without backend internals. Worker tests use a direct task producer.
 
+## Implemented in Phase 02
+
+| Method and endpoint under `/api/v1/auth` | Purpose |
+|---|---|
+| `GET /config` | Returns `google_enabled` and the public `web_origin` configured for browser sign-in. |
+| `GET /google` | Starts Google authorization. Returns 303 or 503 when the provider is unconfigured. The requested return path is allowlisted. |
+| `GET /google/callback` | Consumes the browser-bound login transaction, validates the provider response, sets the web session cookie and returns a 303 redirect. |
+| `GET /me` | Returns own account fields, session expiry, account-level `permissions`, available portals and active organization grants. |
+| `GET /portals/{client,admin,superadmin}` | Checks the portal permission on the server, then returns the profile. |
+| `GET /organizations/{org_id}` | Requires an active membership and organization read permission. |
+| `POST /logout` and `POST /sessions/revoke` | Revoke the current session or all sessions for the account. Return 204 and clear the browser cookie. |
+| `PUT /organizations/{org_id}/members/{user_id}` | Recently signed-in SUPERADMIN with `platform:roles:manage`. Body `{"role":"CLIENT" or "ADMIN","status":"active" or "disabled"}`. Returns 204. |
+| `PATCH /accounts/{user_id}/status` | Recently signed-in SUPERADMIN with `platform:accounts:manage`. Body `{"status":"active" or "disabled"}`. Returns 204. Target must be a non-superadmin account. |
+
+Responses use `Cache-Control: no-store`. Protected operations use 401 for an absent, invalid, revoked or expired session and 403 for denied permission or request origin. Cookie-authenticated mutations require the exact configured web `Origin`. Auth throttling returns 429 with `Retry-After`. Browser sign-in, callback and session actions are forwarded by Next.js under `/api/auth`. See [operational and bootstrap instructions](AUTH_RBAC.md).
+
 ## Planned application contracts
 
 Future business endpoints use `/api/v1` and JSON UTF-8. Authenticated web sessions use secure cookies. Mobile uses an appropriate OIDC/PKCE and secure session or token design. Business routes enforce role and scope on the server. Async jobs return 202 with a job ID, and retryable uploads/imports use idempotency keys. Use cursor pagination and explicit maximum limits.
 
 | Method & endpoint | Purpose | Access |
 |---|---|---|
-| GET /auth/google | Start login | Guest |
-| GET /auth/google/callback | OIDC callback | Valid auth flow |
-| POST /auth/logout | End session | Authenticated |
-| GET /auth/me | Current account and grants | Authenticated |
 | GET /events | Allowed event list | Scoped client/admin |
 | POST /events | Create event | Admin |
 | GET/PATCH/DELETE /events/{id} | Read/update/delete | Read scoped; mutate admin |

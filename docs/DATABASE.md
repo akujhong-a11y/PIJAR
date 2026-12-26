@@ -1,19 +1,21 @@
 # Database Design
 
-Phase 01 provisions PostgreSQL and applies `0001_enable_pgvector`, which creates the `vector` extension. The migration downgrade drops the extension with `RESTRICT`. The following business schema is a logical proposal for later phases.
+Phase 01 applies `0001_enable_pgvector`. Phase 02 adds `0002_identity_and_rbac`, creating `users`, `oauth_accounts`, `sessions`, `roles`, `permissions`, `role_permissions`, `organizations`, `organization_members` and `audit_logs`. Role and permission codes are string keys. Other Phase 02 entities use UUIDs or composite keys. The Google account link uses a unique provider/subject pair, with at most one Google link per account. Sessions have unique digests, UTC expiry and revocation, and indexes for user and expiry. Memberships require valid account, organization and role references. The application role receives column-scoped grants, configured using `PIJAR_APP_USER` in the migration service. It cannot change global roles or delete audit rows.
+
+Phase 02 downgrade removes its identity tables and leaves pgvector installed. Use this downgrade only on disposable databases. Use a reviewed backup and recovery procedure before considering a downgrade on any database with user records. Remaining business tables below are the logical design for later phases.
 
 PostgreSQL + pgvector. UUID IDs, UTC timestamps, explicit FK, unique constraints, status checks. Tenant-owned entities carry org_id; event-owned entities carry event_id and org_id. Composite FKs enforce parent scope. Use soft deletion only where justified by retention; biometric removal requires actual deletion/reconciliation. Table names are canonical proposals.
 
 | Table | Key fields / relationships |
 |---|---|
-| users | id, email, display_name, status; unique normalized verified email where appropriate |
-| oauth_accounts | user_id → users, provider, provider_subject; unique(provider,subject); encrypted tokens only when needed |
-| sessions | user_id, hashed session identifier, expires_at, revoked_at |
-| roles | id, name (client/admin/superadmin) |
-| permissions | id, code unique |
-| role_permissions | role_id, permission_id, composite PK |
-| organizations | id, name, status, quota |
-| organization_members | org_id, user_id, role_id, status; unique(org_id,user_id) |
+| users | id, normalized verified email, display_name, role_code (CLIENT/SUPERADMIN), status, created_at |
+| oauth_accounts | user_id → users, provider, provider_subject, created_at. No stored provider tokens for login. |
+| sessions | id, user_id, token_digest, created_at, expires_at, revoked_at |
+| roles | code (CLIENT/ADMIN/SUPERADMIN) |
+| permissions | code |
+| role_permissions | role_code, permission_code, composite PK |
+| organizations | id, slug, name, status, created_at. Quotas are planned. |
+| organization_members | org_id, user_id, role_code (CLIENT/ADMIN), status and created_at with composite identity |
 | events | org_id, id, title, slug, status, retention_at; unique(org_id,slug) |
 | albums | org_id,event_id,id,title |
 | photos | org_id,event_id,album_id,id, original_key, thumbnail_key, sha256, dimensions, status |
@@ -29,7 +31,7 @@ PostgreSQL + pgvector. UUID IDs, UTC timestamps, explicit FK, unique constraints
 | download_logs | user_id,photo_id,event_id,org_id,at,outcome |
 | consent_records | org_id,event_id,subject_ref, scope, policy_version, granted_at, revoked_at |
 | deletion_requests | org_id,event_id,requester_id,scope,status, timestamps |
-| audit_logs | actor_id, org_id nullable for global, action, resource_ref, result, at; sanitized |
+| audit_logs | id, actor_id, subject_id, org_id, action, outcome, reason, request_id, created_at |
 | system_settings | key unique, value non-secret, changed_by |
 | storage_usage | org_id,event_id,byte_count, calculated_at |
 
@@ -40,4 +42,4 @@ Organization 1:N events, event 1:N albums, album 1:N photos, photo 1:N faces, fa
 B-tree org_id/event_id/status, FK, deduplication by hash scoped to the event, invitation token hash and job state. Use the model manifest for vector dimension and metric. Start with exact cosine and evaluate HNSW/IVFFlat after correctness tests. Define the eligible candidate set by tenant, event, subject consent and independent photo permission before ranking. Evaluate filtered recall for approximate indexes and recheck eligibility before returning results. Match the model identifier, version and dimension for every comparison. Model changes require reindexing. Any RLS adds defense in depth to server-side authorization. Cross-tenant tests are mandatory.
 
 ## Pending
-Physical schema, deletion cascade policy, storage reconciliation, global-role representation (separate explicit system permission), vector dimension, per-photo ACL representation, retention intervals and indexing strategy finalized at relevant phases.
+Business schema, deletion cascade policy, storage reconciliation, vector dimension, per-photo ACL representation, retention intervals and indexing strategy are finalized in their relevant phases.

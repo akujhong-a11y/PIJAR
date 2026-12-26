@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Phase 02 Authentication & RBAC
+
+- Added a reversible PostgreSQL identity migration for accounts, sessions, roles, permissions, tenant memberships and audit records.
+- Added Google authorization code with state, nonce and PKCE, server-side token validation, opaque revocable sessions and scoped portal checks.
+- Added auditable local SUPERADMIN bootstrap and organization membership administration. Added guarded login, profile, portal and access-denied pages.
+- The local build, PostgreSQL migration, 13 backend tests, 8 Playwright tests and 7 Phase 01 regression tests passed. Live Google sign-in and the owner bootstrap were verified locally. Phase 02 acceptance is PARTIAL pending the requested live CLIENT check and the SUPERADMIN logout and re-login sequence.
+- Verified local ADMIN provisioning for an existing Google-linked account and organization. PostgreSQL confirmed the scoped grant, session revocation and audit events. A fresh Google session opened `/admin` and was denied `/superadmin`. The isolated API and Playwright portal checks also passed.
+- Clarified account profiles by displaying global role, active portal access, organization role and membership status separately. The updated browser regression covers active and disabled memberships, portal denial and mobile accessibility.
+- Bound Google sign-in to the configured public origin, enabled explicit account selection, and added clearer OAuth restart messages and fixed audit reasons. Refined the login, access-denied and authenticated pages, with distinct role workspaces and an account menu.
+- Re-ran the acceptance suites on 2026-12-27 WIB. The build, 8 Playwright tests, 14 backend tests, 7 Phase 01 regression tests and credential audit passed. Phase 02 remains PARTIAL pending the requested live CLIENT and SUPERADMIN checks.
+
 ## Unreleased — Phase 01 core infrastructure (2026-12-26)
 
 - Added the local Next.js landing and diagnostics routes, design tokens, licensed fonts and a synthetic editorial image.

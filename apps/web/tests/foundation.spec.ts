@@ -46,14 +46,14 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
-test("routes present honest empty states", async ({ page }) => {
-  for (const route of ["/login", "/client", "/admin", "/superadmin"]) {
-    await page.goto(route);
-    await expect(page.getByText(/belum tersedia/)).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Kembali ke beranda" }),
-    ).toBeVisible();
-  }
+test("unknown pages present the empty state", async ({ page }) => {
+  await page.goto("/phase-foundation-missing-page");
+  await expect(
+    page.getByRole("heading", { name: "Halaman tidak ditemukan" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Kembali ke beranda" }),
+  ).toBeVisible();
 });
 
 test("web reports actual backend readiness and supports refresh", async ({

@@ -21,12 +21,21 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [x] Record Phase 01 acceptance as PASS with actual evidence in `PROGRESS.md`.
 
 ## Phase 02 — Authentication & RBAC
-- [ ] Obtain explicit owner approval to begin Phase 02.
-- [ ] Implement approved scope: Google OIDC, akun, sesi, organization membership dan otorisasi server.
-- [ ] Verify: Uji callback valid/invalid, expiry, CSRF, role matrix, dua tenant dan IDOR.
-- [ ] Record evidence, acceptance status and explicit next-phase approval.
+- [x] Obtain explicit owner approval to begin Phase 02.
+- [x] Implement Google OIDC, web sessions, organization membership, server-side permissions, audit and guarded portals.
+- [x] Verify controlled OAuth callbacks, expiry and revocation, CSRF, the role matrix, two-tenant isolation, browsers and Phase 01 regression.
+- [x] Record Phase 02 acceptance status and live OAuth evidence.
+- [x] Verify linked-account Google sign-in and the authorized local SUPERADMIN bootstrap, including grants and audit events.
+- [ ] Verify SUPERADMIN portal access after a live logout and Google re-login.
+- [x] Verify local ADMIN membership provisioning, organization-scoped grants, audit events and account isolation.
+- [x] Verify the provisioned ADMIN can open `/admin` and is denied `/superadmin` after a live Google sign-in.
+- [x] Distinguish global role, active portal access, organization role and membership status in the profile. Verify the display and portal access with isolated regression tests.
+- [x] Verify the local OAuth origin and callback, improve flow recovery, and give the participant, organizer, and superadmin portals distinct layouts with shared account navigation.
+- [x] Re-run the Phase 02 acceptance suites, Phase 01 regression and credential checks after the authentication and interface refinements.
+- [ ] Verify the requested live CLIENT account and confirm both privileged portals deny access.
 
 ## Phase 03 — Event & Album Management
+- [ ] Obtain explicit owner approval to begin Phase 03 after Phase 02 acceptance.
 - [ ] Implement approved scope: CRUD event/album, undangan dan event access.
 - [ ] Verify: Integration test CRUD, validasi state, invitation dan cross-tenant.
 - [ ] Record evidence, acceptance status and explicit next-phase approval.

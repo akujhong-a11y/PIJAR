@@ -8,3 +8,4 @@ Proposed baseline, pending owner review. Record status, date, context, decision,
 - [ADR-005 Phase gates](0005-phase-workflow.md)
 - [ADR-006 Phase 00 audit clarifications](0006-phase-00-audit-clarifications.md)
 - [ADR-007 Phase 01 local runtime](0007-phase-01-local-runtime.md)
+- [ADR-008 Web OIDC, sessions and permission scope](0008-web-oidc-sessions.md)

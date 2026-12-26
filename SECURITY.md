@@ -1,5 +1,9 @@
 # Security
 
-Use the Phase 01 development stack with synthetic diagnostics only. Before pilot, implement and test authorization, consent, retention, secure storage, model licenses, abuse prevention and deletion.
+Use the development stack with synthetic diagnostics and approved test accounts. Before pilot, complete the later authorization, consent, retention, storage, model licensing, abuse prevention and deletion gates.
+
+Phase 02 auth runs through the configured web origin. Keep the Google client secret in ignored local configuration. Next.js omits auth request URLs from local development access logs. Keep callback query strings, cookies, authorization codes and tokens out of other proxy logs and support reports. Disable a suspended account through the authorized account-status mechanism to revoke its sessions. For a compromised Google client secret, rotate it in Google Cloud and recreate only the API service after updating `.env`. See [auth operations](docs/AUTH_RBAC.md), [Google setup](docs/GOOGLE_INTEGRATION.md) and [Next.js logging configuration](https://nextjs.org/docs/app/api-reference/config/next-config-js/logging#incoming-requests).
+
+The 2026-12-27 WIB local acceptance audit compared seven configured values against 188 Git-visible files and inspected 11 HTTP responses and 60 minutes of API and web logs. The checked credentials and callback test marker produced zero matches in the applicable scans. The default browser origin uses loopback HTTP. HTTPS cookie attributes were verified in the isolated backend suite. Browser redirects, API authorization, tenant guards and migration rollback evidence are recorded in [VALIDATION.md](VALIDATION.md#phase-02--final-acceptance-audit).
 
 Report vulnerabilities privately to the project owner through an agreed contact (not yet configured). Provide impact, reproduction and affected version without personal images, credentials or biometric vectors. Do not publish secrets or test against real users without authorization. Rotate exposed credentials, restrict affected resources and document remediation. See docs/THREAT_MODEL.md, docs/PRIVACY.md and docs/AUTH_RBAC.md.

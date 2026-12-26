@@ -23,6 +23,8 @@ x-api-environment: &api-environment
   S3_BUCKET: ${S3_BUCKET:-pijar-private-dev}
   S3_ACCESS_KEY: ${S3_ACCESS_KEY:-pijar-app}
   S3_SECRET_KEY: ${S3_SECRET_KEY:?Run python scripts/init_dev_env.py}
+  AUTH_SESSION_SECONDS: ${AUTH_SESSION_SECONDS:-28800}
+  AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-30}
 
 services:
   web:
@@ -43,7 +45,11 @@ services:
     <<: *python-service
     networks: [edge, services]
     ports: ["127.0.0.1:${API_PORT:-8100}:8000"]
-    environment: *api-environment
+    environment:
+      <<: *api-environment
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -59,7 +65,9 @@ services:
   migrate:
     <<: *python-service
     command: [alembic, upgrade, head]
-    environment: *postgres-admin
+    environment:
+      <<: *postgres-admin
+      PIJAR_APP_USER: ${POSTGRES_USER:-pijar_app}
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -159,7 +167,7 @@ services:
       context: .
       dockerfile: services/api/Dockerfile
       target: test
-    command: [python, -m, pytest, -q, -p, no:cacheprovider, tests, integration]
+    command: [python, -m, pytest, -q, -p, no:cacheprovider, tests, integration/test_phase01.py]
     environment:
       <<: *api-environment
       APP_ENV: test
@@ -170,6 +178,43 @@ services:
       api: { condition: service_healthy }
       postgres-test: { condition: service_healthy }
       worker: { condition: service_healthy }
+    mem_limit: 512m
+
+  postgres-auth-test:
+    profiles: [test]
+    image: pgvector/pgvector:0.8.3-pg17-trixie@sha256:3a3147ccd9a0aee952bb69e1acea1eb3cc7183544185b87a662f872cfa47ae3b
+    environment:
+      <<: *postgres-admin
+      POSTGRES_DB: pijar_phase02_test
+      PIJAR_APP_USER: ${POSTGRES_USER:-pijar_app}
+      PIJAR_APP_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/init_dev_env.py}
+    networks: [services]
+    tmpfs: [/var/lib/postgresql/data]
+    volumes:
+      - ./infrastructure/database/01-app-role.sh:/docker-entrypoint-initdb.d/01-app-role.sh:ro
+    healthcheck: *postgres-health
+    mem_limit: 384m
+
+  phase02-tests:
+    profiles: [test]
+    image: pijar-phase02-tests:local
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+      target: test
+    command: [python, -m, pytest, -q, -p, no:cacheprovider, tests, integration/test_phase02.py]
+    environment:
+      <<: *api-environment
+      APP_ENV: test
+      POSTGRES_HOST: postgres-auth-test
+      POSTGRES_DB: pijar_phase02_test
+      PIJAR_APP_USER: ${POSTGRES_USER:-pijar_app}
+      PIJAR_TEST_POSTGRES_USER: ${POSTGRES_ADMIN_USER:-pijar_owner}
+      PIJAR_TEST_POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Run python scripts/init_dev_env.py}
+    networks: [services]
+    depends_on:
+      postgres-auth-test: { condition: service_healthy }
+      redis: { condition: service_healthy }
     mem_limit: 512m
 
 networks:

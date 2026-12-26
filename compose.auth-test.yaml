@@ -1,0 +1,31 @@
+services:
+  auth-browser-api:
+    profiles: [auth-browser]
+    image: pijar-python:phase01
+    networks: [edge, services]
+    environment:
+      APP_ENV: test
+      WEB_BASE_URL: http://localhost:3102
+      POSTGRES_HOST: postgres-auth-test
+      POSTGRES_DB: pijar_phase02_test
+      POSTGRES_USER: ${POSTGRES_USER:-pijar_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/init_dev_env.py}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run python scripts/init_dev_env.py}
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:-pijar-private-dev}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-pijar-app}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?Run python scripts/init_dev_env.py}
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready', timeout=6).close()"]
+      interval: 5s
+      timeout: 7s
+      retries: 8
+  auth-browser-web:
+    profiles: [auth-browser]
+    image: pijar-web:latest
+    ports: ["127.0.0.1:3102:3000"]
+    environment:
+      API_BASE_URL: http://auth-browser-api:8000/api/v1
+    networks: [edge]
+    depends_on:
+      auth-browser-api: { condition: service_healthy }

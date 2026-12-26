@@ -1,10 +1,5 @@
-import { EmptyState } from "@/components/empty-state";
+import { PortalPage } from "@/features/auth/portal-page";
 
 export default function ClientPage() {
-  return (
-    <EmptyState
-      title="Area peserta"
-      description="Galeri peserta belum tersedia."
-    />
-  );
+  return <PortalPage portal="client" />;
 }

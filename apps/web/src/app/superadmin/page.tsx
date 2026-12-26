@@ -1,10 +1,5 @@
-import { EmptyState } from "@/components/empty-state";
+import { PortalPage } from "@/features/auth/portal-page";
 
 export default function SuperadminPage() {
-  return (
-    <EmptyState
-      title="Area superadmin"
-      description="Pengelolaan platform belum tersedia."
-    />
-  );
+  return <PortalPage portal="superadmin" />;
 }

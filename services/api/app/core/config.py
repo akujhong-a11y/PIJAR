@@ -1,7 +1,7 @@
 import re
 from urllib.parse import quote, urlsplit
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -46,6 +46,33 @@ class Settings(DatabaseSettings, QueueSettings):
     s3_bucket: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
     s3_access_key: str = Field(min_length=3)
     s3_secret_key: SecretStr = Field(min_length=16)
+    google_client_id: str = ""
+    google_client_secret: SecretStr = SecretStr("")
+    google_redirect_uri: str = ""
+    auth_session_seconds: int = Field(default=28_800, ge=60, le=86_400)
+    auth_rate_limit: int = Field(default=30, ge=1, le=1000)
+
+    @property
+    def google_enabled(self) -> bool:
+        return bool(self.google_client_id)
+
+    @property
+    def oauth_callback_uri(self) -> str:
+        return f"{self.web_base_url}/api/auth/google/callback"
+
+    @property
+    def secure_cookie(self) -> bool:
+        return self.web_base_url.startswith("https://")
+
+    @model_validator(mode="after")
+    def validate_auth_configuration(self):
+        if bool(self.google_client_id) != bool(self.google_client_secret.get_secret_value()):
+            raise ValueError("Configure both Google web client fields, or leave both empty")
+        if self.google_redirect_uri and self.google_redirect_uri != self.oauth_callback_uri:
+            raise ValueError("Google callback must use the configured web origin and callback path")
+        if not self.secure_cookie and urlsplit(self.web_base_url).hostname not in {"localhost", "127.0.0.1"}:
+            raise ValueError("Use HTTPS outside loopback development")
+        return self
 
     @field_validator("app_env")
     @classmethod

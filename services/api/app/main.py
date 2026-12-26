@@ -6,18 +6,22 @@ from redis import Redis
 from redis.backoff import NoBackoff
 from redis.retry import Retry
 
+from app.api.auth import router as auth
 from app.api.health import api_v1, health
 from app.core.config import Settings
 from app.core.database import make_engine
 from app.core.http import configure_http
+from app.security.google_oidc import GoogleOIDC
 from app.services.storage import ObjectStorage
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, oidc: GoogleOIDC | None = None) -> FastAPI:
     settings = settings if settings is not None else Settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        app.state.settings = settings
+        app.state.oidc = oidc if oidc is not None else (GoogleOIDC(settings) if settings.google_enabled else None)
         app.state.engine = make_engine(settings)
         app.state.redis = Redis.from_url(
             settings.redis_url(0),
@@ -29,6 +33,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            if app.state.oidc is not None:
+                app.state.oidc.close()
             app.state.storage.close()
             app.state.redis.close()
             app.state.engine.dispose()
@@ -50,4 +56,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.include_router(health)
     app.include_router(api_v1)
+    app.include_router(auth)
     return app

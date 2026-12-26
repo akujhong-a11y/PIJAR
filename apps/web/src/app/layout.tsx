@@ -6,6 +6,7 @@ import { Aperture } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SignInLink } from "@/features/auth/sign-in-link";
 
 export const metadata: Metadata = {
   title: {
@@ -34,13 +35,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               />{" "}
               PIJAR
             </Link>
-            <nav aria-label="Navigasi utama">
+            <nav
+              aria-label="Navigasi utama"
+              className="flex items-center gap-4"
+            >
               <Link
                 href="/status"
                 className="inline-flex min-h-11 items-center text-sm font-bold underline-offset-4 hover:underline"
               >
                 Status layanan
               </Link>
+              <SignInLink />
             </nav>
           </div>
         </header>

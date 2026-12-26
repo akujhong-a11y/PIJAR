@@ -1,10 +1,5 @@
-import { EmptyState } from "@/components/empty-state";
+import { PortalPage } from "@/features/auth/portal-page";
 
 export default function AdminPage() {
-  return (
-    <EmptyState
-      title="Area penyelenggara"
-      description="Pengelolaan acara belum tersedia."
-    />
-  );
+  return <PortalPage portal="admin" />;
 }

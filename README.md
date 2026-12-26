@@ -8,7 +8,7 @@ PIJAR merupakan rancangan platform web dan mobile untuk menemukan dokumentasi pr
 - Blueprint: v1.0 (draft perencanaan, 26 Desember 2026).
 - Versi produk target: v1.0.0; pengembangan awal v0.1.0 direncanakan.
 - Phase 00 selesai dengan acceptance **PASS**, disimpan di `main` pada commit `fdd7427`. Bukti historis tersedia di [VALIDATION.md](VALIDATION.md).
-- Phase 01 selesai dengan acceptance **PASS** untuk web, API, PostgreSQL/pgvector, Redis/Celery dan MinIO lokal. Phase 02 menunggu persetujuan eksplisit. Lihat [audit akhir](PROGRESS.md).
+- Phase 01 selesai dengan acceptance **PASS** pada `9834bbe`. Audit penerimaan Phase 02 berstatus **PARTIAL**. Build lokal, tes otomatis, dan akses live ADMIN terverifikasi. Sign-in Google akun CLIENT yang diminta serta rangkaian logout dan login ulang SUPERADMIN masih terbuka. Lihat [bukti validasi](VALIDATION.md#phase-02--final-acceptance-audit) dan [audit fase](PROGRESS.md).
 
 ## Mulai di Windows / VS Code
 Prasyarat: Git, Docker Desktop dalam mode Linux/WSL2, dan Python 3.13. Untuk pengujian web di host, gunakan Node 24, npm 11 dan Chrome atau Edge.
@@ -21,6 +21,8 @@ docker compose ps --all
 ```
 
 Buka web di `http://localhost:3100`, cek koneksi API di `http://localhost:3100/status`, dan buka OpenAPI interaktif di `http://localhost:8100/api/v1/docs`. Gunakan `docker compose down` untuk menutup stack PIJAR sambil mempertahankan volume. Lihat [setup dan troubleshooting](docs/DEPLOYMENT.md) serta [perintah pengujian](docs/TESTING.md).
+
+Buka `/login` dari origin yang sama dengan `WEB_BASE_URL`. Untuk mengaktifkan login, buat Google OAuth web client dengan callback `http://localhost:3100/api/auth/google/callback`. Simpan konfigurasi di `.env` lokal. Lihat [panduan Google](docs/GOOGLE_INTEGRATION.md) dan [bootstrap serta kewenangan akun](docs/AUTH_RBAC.md).
 
 ## Dokumen utama
 - [Master blueprint](docs/MASTER_BLUEPRINT.md), [PRD](docs/PRD.md), [Roadmap](docs/ROADMAP.md)

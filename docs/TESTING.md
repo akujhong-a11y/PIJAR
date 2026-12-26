@@ -39,6 +39,35 @@ The runtime lock is generated from `services/api/requirements.in`; the test lock
 
 The original `scripts/validate_foundation.py` checks the Phase 00 artifact shape and intentionally flags runtime files. The Phase 00 evidence in [VALIDATION.md](../VALIDATION.md) remains historical. Phase 01 uses the commands above.
 
+## Phase 02 commands
+
+Keep the regular local stack available. Use the `test` profile for the migration cycle and signed Google protocol fixtures. The auth test database is a disposable PostgreSQL service with its own tmpfs and an application login. The Phase 02 suite checks login, cookie rotation, invalid state/nonce/signature/issuer/audience/expiry, email collisions, logout, revoked sessions, CSRF, redirect allowlisting, permission and tenant denial, foreign keys and account persistence. The isolated Playwright test checks that profile labels distinguish the global role, portal access and active organization grants, including exclusion of a disabled membership and accessibility at 320 px. The main API has no fixture login endpoints.
+
+```powershell
+docker compose --profile test config --quiet
+docker compose --profile test build phase01-tests phase02-tests
+docker compose --profile test run --rm phase02-tests
+docker compose up -d --build --wait --wait-timeout 180
+docker compose --profile test run --rm phase01-tests
+docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser up -d --wait auth-browser-web
+
+Push-Location apps/web
+$env:PIJAR_TEST_GOOGLE_UNCONFIGURED = '1' # Use only when the development OAuth client is unconfigured.
+$env:PIJAR_AUTH_BROWSER_URL = 'http://localhost:3102'
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run build
+npm.cmd test
+Pop-Location
+
+docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser stop auth-browser-web auth-browser-api
+docker compose --profile test stop postgres-auth-test
+```
+
+Run the Phase 02 backend suite before the isolated browser services to initialize the schema and the synthetic owner. Browser tests send random fixture values through a private subprocess pipe. Only their digests enter the test database. The browser test stack uses the real API and web images at a separate loopback port. Keep these fixtures out of the normal database. With Google credentials configured, manually verify consent, account creation, returning sign-in and logout as described in [Google setup](GOOGLE_INTEGRATION.md). Report the live result independently from fixture results.
+
+For the local live acceptance gate, match the authorized account and organization grants against read-only PostgreSQL results. For the owner, record the portal before and after logout and Google re-login. For the designated client, record the client portal and both privileged-portal denials. Correlate with `login.success`, `logout`, and `access.denied` in the audit table. Record outcomes and timestamps without copying session cookies, authorization codes or callback URLs containing query strings.
+
 ## AI evaluation
 Record artifact hash/version, dataset split and number of identities/pairs, threshold, quality rules and failures. Precision=TP/(TP+FP), Recall=TP/(TP+FN), F1=2PR/(P+R), FMR=false accepts/impostor attempts, FNMR=false rejects/genuine attempts. Define denominators and unknown/no-face handling; include ranking recall@K and error cases. Measure actual p50/p95 end-to-end search including query preprocessing, not just DB time. No simulated numbers as actual performance.
 

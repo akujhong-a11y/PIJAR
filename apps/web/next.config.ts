@@ -5,6 +5,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   devIndicators: false,
+  logging: { incomingRequests: { ignore: [/^\/api\/auth\//] } },
   experimental: { agentUpgrade: false },
 };
 

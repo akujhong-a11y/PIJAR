@@ -1,8 +1,10 @@
-# Phase 00 — Validation Evidence
+# PIJAR — Validation Evidence
+
+## Phase 00 — Historical validation evidence
 
 Date: 2026-12-26 (WIB). Workspace: `D:\pijar`. Environment: Windows build `10.0.26300.10251`, Windows PowerShell `5.1.26100.10248`. Git baseline: `master` before its first commit.
 
-## Local environment
+### Local environment
 
 | Check and command | Result | Evidence |
 |---|---|---|
@@ -15,7 +17,7 @@ Date: 2026-12-26 (WIB). Workspace: `D:\pijar`. Environment: Windows build `10.0.
 | `wsl --version`, `wsl --status`, `wsl --list --verbose` | PASS | WSL `3.0.5.0`, kernel `6.18.58.1-1`, default version `2`, distribution `docker-desktop` listed as `Stopped` at query time. All commands returned exit 0. |
 | Flutter and Android Studio | NOT RUN | Tool checks deferred to Phase 14. |
 
-## Repository and acceptance verification
+### Repository and acceptance verification
 
 | Check | Result | Evidence |
 |---|---|---|
@@ -34,3 +36,17 @@ git check-ignore -- .env.example datasets/raw/.gitkeep datasets/processed/.gitke
 ```
 
 Phase 00 acceptance is **PASS**. The [progress record](PROGRESS.md) documents closure and the separate approval gate for Phase 01.
+
+## Phase 02 — Final acceptance audit
+
+Date: 2026-12-27 WIB. Local working tree on `main` at base `9834bbe`. Acceptance is **PARTIAL**.
+
+| Validation | Status | Evidence |
+|---|---|---|
+| Production build and automated web, backend and infrastructure checks | PASS | Web build, lint, typecheck and format passed. Playwright passed 8 tests. Phase 02 Pytest passed 14 tests and Phase 01 regression passed 7 tests. The backend suite ran Alembic upgrade, downgrade and upgrade on its disposable database. The development database reported `0002_identity_and_rbac` and pgvector `0.8.3`. |
+| UI visual, accessibility and failure states | PASS | Reviewed six desktop views. A separate Chrome probe checked the six pages at 768 and 1440 px with 12 axe scans and no horizontal overflow. The Playwright suite checked 320 px. A simulated submit exercised the pending sign-in state, and a stopped isolated API exercised the login and profile error states. |
+| Google OAuth readiness | PASS | Live HTTP probes confirmed the configured web origin and callback, canonical host redirect, Google authorization redirect and S256 parameters, expected loopback cookie flags, and a safe restart when the browser has no matching flow. OAuth exchange and session controls were tested with signed fixtures. |
+| Live account acceptance | PARTIAL | The owner and organizer have active Google links and retained their intended grants. An earlier live organizer session opened `/admin` and was denied `/superadmin`. The requested client account was absent and no owner logout and re-login sequence was recorded at the audit checkpoint. |
+| Credential and asset exposure checks | PASS | Seven configured values were checked against 188 Git-visible files. Eleven public or unauthenticated HTTP responses and 60 minutes of API and web logs were scanned for applicable secrets and a synthetic callback marker. No matches were found. The only Git-visible image is the synthetic editorial asset documented in [apps/web/README.md](apps/web/README.md). |
+
+Exact commands, results and recovery steps are in the [Phase 02 progress record](PROGRESS.md).

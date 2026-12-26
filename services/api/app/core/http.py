@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.schemas.health import ErrorDetail, ErrorResponse
+from app.security.auth_errors import AuthError
 from app.services.readiness import DependencyUnavailable
 
 logger = logging.getLogger("uvicorn.error")
@@ -33,6 +34,9 @@ def configure_http(app: FastAPI) -> None:
             failure = type(exception).__name__
             response = error_response(request, 500, "internal_error", "Request failed")
         response.headers["X-Request-ID"] = request.state.request_id
+        if request.url.path.startswith("/api/v1/auth/"):
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["Referrer-Policy"] = "no-referrer"
         logger.log(
             logging.ERROR if response.status_code >= 500 else logging.INFO,
             json.dumps({
@@ -44,6 +48,10 @@ def configure_http(app: FastAPI) -> None:
             }),
         )
         return response
+
+    @app.exception_handler(AuthError)
+    async def auth_error(request: Request, exception: AuthError):
+        return error_response(request, exception.status, exception.code, exception.message, exception.headers)
 
     @app.exception_handler(DependencyUnavailable)
     async def unavailable(request: Request, _exception):

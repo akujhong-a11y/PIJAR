@@ -1,5 +1,38 @@
 # Authentication and Authorization
 
+## Phase 02 implementation
+
+| Capability | Guest | CLIENT | ADMIN membership | SUPERADMIN |
+|---|---|---|---|---|
+| Sign in and public pages | Yes | Yes | Yes | Yes |
+| Own profile and session | — | Yes | Yes | Yes |
+| Client portal | — | Yes | Yes via the base CLIENT account | — |
+| Admin portal | — | — | Active organization membership | Only with an explicit ADMIN membership |
+| Organization metadata | — | Active membership only | Active membership only | Active membership only |
+| Superadmin portal | — | — | — | Yes |
+| Change tenant membership or non-superadmin account status through the API | — | — | — | Explicit platform permission and login within 10 minutes |
+
+The session cookie contains a random opaque value. PostgreSQL stores its SHA-256 digest and a UTC expiry. FastAPI resolves account status and the actual permissions on every request. Next.js uses the backend response for each protected render. Protected responses are uncached. Browser cookie forwarding selects PIJAR cookie names. Cookies use `HttpOnly`, `SameSite=Lax`, and `Secure` with the `__Host-` prefix on HTTPS. Plain HTTP is reserved for `localhost` or `127.0.0.1` development.
+
+Redis transactions expire after ten minutes and are consumed atomically. The callback requires matching browser state, signed issuer/audience/expiry, nonce, and verified email. The provider subject identifies the account. A different subject with an existing email is denied. The authorization code exchange uses S256 PKCE. Google tokens stay in memory during the callback. New logins rotate the previous browser session. Logout invalidates the current session, and `POST /auth/sessions/revoke` invalidates all sessions for the account. Disabling an account or granting elevated access revokes existing sessions. Exact `Origin` validation protects cookie-authenticated writes. Phase 02 rate limits login starts, callbacks and session writes per direct API peer. Through the local web proxy this is a shared limit. Tune trusted ingress and per-client controls before public deployment.
+
+Organization reads are scoped by current account ID, active membership and active organization in the database query. A supplied organization UUID still needs the matching permission. Membership roles accept CLIENT or ADMIN. The application SQL account cannot update `users.role_code` or delete audit records. Audit records contain action, outcome and internal identifiers.
+
+The account page shows `role` as **Role global** and uses server-authorized `portals` for **Hak akses aktif**. Each returned organization shows its own role and **Aktif** membership status. The API includes only active memberships in active organizations. An account with a global CLIENT role and an active ADMIN membership therefore sees organizer access under **Hak akses aktif** and ADMIN under that organization's **Role organisasi**. FastAPI checks the requested portal and organization on each protected request.
+
+The authenticated account menu submits logout through the origin-checked POST endpoint. The superadmin workspace lists the actual account-level `permissions` returned by the API. Organization grants remain scoped to their own membership, with the organizer workspace showing active ADMIN memberships.
+
+### Local operator bootstrap
+
+1. Complete the [Google web client setup](GOOGLE_INTEGRATION.md) and sign into the owner account through PIJAR. Copy the ID shown on `/profile`.
+2. From the project root run `docker compose run --rm migrate python -m app.manage bootstrap-superadmin --user-id <owner-uuid>`. Use the verified owner account's identifier. The operation is audited and idempotent for the same account. It stops if another SUPERADMIN exists.
+3. Sign in again and open `/superadmin`. Bootstrap revokes the sessions that predate elevation.
+4. To provision a local organization, run `docker compose run --rm migrate python -m app.manage create-organization --slug <slug> --name "Organization name"`. To assign a reviewed existing account, run `docker compose run --rm migrate python -m app.manage set-membership --organization-id <org-uuid> --user-id <user-uuid> --role ADMIN --status active`. An ADMIN grant requires a new login. Use `--status disabled` to withdraw the membership.
+
+These commands run under the local migration operator account. The application/API does not expose the bootstrap command. Mobile authentication and secure device storage are planned for Phase 14. Event/photo permissions and retention workflows remain in their roadmap phases.
+
+## Planned product capabilities
+
 Clients, admins and superadmins sign in through Google OIDC. Unauthenticated guests can access public pages and invitation entry points in the initial release. Separate login from optional Drive authorization. Use verified provider subject as stable account link, not email alone; avoid automatic unsafe account linking. Validate issuer, audience, expiry, signature, nonce/state and PKCE as appropriate. Web sessions use secure HttpOnly SameSite cookies, expiry/revocation and CSRF protection for writes; mobile secure storage and approved native OIDC flow. Require reauth for sensitive admin changes; never trust frontend roles.
 
 | Capability | Guest | Client | Admin | Superadmin |
@@ -15,4 +48,4 @@ Clients, admins and superadmins sign in through Google OIDC. Unauthenticated gue
 | Audit | No | Own privacy activity as allowed | Own org sanitized | System sanitized |
 | Raw vectors/biometric access | No | No | No routine access | No routine access |
 
-Identity authentication is not consent or event permission. Store role grants server-side, deny by default. Client invited access and admin membership are distinct. A new Google account is client by default; admin/superadmin only explicitly provisioned by trusted operator (initial bootstrap mechanism to design Phase 02). Scope every identifier, query, job and URL to subject/tenant/event and active grant. Invitations are opaque high-entropy tokens stored hashed, limited expiry/use, revocable. An invitation link or QR does not itself authorize every image. No privilege escalation by client-provided role or organization ID. Audit actor/action/resource/time/outcome without secrets.
+Consent and event permissions are evaluated independently from login. Client invited access and admin membership are distinct. Scope every identifier, query, job and URL to subject, tenant, event and an active grant. Invitations are opaque high-entropy tokens stored hashed with expiry, use limits and revocation. Audit actor, action, resource, time and outcome.

@@ -21,6 +21,10 @@ Modular monolith API with dedicated workers rather than many services. PostgreSQ
 
 Phase 01 provisions Redis and runs one diagnostic Celery task. Phase 04 introduces ingestion jobs. Phase 05 adds licensed face indexing. See [ADR 0007](adr/0007-phase-01-local-runtime.md).
 
+## Phase 02 authentication boundary
+
+Next.js provides same-origin browser access to the explicitly forwarded login, callback and session actions. FastAPI exchanges the authorization code with Google, checks the provider signature and identity claims, and returns HttpOnly cookies through Next.js. Redis stores the one-time browser transaction and rate counters. PostgreSQL persists the account, session digest, roles, active organization memberships and audit events. Portal server components request the backend permission decision on each protected render. See [ADR 0008](adr/0008-web-oidc-sessions.md).
+
 ## Phase 01 local topology
 
 ```mermaid
