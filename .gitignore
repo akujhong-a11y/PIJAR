@@ -1,0 +1,67 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*credentials*.json
+*client_secret*.json
+# JS / Python / Flutter
+node_modules/
+.next/
+dist/
+build/
+coverage/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.dart_tool/
+.flutter-plugins*
+.gradle/
+local.properties
+# private data and model binaries
+datasets/**
+!datasets/README.md
+!datasets/raw/
+!datasets/processed/
+!datasets/evaluation/
+!datasets/raw/.gitkeep
+!datasets/processed/.gitkeep
+!datasets/evaluation/.gitkeep
+models/**
+!models/README.md
+!models/manifest.json
+uploads/
+storage/
+backups/
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.zip
+*.sql.gz
+# personal image files (allowlist curated assets only after review)
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.tiff
+*.JPG
+*.JPEG
+*.PNG
+*.WEBP
+# editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log

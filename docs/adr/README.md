@@ -1,0 +1,9 @@
+# Architecture Decision Records
+
+Proposed baseline, pending owner review. Record status, date, context, decision, alternatives, consequences and evidence when changing.
+- [ADR-001 Web-first modular architecture](0001-web-first.md)
+- [ADR-002 PostgreSQL + pgvector](0002-data.md)
+- [ADR-003 Model and scoped discovery gate](0003-ai-privacy.md)
+- [ADR-004 Google integration](0004-google.md)
+- [ADR-005 Phase gates](0005-phase-workflow.md)
+- [ADR-006 Phase 00 audit clarifications](0006-phase-00-audit-clarifications.md)

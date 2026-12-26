@@ -1,0 +1,16 @@
+# Privacy and Biometric Data Plan
+
+Planning only; not legal advice or a finding of compliance. Obtain qualified review for applicable Indonesian and other privacy requirements, including biometric processing, consent/legal basis, children, notices, controller/processor responsibilities, retention and data rights, before real event processing. Production use is gated on that review.
+
+## Data lifecycle
+- Event organizer confirms authority to upload and process images; document participant consent/appropriate basis and distinguish regular gallery from biometric indexing. Do not index unapproved subjects; supply opt-out/non-biometric access pathway.
+- Client authenticates, accesses permitted event and gives clear informed consent for submitting their own selfie. Explain purpose, limitations, expected retention and deletion.
+- Query image/vector transient only; remove after completion/error or expiry. Never reuse for training, cross-event profiling, marketing or identity verification.
+- Originals, thumbnails, face records and embeddings private with scoped access, encryption in transit/at rest, least-privilege service credentials and no raw vectors in logs.
+- Search results are candidates, not definitive identity; independent authorization per photo. Avoid surfacing unrelated lookalikes and require review for ambiguity.
+- Provide request workflows for access, correction, deletion and revocation. Deny new results and URL issuance after revocation, expire affected sessions, and remove derivatives and index entries as applicable. Verify how already issued URLs become unusable in Phase 08. A direct signed URL can remain usable until expiry if delivery has no revocation mechanism. Define the required revocation timing before choosing the delivery mechanism. Backups expire under a documented schedule and restored data is reconciled against deletions.
+
+Consent eligibility is required when indexing starts in Phase 05. Phase 06 requires active consent and query cleanup. Phase 11 hardens and verifies lifecycle controls across services, including backup and restore reconciliation.
+
+## Retention decision register
+Query data: delete on completion; proposed cleanup SLA ≤24h for failed jobs pending review. Results: short-lived session, proposed 30min pending UX/security validation. Event originals and embedding: event contract and consent, proposed configurable retention, no indefinite default; define precise policy before pilot. Audit logs: limited sanitized metadata, defined period before production. Backups: encrypted, limited retention and test restore/deletion reconciliation. All intervals proposed, not implemented. No public link equals consent. Incidents: isolate, preserve sanitized evidence, assess obligations with qualified reviewer, notify where required.
