@@ -22,6 +22,10 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
 .dart_tool/
 .flutter-plugins*
 .gradle/
@@ -58,6 +62,7 @@ backups/
 *.JPEG
 *.PNG
 *.WEBP
+!apps/web/public/pijar-event.webp
 # editor / OS
 .vscode/*
 !.vscode/extensions.json

@@ -1,3 +1,3 @@
 # Worker
 
-Phase 00 placeholder. Redis infrastructure is planned for Phase 01, ingestion jobs and their worker for Phase 04, and AI model integration for Phase 05 after licensing approval.
+Phase 01 Celery worker runs `pijar.diagnostics.worker_probe` through Redis. Use the Compose test profile to submit the task and verify its result. Ingestion jobs start in Phase 04. AI model integration begins in Phase 05 after licensing approval.

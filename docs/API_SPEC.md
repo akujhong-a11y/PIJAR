@@ -1,6 +1,19 @@
 # API Contract Draft
 
-Base /api/v1; JSON UTF-8; versioned OpenAPI generated from actual backend in Phase 01+. Authenticated web uses secure session cookie; mobile uses appropriate OIDC/PKCE and secure session/token design. All routes enforce role + scope, not frontend role labels. Standard error: {error: {code, message, request_id}} with no sensitive data. 400 invalid, 401 unauthenticated, 403 forbidden (or 404 to avoid resource enumeration), 409 conflict, 413 oversize, 422 validation, 429 rate limit, 503 transient dependency. Async jobs return 202 with job_id; idempotency keys on retryable uploads/imports. Cursor pagination and explicit max limits.
+## Implemented in Phase 01
+
+| Route | Behavior |
+|---|---|
+| `GET /health/live` | `200 {"status":"ok"}` when the application process can respond. |
+| `GET /health/ready` | `200 {"status":"ok"}` after PostgreSQL/pgvector, Redis and the configured bucket respond. Returns a generic `503` on dependency failure. |
+| `GET /api/v1/health` | Versioned readiness contract used by the Next.js server. |
+| `GET /api/v1/openapi.json` and `GET /api/v1/docs` | Generated schema and development interactive docs. |
+
+FastAPI assigns `X-Request-ID`. Errors use `{"error":{"code":"...","message":"...","request_id":"..."}}`. Local CORS allows the configured `WEB_BASE_URL` for `GET`. Next.js exposes a same-origin `GET /api/status` which returns `{"status":"connected"}` or a `503 {"status":"unavailable"}` without backend internals. Worker tests use a direct task producer.
+
+## Planned application contracts
+
+Future business endpoints use `/api/v1` and JSON UTF-8. Authenticated web sessions use secure cookies. Mobile uses an appropriate OIDC/PKCE and secure session or token design. Business routes enforce role and scope on the server. Async jobs return 202 with a job ID, and retryable uploads/imports use idempotency keys. Use cursor pagination and explicit maximum limits.
 
 | Method & endpoint | Purpose | Access |
 |---|---|---|

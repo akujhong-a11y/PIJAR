@@ -15,12 +15,13 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [x] Close Phase 00 acceptance on the local audit and external packaging evidence.
 
 ## Phase 01 — Core Infrastructure
-- [ ] Obtain explicit owner approval to begin Phase 01.
-- [ ] Implement approved scope: Bootstrap Next.js, FastAPI, PostgreSQL/pgvector, Redis, MinIO dan Compose development.
-- [ ] Verify: Smoke test Compose, migrasi up/down di DB disposable, lint/typecheck dan startup.
-- [ ] Record evidence, acceptance status and explicit next-phase approval.
+- [x] Obtain explicit owner approval to begin Phase 01.
+- [x] Implement approved scope: Bootstrap Next.js, FastAPI, PostgreSQL/pgvector, Redis/Celery diagnostic task, MinIO and development Compose.
+- [x] Verify Compose startup, clean builds, disposable migrations, database persistence, actual task execution, private storage, web/API integration, and frontend, backend and integration tests.
+- [x] Record Phase 01 acceptance as PASS with actual evidence in `PROGRESS.md`.
 
 ## Phase 02 — Authentication & RBAC
+- [ ] Obtain explicit owner approval to begin Phase 02.
 - [ ] Implement approved scope: Google OIDC, akun, sesi, organization membership dan otorisasi server.
 - [ ] Verify: Uji callback valid/invalid, expiry, CSRF, role matrix, dua tenant dan IDOR.
 - [ ] Record evidence, acceptance status and explicit next-phase approval.

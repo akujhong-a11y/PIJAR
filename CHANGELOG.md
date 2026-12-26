@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Phase 01 core infrastructure (2026-12-26)
+
+- Added the local Next.js landing and diagnostics routes, design tokens, licensed fonts and a synthetic editorial image.
+- Added FastAPI health and OpenAPI, scoped development credentials, pgvector migration, a Redis/Celery diagnostic worker, and private MinIO storage.
+- Added development Compose, npm and Python locks, local credential initialization, and verification for web, API, migrations, jobs, object storage and persistence.
+- Corrected keyboard skip-link placement after mobile accessibility testing. Verified responsive layout and live/offline API status on the production web image.
+- Closed Phase 01 with acceptance PASS after the complete Compose build, health checks, real integration tests and credential audit. Phase 02 approval remains pending. See `PROGRESS.md` for evidence and ADR 0007 for runtime decisions.
+
 ## Unreleased — Phase 00 final acceptance audit (2026-12-26)
 
 - Ran the Windows environment audit, structural validator and Git ignore checks. Docker client, engine and Compose responded.

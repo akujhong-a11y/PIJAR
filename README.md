@@ -7,16 +7,20 @@ PIJAR merupakan rancangan platform web dan mobile untuk menemukan dokumentasi pr
 ## Status
 - Blueprint: v1.0 (draft perencanaan, 26 Desember 2026).
 - Versi produk target: v1.0.0; pengembangan awal v0.1.0 direncanakan.
-- Phase 00 — Project Foundation selesai dengan acceptance **PASS**. Phase 01 menunggu persetujuan eksplisit pemilik. Lihat [hasil audit](PROGRESS.md) dan [bukti validasi](VALIDATION.md).
-- Belum ada aplikasi runnable, dependency, database, model weights, akun Google Cloud, dataset, atau deployment.
+- Phase 00 selesai dengan acceptance **PASS**, disimpan di `main` pada commit `fdd7427`. Bukti historis tersedia di [VALIDATION.md](VALIDATION.md).
+- Phase 01 selesai dengan acceptance **PASS** untuk web, API, PostgreSQL/pgvector, Redis/Celery dan MinIO lokal. Phase 02 menunggu persetujuan eksplisit. Lihat [audit akhir](PROGRESS.md).
 
 ## Mulai di Windows / VS Code
-1. Buka folder `pijar` (folder berisi README ini). Ekstrak arsip dahulu jika starter diterima sebagai ZIP.
-2. Buka terminal PowerShell: `git init` (hanya bila bukan repository Git); `code .`.
-3. Cek tool: `git --version`, `node --version`, `python --version`, `docker --version`, `docker compose version`, `wsl --status` (opsional sesuai OS). Jangan install Flutter dahulu bila hanya mengerjakan web.
-4. Jalankan `python scripts/validate_foundation.py` (Python 3.9+; standar library saja).
-5. Buka Codex di workspace ini, salin isi PROMPT.md; minta audit Phase 00, bukan menulis ulang dokumen tanpa alasan.
-6. Setelah review pengguna, pemilik dapat membuat checkpoint Git secara manual. Jalankan `git status --short --untracked-files=all`, tinjau isi file, stage file yang disetujui, lalu periksa `git diff --cached` sebelum commit awal.
+Prasyarat: Git, Docker Desktop dalam mode Linux/WSL2, dan Python 3.13. Untuk pengujian web di host, gunakan Node 24, npm 11 dan Chrome atau Edge.
+
+```powershell
+python scripts/init_dev_env.py
+docker compose config --quiet
+docker compose up -d --build --wait --wait-timeout 180
+docker compose ps --all
+```
+
+Buka web di `http://localhost:3100`, cek koneksi API di `http://localhost:3100/status`, dan buka OpenAPI interaktif di `http://localhost:8100/api/v1/docs`. Gunakan `docker compose down` untuk menutup stack PIJAR sambil mempertahankan volume. Lihat [setup dan troubleshooting](docs/DEPLOYMENT.md) serta [perintah pengujian](docs/TESTING.md).
 
 ## Dokumen utama
 - [Master blueprint](docs/MASTER_BLUEPRINT.md), [PRD](docs/PRD.md), [Roadmap](docs/ROADMAP.md)
@@ -28,6 +32,6 @@ PIJAR merupakan rancangan platform web dan mobile untuk menemukan dokumentasi pr
 - [Agent rules](AGENTS.md), [Master prompt](PROMPT.md), [Tasks](TASKS.md), [Progress](PROGRESS.md), [Security](SECURITY.md)
 
 ## Repository
-`apps/web` dan `apps/mobile` untuk UI; `services/api` dan `services/ai-worker` untuk backend; `packages` untuk kontrak bersama; `infrastructure` untuk konfigurasi; `tests` untuk pengujian sistem. Semua folder runtime hanya placeholder Phase 00. File Compose dan manifest dependency baru dibuat pada phase yang relevan.
+`apps/web` berisi Next.js, `services/api` berisi FastAPI dan migrasi, `services/ai-worker` berisi worker diagnostik, `infrastructure` berisi inisialisasi layanan, dan `tests` berisi pengujian lintas layanan. `apps/mobile` dan area fitur fase berikutnya tetap berupa placeholder.
 
 Hak distribusi: belum dipilih lisensi repository; jangan menganggap kode maupun bobot model memiliki lisensi open-source tertentu. Brand, domain serta nama aplikasi belum diverifikasi.

@@ -1,4 +1,6 @@
-# Database Design (logical; no migrations yet)
+# Database Design
+
+Phase 01 provisions PostgreSQL and applies `0001_enable_pgvector`, which creates the `vector` extension. The migration downgrade drops the extension with `RESTRICT`. The following business schema is a logical proposal for later phases.
 
 PostgreSQL + pgvector. UUID IDs, UTC timestamps, explicit FK, unique constraints, status checks. Tenant-owned entities carry org_id; event-owned entities carry event_id and org_id. Composite FKs enforce parent scope. Use soft deletion only where justified by retention; biometric removal requires actual deletion/reconciliation. Table names are canonical proposals.
 

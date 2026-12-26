@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f7f5ef;
+  --color-primary: #242923;
+  --color-accent: #b77c42;
+  --color-accent-ink: #825028;
+  --color-muted: #77776d;
+  --color-support: #595b50;
+  --color-border: #dedad0;
+  --color-surface: #ffffff;
+  --font-sans: "Manrope Variable", Arial, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+}
+
+html {
+  min-width: 0;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-primary);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  top: 5.25rem;
+  inset-inline-start: 1rem;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  background: var(--color-canvas);
+  padding-inline: 0.75rem;
+  transform: translateY(-200vh);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.shell {
+  width: min(calc(100% - clamp(2.5rem, 9vw, 9rem)), 86rem);
+  margin-inline: auto;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.21em;
+  min-height: 44px;
+}
+
+.hero {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  padding-block: clamp(2.25rem, 6.5vw, 6.25rem) clamp(2.75rem, 6vw, 5rem);
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 6.45vw, 7.2rem);
+  font-weight: 470;
+  letter-spacing: -0.062em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.hero-title em {
+  color: var(--color-accent-ink);
+}
+
+.photo-frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #e8e0ce;
+}
+
+.photo-frame img {
+  object-fit: cover;
+}
+
+.feature-strip {
+  display: grid;
+  gap: 1.25rem;
+  border-top: 1px solid var(--color-border);
+  padding-block: 2rem 3.25rem;
+}
+
+@media (min-width: 54rem) {
+  .hero {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  }
+  .feature-strip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .feature-strip > :last-child {
+    padding-left: 2rem;
+    border-left: 1px solid var(--color-border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

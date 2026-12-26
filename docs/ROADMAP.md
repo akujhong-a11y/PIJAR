@@ -14,7 +14,7 @@ Canonical phase list. Each phase requires explicit approval to begin. Tests must
 
 ## Phase 01 — Core Infrastructure
 
-**Scope:** Bootstrap Next.js, FastAPI, PostgreSQL/pgvector, Redis, MinIO dan Compose development.
+**Scope:** Bootstrap Next.js, FastAPI, PostgreSQL/pgvector, Redis, Celery dengan satu tugas diagnostik, MinIO dan Compose development.
 
 **Acceptance criteria:** Build bersih, health check, migrasi awal, konektivitas antar layanan; secrets di luar Git.
 

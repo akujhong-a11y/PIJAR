@@ -19,7 +19,24 @@ flowchart TD
 ```
 Modular monolith API with dedicated workers rather than many services. PostgreSQL and pgvector are one database. AI and file processing never run on the browser main thread. Web and mobile share API contracts.
 
-Phase 01 provisions Redis infrastructure. Phase 04 introduces ingestion jobs and their worker. Phase 05 adds licensed face indexing.
+Phase 01 provisions Redis and runs one diagnostic Celery task. Phase 04 introduces ingestion jobs. Phase 05 adds licensed face indexing. See [ADR 0007](adr/0007-phase-01-local-runtime.md).
+
+## Phase 01 local topology
+
+```mermaid
+flowchart LR
+  Local[Local browser] -->|3100| Web[Next.js]
+  Local -->|8100| API[FastAPI]
+  Web -->|server-side health request| API
+  API --> PG[(PostgreSQL + pgvector)]
+  API --> Cache[(Redis)]
+  API --> Store[(Private MinIO bucket)]
+  Producer[Test task producer] --> Cache
+  Cache --> Worker[Celery worker]
+  Worker --> Cache
+```
+
+Compose owns the `pijar` namespace. `web` and `api` share the edge network. The API also joins the internal services network with PostgreSQL, Redis and MinIO. Only web and API bind to the host, on loopback. `migrate` enables pgvector, and `storage-init` provisions a private bucket and its restricted application identity. The API uses a separate database login from the migration role. Redis stores transient task and result data in separate logical databases. Phase 01 uses no durable business job records.
 
 ## Boundaries
 Web: SSR/public pages, authenticated layouts, accessible components, client state. API: auth, organizations, event/album, photos, import, jobs, search, privacy, audit and health. Worker: bounded ingestion, extraction, thumbnails, detection, licensed embeddings and search jobs when necessary. Redis only transient queue/cache; database is source of job truth. Storage original/thumbnail keys are private, signed only after authorization. Database enforces foreign keys/tenant scope; all queries apply organization/event/ACL constraints.
@@ -31,4 +48,4 @@ Upload creates batch and job with idempotency key â†’ staging private storage â†
 Health endpoints distinguish process liveness/dependency readiness. Structured logs contain request/job identifiers, status and durations only, never secrets or biometric payloads. Metrics on jobs, latency, DB, storage. CPU inference baseline, horizontal workers if validated. Backups include relational DB and objects with deletion reconciliation, recovery tested before production.
 
 ## Repository boundaries
-apps/web/src/{app,components,features,hooks,lib,services,styles,types}; apps/mobile/{lib/core,lib/features,lib/shared,test}; services/api/{app,alembic,tests}; services/ai-worker/{worker,tests}; packages/{ui,contracts,config}; tests/{integration,e2e,performance,security}; infrastructure/{docker,nginx,database,monitoring,deployment}. Placeholders only until phase approval. Share contracts, not cross-language UI source.
+apps/web/src/{app,components,features,hooks,lib,services,styles,types}; apps/mobile/{lib/core,lib/features,lib/shared,test}; services/api/{app,alembic,tests}; services/ai-worker/{worker,tests}; packages/{ui,contracts,config}; tests/{integration,e2e,performance,security}; infrastructure/{docker,nginx,database,monitoring,deployment}. Only Phase 01 components are active. Share API contracts across clients.
