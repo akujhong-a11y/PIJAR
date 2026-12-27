@@ -2,12 +2,7 @@
 
 import type { EventInfo } from "./catalog-http";
 import { Field, fieldClass } from "./catalog-controls";
-
-export const eventLabels: Record<EventInfo["status"], string> = {
-  draft: "Draf",
-  published: "Terbit",
-  archived: "Arsip",
-};
+import { eventLabels } from "./event-status";
 
 export function eventFields(form: FormData) {
   return {

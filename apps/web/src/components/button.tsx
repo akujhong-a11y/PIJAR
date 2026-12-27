@@ -1,7 +1,7 @@
 import { Slot } from "@radix-ui/react-slot";
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "quiet";
+type Variant = "primary" | "secondary" | "quiet" | "danger";
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   asChild?: boolean;
   variant?: Variant;
@@ -12,6 +12,7 @@ const variants: Record<Variant, string> = {
   primary: "border-primary bg-primary text-surface hover:bg-support",
   secondary: "border-control bg-surface text-primary hover:bg-paper",
   quiet: "border-transparent text-primary hover:bg-paper",
+  danger: "border-danger-ink bg-danger-ink text-surface hover:bg-primary",
 };
 
 export function Button({

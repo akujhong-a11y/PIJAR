@@ -117,7 +117,9 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [x] Record the scope approved for 08C and defer workspace refinement to a proposal under 08D. [ADR 0014](docs/adr/0014-phase-08c-public-and-auth-order.md)
 - [x] Implement public and account presentation for 08C with the approved editorial asset, status and recovery patterns. [Design system](docs/DESIGN_SYSTEM.md#phase-08c--editorial-public-and-account-pages)
 - [x] Verify 08C regression, responsive behavior, accessibility checks and local runtime. Distinguish automated and fixture results from live Google testing. [Evidence](VALIDATION.md#phase-08c--public-and-authentication-redesign)
-- [ ] Obtain explicit approval for 08D before reorganizing workspace operations.
+- [x] Record explicit approval for the Admin and Superadmin scope in 08D, with Client redesign deferred. [ADR 0015](docs/adr/0015-phase-08d-admin-workspace-boundary.md)
+- [x] Deliver and validate the 08D workspace shell, scoped overview and event-to-album, photo, invitation and import workflows. [Evidence](VALIDATION.md#phase-08d--admin-and-superadmin-workspaces)
+- [ ] Obtain explicit approval before implementing the Client presentation in Phase 08E.
 - [ ] Implement approved scope: Galeri hasil, detail, favorites, preview dan download.
 - [ ] Verify: Playwright pada desktop/mobile, keyboard, expiry link, pencabutan akses setelah penerbitan link, akses foto terlarang, empty/loading/error.
 - [ ] Record evidence, acceptance status and explicit next-phase approval.

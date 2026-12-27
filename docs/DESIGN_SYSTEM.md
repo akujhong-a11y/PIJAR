@@ -68,3 +68,11 @@ The landing presents a concise title and primary account action above a panorami
 Login groups the Google action, session and recovery messages, and privacy information in a single panel. A separately sized portrait crop sits next to the panel on desktop and below it on mobile. The public invitation, status, denied, 404, error and profile loading screens use the `PublicState` layout with existing status semantics. The profile presents actual role, membership, portal and session data.
 
 Both public crops reuse the documented people-free asset. No event-file sources or additional remote fonts are used. Responsive `sizes`, stable aspect ratios and hero-only image preload control delivery. [Public image provenance and usage](../apps/web/README.md) · [Evidence](../VALIDATION.md#phase-08c--public-and-authentication-redesign)
+
+## Phase 08D — Operations workspace
+
+Admin and Superadmin share an ivory shell, role label, breadcrumb and account menu. The sidebar sits beside the content on desktop and wraps ahead of it at narrow widths. The Admin sidebar marks the current route, while the Superadmin sidebar tracks the current section. The authorized workspace titles use Fraunces and the dense controls use Manrope. Warm paper groups contextual actions and short forms. Status badges pair a readable label with semantic color.
+
+The console arranges the Admin workflow in task order. The event list has page-scoped filters and a clearly separated creation area. Detail gives album and invitation sections priority and places event settings and deletion after them. Album thumbnails open in a native dialog using the same authorized thumbnail; an enlarged view never requests the original. Upload and import controls sit next to their reasons, limits, permission and feedback. Native confirmation dialogs put the cancel action first and return focus when dismissed.
+
+Superadmin shows API readiness and the current platform permissions. Directory and management actions require their own supported workspace contracts. [Scope decision](adr/0015-phase-08d-admin-workspace-boundary.md)

@@ -4,7 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button } from "@/components/button";
-import { ProgressBar } from "@/components/feedback";
+import { Alert, ProgressBar } from "@/components/feedback";
+import {
+  PhotoPreviewSkeleton,
+  ScopedPhotoPreview,
+} from "@/components/scoped-photo-preview";
 import { choiceClass } from "@/components/input";
 import {
   Field,
@@ -27,7 +31,6 @@ import {
   type Preview,
 } from "./drive-http";
 import { openPicker } from "./google-picker";
-import { DrivePreviewImage, DrivePreviewSkeleton } from "./drive-preview-image";
 
 const batchStates = {
   receiving: "Menerima file",
@@ -56,9 +59,9 @@ function sizeText(size: number) {
 
 function Notice({ error }: { error: unknown }) {
   return (
-    <p role="alert" className="text-sm font-semibold">
+    <Alert role="alert" tone="danger">
       {driveMessage(error)}
-    </p>
+    </Alert>
   );
 }
 
@@ -72,57 +75,26 @@ function DriveSetup({
   pickerEnabled: boolean;
 }) {
   return (
-    <details
-      open={!publicEnabled && !oauthEnabled}
-      className="max-w-xl space-y-2 rounded-sm border border-border bg-paper px-3 py-2 text-sm"
-    >
-      <summary className="cursor-pointer font-bold">
-        Konfigurasi Google Drive
-      </summary>
-      <ul className="space-y-2 px-1 text-support">
+    <Alert tone="warning" className="max-w-xl">
+      <p className="font-bold">Konfigurasi Google Drive</p>
+      <ul className="mt-1 list-disc space-y-1 ps-5">
         {!publicEnabled && (
-          <li>
-            Tautan publik memerlukan Google Drive API aktif,{" "}
-            <code className="break-all">GOOGLE_DRIVE_API_KEY</code> dan{" "}
-            <code className="break-all">GOOGLE_DRIVE_ENCRYPTION_KEY</code> di{" "}
-            <code>.env</code>.
-          </li>
+          <li>Pratinjau dari tautan publik belum tersedia.</li>
         )}
-        {!oauthEnabled && (
-          <li>
-            Untuk koneksi Drive, gunakan client OAuth Web application terpisah.
-            Isi <code className="break-all">GOOGLE_DRIVE_CLIENT_ID</code>,{" "}
-            <code className="break-all">GOOGLE_DRIVE_CLIENT_SECRET</code> dan{" "}
-            <code className="break-all">GOOGLE_DRIVE_ENCRYPTION_KEY</code>.
-            Callback pada setup lokal standar adalah{" "}
-            <code className="break-all">
-              http://localhost:3100/api/drive/oauth/callback
-            </code>
-            .
-          </li>
-        )}
-        {!pickerEnabled && (
-          <li>
-            Untuk memilih file privat, aktifkan Google Picker API. Isi{" "}
-            <code className="break-all">GOOGLE_DRIVE_PICKER_API_KEY</code> dan{" "}
-            <code className="break-all">GOOGLE_DRIVE_PROJECT_NUMBER</code>.
-          </li>
-        )}
-        <li>
-          Setelah mengisi konfigurasi lokal, jalankan{" "}
-          <code className="break-words">
-            docker compose up -d --no-build --no-deps --force-recreate --wait
-            api worker
-          </code>
-          , lalu muat ulang halaman ini.
-        </li>
+        {!oauthEnabled && <li>Koneksi akun Drive belum tersedia.</li>}
+        {!pickerEnabled && <li>Pemilih foto privat belum tersedia.</li>}
       </ul>
-    </details>
+      <p className="mt-2">
+        Hubungi pengelola PIJAR untuk mengaktifkannya atau gunakan unggahan foto
+        maupun ZIP dari album.
+      </p>
+    </Alert>
   );
 }
 
 export function DriveAlbum({ albumId }: { albumId: string }) {
   const sourceTitle = useId();
+  const sourceHelp = useId();
   const [preferredMode, setPreferredMode] = useState<"public" | "authorized">(
     "public",
   );
@@ -255,9 +227,12 @@ export function DriveAlbum({ albumId }: { albumId: string }) {
 
   return (
     <div className="grid min-w-0 gap-6 border-t border-border pt-5">
-      <section aria-labelledby={sourceTitle} className="space-y-3">
-        <h2 className="text-lg font-extrabold" id={sourceTitle}>
-          Import Google Drive
+      <section
+        aria-labelledby={sourceTitle}
+        className="space-y-3 border border-border bg-surface p-3 sm:p-5"
+      >
+        <h2 className="font-display text-2xl tracking-tight" id={sourceTitle}>
+          Sumber foto Drive
         </h2>
         {connection.isPending && (
           <p role="status">Memeriksa konfigurasi Drive…</p>
@@ -301,6 +276,7 @@ export function DriveAlbum({ albumId }: { albumId: string }) {
                     </Button>
                     <Button
                       type="button"
+                      variant="secondary"
                       disabled={busy}
                       onClick={() => connect.mutate()}
                     >
@@ -308,6 +284,7 @@ export function DriveAlbum({ albumId }: { albumId: string }) {
                     </Button>
                     <Button
                       type="button"
+                      variant="quiet"
                       disabled={busy}
                       onClick={() => disconnect.mutate()}
                     >
@@ -331,9 +308,9 @@ export function DriveAlbum({ albumId }: { albumId: string }) {
               </p>
             )}
             {!canPreview && (
-              <p role="status" className="text-sm">
-                Tautan bisa diisi sekarang. Aktifkan akses tautan publik atau
-                hubungkan Google Drive untuk meninjau foto.
+              <p id={sourceHelp} role="status" className="text-sm text-support">
+                Anda dapat mengisi tautan. Pratinjau tersedia setelah akses
+                tautan publik aktif atau akun Google Drive terhubung.
               </p>
             )}
             <form className="grid max-w-xl gap-3" onSubmit={submit}>
@@ -379,10 +356,18 @@ export function DriveAlbum({ albumId }: { albumId: string }) {
                   }}
                 />
               </Field>
+              {canPreview && !url.trim() && (
+                <p id={sourceHelp} className="text-sm text-support">
+                  Isi tautan file atau folder untuk meninjau daftar foto.
+                </p>
+              )}
               <div>
                 <Button
                   type="submit"
                   disabled={!canPreview || busy || !url.trim()}
+                  aria-describedby={
+                    !canPreview || !url.trim() ? sourceHelp : undefined
+                  }
                   aria-busy={linkPreview.isPending}
                 >
                   {linkPreview.isPending
@@ -414,7 +399,7 @@ export function DriveAlbum({ albumId }: { albumId: string }) {
         )}
         {error && <Notice error={error} />}
       </section>
-      {linkPreview.isPending && <DrivePreviewSkeleton />}
+      {linkPreview.isPending && <PhotoPreviewSkeleton />}
       {review && (
         <Review
           key={review.id}
@@ -472,17 +457,21 @@ function Review({
   }
   return (
     <section
-      className="space-y-3 border-t border-border pt-5"
+      className="space-y-4 border border-border bg-surface p-3 sm:p-5"
       aria-labelledby={titleId}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-extrabold" id={titleId}>
           Tinjau foto sebelum import
         </h2>
-        <Button disabled={busy} onClick={onCancel}>
+        <Button variant="secondary" disabled={busy} onClick={onCancel}>
           Batalkan tinjauan
         </Button>
       </div>
+      <p className="text-sm text-support">
+        Batalkan semua mengosongkan pilihan. Batalkan tinjauan menutup daftar.
+        Impor yang sudah dikirim tetap berjalan.
+      </p>
       {preview.truncated && (
         <p role="status" className="text-sm">
           Daftar mencapai batas tinjauan. Pilih folder yang lebih kecil untuk
@@ -501,6 +490,7 @@ function Review({
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
+              variant="secondary"
               disabled={busy || selected.size === preview.items.length}
               onClick={() =>
                 changeSelection(
@@ -512,6 +502,7 @@ function Review({
             </Button>
             <Button
               type="button"
+              variant="quiet"
               disabled={busy || selected.size === 0}
               onClick={() => changeSelection(() => new Set())}
             >
@@ -528,7 +519,7 @@ function Review({
           >
             {pageItems.map((item) => (
               <li key={item.id} className="min-w-0">
-                <DrivePreviewImage
+                <ScopedPhotoPreview
                   src={`/api/drive/imports/${preview.id}/items/${item.id}/thumbnail`}
                   name={item.name}
                 />

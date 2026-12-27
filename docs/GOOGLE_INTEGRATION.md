@@ -56,3 +56,5 @@ Preview images use a same-origin route tied to the active PIJAR session, current
 The worker checks current tenant permissions, Google metadata, availability, file signature and snapshot size before ingestion. The Phase 04 pipeline verifies decoding, creates thumbnails and deduplicates within the event. Quota responses use bounded backoff. Imports record per-file outcomes and allow retry of recoverable failures within six hours and three attempts. Reconnect or start a fresh preview if the source or its authorization changed. Disconnection immediately removes the local grant and attempts to revoke it at Google. A provider revocation failure is shown in the UI so the user can remove the app grant in Google account settings.
 
 See [Phase 07 verification](TESTING.md#phase-07-drive-import-verification) for the fixture/manual evidence boundary.
+
+In the Phase 08D workspace, missing capabilities are described in terms of their available import modes. Keep environment variable names, callback instructions, OAuth setup and Compose commands in this developer guide. [Workspace verification](TESTING.md#phase-08d-workspace-regression)

@@ -1,12 +1,18 @@
 # PIJAR Progress
 
-Date 2026-12-28 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 is **CLOSED/PASS** at `dd3ebcf`. Phase 04 is **CLOSED/PASS** at `a294016`. Phase 05A is **PASS**, 05B is **BLOCKED**, and Phase 05 stays **OPEN**. Phase 05C, 05D and 06 are **NOT RUN**. Phase 07 is **CLOSED/PASS**. Phase 08A, 08B and 08C are **PASS**. Phase 08D–08F, canonical Phase 08 acceptance and Phases 09–17 are **NOT RUN**. [Phase 05A evidence](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Phase 07 closure](VALIDATION.md#phase-07--final-acceptance-and-closure)
+Date 2026-12-28 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 is **CLOSED/PASS** at `dd3ebcf`. Phase 04 is **CLOSED/PASS** at `a294016`. Phase 05A is **PASS**, 05B is **BLOCKED**, and Phase 05 stays **OPEN**. Phase 05C, 05D and 06 are **NOT RUN**. Phase 07 is **CLOSED/PASS**. Phase 08A–08D are **PASS**. Phase 08E–08F, canonical Phase 08 acceptance and Phases 09–17 are **NOT RUN**. [Phase 05A evidence](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Phase 07 closure](VALIDATION.md#phase-07--final-acceptance-and-closure)
+
+## Phase 08D Admin and Superadmin workspaces
+
+Started from `512fa9b` with Phase 08C accepted and a healthy Compose baseline. Replaced per-page chrome with a common workspace shell, added a scoped Admin overview, and reorganized event, album, upload, import and invitation actions. Superadmin retains the live API status and assigned permissions. Modal confirmations and enlarged previews use the existing endpoints. Verified 52 backend and four Phase 01 cases, 19 unique isolated browser cases across the initial and targeted runs, and two local auth smoke checks. The local web image is `bcf5d7c7e5f2` and all six main services are healthy. [Validation and file list](VALIDATION.md#phase-08d--admin-and-superadmin-workspaces) · [Manual checklist](docs/TESTING.md#manual-checklist-for-08d)
+
+Suggested checkpoint after review is `feat(web): redesign PIJAR Admin and Superadmin workspaces`. Phase 08E awaits explicit approval. The first proposed Client work is clarifying access to an invited event and the albums already shared for it.
 
 ## Phase 08C public and authentication redesign
 
 Verified clean Phase 08B checkpoint `46a755a`, Phase 08B acceptance and the healthy baseline Compose stack before implementation. ADR 0014 records the owner's updated 08C scope. The landing now shows the real workflows and photo privacy, and the existing sign-in, profile, invitation and recovery screens share the editorial layout and 08B tokens. Verified 21 targeted backend cases, 19 isolated browser cases, nine public presentation retests, eight final image/reflow cases, and two main-local browser smoke checks. The final hero uses the 384 px image candidate at 390 px and DPR 1. Web alone was recreated on `localhost:3100`; all six main services are healthy. [Validation](VALIDATION.md#phase-08c--public-and-authentication-redesign) · [Manual checklist](docs/TESTING.md#manual-checklist-for-08c)
 
-Suggested checkpoint after review is `feat(web): redesign PIJAR public and authentication pages`. The proposed next step is workspace refinement starting with the existing Admin event-to-album workflow. Phase 08D awaits explicit approval.
+The owner recorded the completed Phase 08C redesign in `512fa9b`, the baseline for the approved 08D workspace redesign.
 
 ## Phase 08B design system and UI foundation
 

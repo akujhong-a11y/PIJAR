@@ -27,6 +27,7 @@ test("public invitation, status and not-found pages reflow and keep recovery act
   ];
   test.setTimeout(120_000);
   for (const { path, title, action } of routes) {
+    await page.setViewportSize({ width: 320, height: 900 });
     const response = await page.goto(path);
     expect(response?.status()).toBe(path.includes("missing") ? 404 : 200);
     const main = page.getByRole("main");
@@ -36,10 +37,11 @@ test("public invitation, status and not-found pages reflow and keep recovery act
     await expect(main.getByText(action, { exact: true })).toBeVisible();
     for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-        `${title} at ${width}px`,
-      ).toBeLessThanOrEqual(width);
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth), {
+          message: `${title} at ${width}px`,
+        })
+        .toBeLessThanOrEqual(width);
       expect(
         (await new AxeBuilder({ page }).withTags(accessibilityTags).analyze())
           .violations,

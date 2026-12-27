@@ -6,7 +6,7 @@ import { IconButton } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { Skeleton } from "@/components/feedback";
 
-export function DrivePreviewSkeleton() {
+export function PhotoPreviewSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-hidden="true">
       {[0, 1, 2, 3].map((item) => (
@@ -70,7 +70,7 @@ function PreviewImage({
   );
 }
 
-export function DrivePreviewImage({
+export function ScopedPhotoPreview({
   src,
   name,
 }: {

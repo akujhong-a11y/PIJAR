@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Phase 08D Admin and Superadmin workspaces
+
+- Unified the authorized workspace navigation, breadcrumb, role and account controls. Added a bounded Admin overview from real catalog, photo and import responses and clarified Superadmin health and permission presentation.
+- Prioritized albums and invitations in event detail. Added destructive confirmation dialogs and an enlarged authorized thumbnail view. Kept direct uploads, ZIP, Drive and Picker flows with clearer selection, availability and progress feedback.
+- Verified backend, browser, secret scanning and main runtime regressions. Phase 08D **PASS**; Client redesign in 08E stays **NOT RUN**.
+
 ## Unreleased — Phase 08C public and authentication redesign
 
 - Reworked the public landing around a panoramic editorial photo, actual organizer and attendee workflows, photo privacy and functional navigation.

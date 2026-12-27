@@ -4,18 +4,27 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
+import { LoadingState } from "@/components/feedback";
 import { AlbumDirectory } from "./album-directory";
-import { CatalogForm, DataProblem, textLink } from "./catalog-controls";
+import {
+  CatalogForm,
+  ConfirmCatalogAction,
+  DataProblem,
+  textLink,
+} from "./catalog-controls";
 import { catalog, eventSchema, writeCatalog } from "./catalog-http";
-import { EventFields, eventFields, eventLabels } from "./event-fields";
+import { EventFields, eventFields } from "./event-fields";
+import { EventStatus } from "./event-status";
 import { InvitationPanel } from "./invitation-panel";
 
 export function EventDetails({
   eventId,
   admin,
+  organizations,
 }: {
   eventId: string;
   admin: boolean;
+  organizations?: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const base = `events/${eventId}`;
@@ -34,6 +43,8 @@ export function EventDetails({
         </Link>
         {event.isError ? (
           <DataProblem error={event.error} retry={() => void event.refetch()} />
+        ) : admin ? (
+          <LoadingState>Memuat acara…</LoadingState>
         ) : (
           <p role="status">Memuat acara…</p>
         )}
@@ -45,30 +56,37 @@ export function EventDetails({
   return (
     <div className="space-y-5">
       <header className="space-y-2">
-        <Link href={directory} className={textLink}>
-          Kembali ke daftar acara
-        </Link>
+        {!admin && (
+          <Link href={directory} className={textLink}>
+            Kembali ke daftar acara
+          </Link>
+        )}
+        {admin && (
+          <div className="flex flex-wrap items-center gap-2 text-sm text-support">
+            <EventStatus status={current.status} />
+            <span>
+              {organizations?.find(({ id }) => id === current.org_id)?.name}
+            </span>
+          </div>
+        )}
         <h1
-          className={`text-3xl tracking-tight [overflow-wrap:anywhere] ${admin ? "font-extrabold" : "font-display"}`}
+          className={`font-display tracking-tight [overflow-wrap:anywhere] ${admin ? "text-page" : "text-3xl"}`}
         >
           {current.title}
         </h1>
-        {admin && (
-          <p className="text-sm font-bold text-accent-ink">
-            {eventLabels[current.status]}
-          </p>
-        )}
         {current.description && (
           <p className="text-support whitespace-pre-wrap [overflow-wrap:anywhere]">
             {current.description}
           </p>
         )}
-        <nav aria-label="Bagian acara" className="flex flex-wrap gap-x-5">
-          {admin && (
-            <a href="#pengaturan" className={textLink}>
-              Pengaturan
-            </a>
-          )}
+        <nav
+          aria-label="Bagian acara"
+          className={
+            admin
+              ? "flex flex-wrap gap-x-5 border-t border-border pt-2"
+              : "flex flex-wrap gap-x-5"
+          }
+        >
           <a href="#album" className={textLink}>
             Album
           </a>
@@ -77,8 +95,20 @@ export function EventDetails({
               Undangan
             </a>
           )}
+          {admin && (
+            <a href="#pengaturan" className={textLink}>
+              Pengaturan
+            </a>
+          )}
         </nav>
       </header>
+      <AlbumDirectory eventId={eventId} admin={admin} />
+      {admin && (
+        <InvitationPanel
+          eventId={eventId}
+          published={current.status === "published"}
+        />
+      )}
       {admin && (
         <section
           id="pengaturan"
@@ -103,30 +133,18 @@ export function EventDetails({
               <EventFields event={current} />
             </CatalogForm>
           </div>
-          <details>
-            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold underline">
-              Hapus acara
-            </summary>
-            <CatalogForm
+          <div className="border-t border-border pt-4">
+            <ConfirmCatalogAction
+              label="Hapus acara"
+              title="Hapus acara?"
               submit="Hapus acara ini"
               success="Acara dihapus."
+              description="Album, undangan, dan akses peserta pada acara ini akan ikut terhapus."
               run={() => writeCatalog(base, z.undefined(), "DELETE")}
               onSuccess={() => router.replace(directory)}
-            >
-              <p>
-                Album, undangan, dan akses peserta pada acara ini akan ikut
-                terhapus.
-              </p>
-            </CatalogForm>
-          </details>
+            />
+          </div>
         </section>
-      )}
-      <AlbumDirectory eventId={eventId} admin={admin} />
-      {admin && (
-        <InvitationPanel
-          eventId={eventId}
-          published={current.status === "published"}
-        />
       )}
     </div>
   );

@@ -7,8 +7,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
+import { Dialog } from "@/components/dialog";
 import { Alert } from "@/components/feedback";
 import { catalogMessage } from "./catalog-http";
 import { textLink } from "./catalog-style";
@@ -60,12 +61,16 @@ export function CatalogForm<T>({
   success,
   run,
   onSuccess,
+  onCancel,
+  destructive = false,
 }: {
   children?: ReactNode;
   submit: string;
   success: string;
   run: (values: FormData) => Promise<T>;
   onSuccess?: (result: T) => void;
+  onCancel?: () => void;
+  destructive?: boolean;
 }) {
   const queries = useQueryClient();
   const mutation = useMutation({
@@ -86,9 +91,23 @@ export function CatalogForm<T>({
       aria-busy={mutation.isPending}
     >
       {children}
-      <div>
-        <Button type="submit" disabled={mutation.isPending}>
-          {mutation.isPending ? "Memprosesâ€¦" : submit}
+      <div className="flex flex-wrap gap-2">
+        {onCancel && (
+          <Button
+            variant="secondary"
+            disabled={mutation.isPending}
+            onClick={onCancel}
+          >
+            Batal
+          </Button>
+        )}
+        <Button
+          type="submit"
+          variant={destructive ? "danger" : "primary"}
+          disabled={mutation.isPending}
+          aria-busy={mutation.isPending}
+        >
+          {mutation.isPending ? "Memproses…" : submit}
         </Button>
       </div>
       {mutation.isSuccess && (
@@ -102,6 +121,72 @@ export function CatalogForm<T>({
         </p>
       )}
     </form>
+  );
+}
+
+export function ConfirmCatalogAction({
+  label,
+  title,
+  submit,
+  description,
+  success,
+  run,
+  onSuccess,
+  focusAfter,
+}: {
+  label: string;
+  title: string;
+  submit: string;
+  description: string;
+  success: string;
+  run: () => Promise<void>;
+  onSuccess?: () => void;
+  focusAfter?: string;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const [attempt, setAttempt] = useState(0);
+  return (
+    <>
+      <Button
+        variant="quiet"
+        className="text-danger-ink"
+        onClick={() => dialog.current?.showModal()}
+      >
+        {label}
+      </Button>
+      <Dialog
+        ref={dialog}
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-description`}
+        className="max-w-md p-5 sm:p-6"
+        onClose={() => setAttempt((previous) => previous + 1)}
+        onCancel={(event) => {
+          if (event.currentTarget.querySelector('form[aria-busy="true"]'))
+            event.preventDefault();
+        }}
+      >
+        <h3 id={`${id}-title`} className="font-display text-2xl tracking-tight">
+          {title}
+        </h3>
+        <p id={`${id}-description`} className="mt-2 mb-4 text-support">
+          {description}
+        </p>
+        <CatalogForm
+          key={attempt}
+          submit={submit}
+          success={success}
+          run={run}
+          destructive
+          onCancel={() => dialog.current?.close()}
+          onSuccess={() => {
+            dialog.current?.close();
+            if (focusAfter) document.getElementById(focusAfter)?.focus();
+            onSuccess?.();
+          }}
+        />
+      </Dialog>
+    </>
   );
 }
 

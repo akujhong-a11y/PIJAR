@@ -3,6 +3,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
+import { Alert, Badge, LoadingState, ProgressBar } from "@/components/feedback";
+import { ScopedPhotoPreview } from "@/components/scoped-photo-preview";
 import { PageControls, useCursor } from "@/features/catalog/catalog-controls";
 import { pageSchema } from "@/features/catalog/catalog-http";
 import { IndexingStatus } from "@/features/indexing/indexing-status";
@@ -68,10 +70,17 @@ function UploadStatus({
         {new Date(batch.created_at).toLocaleString("id-ID")}
       </time>
       {batch.total > 0 && (
-        <p className="text-sm text-support">
-          {processed}/{batch.total} diperiksa · {batch.ready} siap ·{" "}
-          {batch.duplicates} duplikat · {batch.rejected} ditolak
-        </p>
+        <>
+          <p className="text-sm text-support">
+            {processed}/{batch.total} diperiksa · {batch.ready} siap ·{" "}
+            {batch.duplicates} duplikat · {batch.rejected} ditolak
+          </p>
+          <ProgressBar
+            aria-label="Kemajuan pemrosesan unggahan"
+            max={batch.total}
+            value={processed}
+          />
+        </>
       )}
       {batch.error_code && (
         <p className="text-sm text-support">
@@ -95,15 +104,18 @@ function UploadStatus({
 function Thumbnail({
   item,
   admin,
+  position,
   change,
 }: {
   item: Photo;
   admin: boolean;
+  position: number;
   change: (photo: Photo) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [unavailable, setUnavailable] = useState(false);
+  const source = `/api/photos/photos/${item.id}/thumbnail?scope=${admin ? "managed" : "participant"}`;
   async function toggle() {
     setBusy(true);
     setError("");
@@ -123,8 +135,16 @@ function Thumbnail({
     }
   }
   return (
-    <li className="min-w-0 space-y-2">
-      {unavailable ? (
+    <li
+      className={
+        admin
+          ? "min-w-0 space-y-2 border border-border bg-surface p-2"
+          : "min-w-0 space-y-2"
+      }
+    >
+      {admin ? (
+        <ScopedPhotoPreview src={source} name={`Foto album ${position}`} />
+      ) : unavailable ? (
         <p className="grid aspect-4/3 place-items-center border border-border p-2 text-center text-sm">
           Pratinjau tidak tersedia.
         </p>
@@ -132,12 +152,7 @@ function Thumbnail({
         // The authenticated proxy streams a pre-sized private thumbnail.
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={
-            "/api/photos/photos/" +
-            item.id +
-            "/thumbnail?scope=" +
-            (admin ? "managed" : "participant")
-          }
+          src={source}
           alt="Foto acara"
           loading="lazy"
           width={item.width}
@@ -148,21 +163,31 @@ function Thumbnail({
       )}
       {admin && (
         <>
-          <p className="text-xs text-support">
+          <Badge tone={item.participant_visible ? "success" : "neutral"}>
             {item.participant_visible
               ? "Dibagikan ke peserta"
               : "Khusus pengelola"}
+          </Badge>
+          <p className="text-sm text-support">
+            {item.width} × {item.height} px ·{" "}
+            {item.mime === "image/png" ? "PNG" : "JPEG"}
           </p>
-          <Button type="button" disabled={busy} onClick={() => void toggle()}>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={busy}
+            aria-busy={busy}
+            onClick={() => void toggle()}
+          >
             {item.participant_visible ? "Sembunyikan" : "Bagikan ke peserta"}
           </Button>
           <IndexingStatus photoId={item.id} />
         </>
       )}
       {error && (
-        <p role="alert" className="text-sm">
+        <Alert role="alert" tone="danger">
           {error}
-        </p>
+        </Alert>
       )}
     </li>
   );
@@ -221,50 +246,69 @@ function AlbumContent({ albumId, admin }: { albumId: string; admin: boolean }) {
   const shownUploads =
     uploads.data?.items.filter((item) => item.id !== latest.data?.id) ?? [];
 
+  const uploadTools = admin ? (
+    <section className="space-y-4 border-t border-border py-4">
+      <h4 className="font-extrabold">Tambah foto</h4>
+      <PhotoUpload
+        albumId={albumId}
+        onSuccess={(batch) => {
+          setLast(batch);
+          void uploads.refetch();
+        }}
+      />
+      <h4 className="border-t border-border pt-4 font-extrabold">
+        Riwayat unggah langsung
+      </h4>
+      {uploads.isPending && (
+        <LoadingState>Memuat status unggahan…</LoadingState>
+      )}
+      {uploads.isError && (
+        <p role="alert" className="text-sm">
+          {photoMessage(uploads.error)}
+        </p>
+      )}
+      {(shownUploads.length > 0 || latest.data) && (
+        <ul
+          aria-label="Status unggahan foto"
+          className="divide-y divide-border"
+        >
+          {latest.data && (
+            <UploadStatus
+              key={latest.data.id}
+              batch={latest.data}
+              refresh={refresh}
+            />
+          )}
+          {shownUploads.map((item) => (
+            <UploadStatus key={item.id} batch={item} refresh={refresh} />
+          ))}
+        </ul>
+      )}
+      {uploads.data && (
+        <PageControls cursor={uploadCursor} next={uploads.data.next} />
+      )}
+      {uploads.data && !shownUploads.length && !latest.data && (
+        <p className="text-sm text-support">
+          Belum ada unggahan langsung pada halaman ini.
+        </p>
+      )}
+    </section>
+  ) : null;
+
   return (
     <div className="space-y-4">
       {admin && (
-        <>
-          <PhotoUpload
-            albumId={albumId}
-            onSuccess={(batch) => {
-              setLast(batch);
-              void uploads.refetch();
-            }}
-          />
-          {uploads.isPending && (
-            <p role="status" className="text-sm">
-              Memuat status unggahan…
-            </p>
-          )}
-          {uploads.isError && (
-            <p role="alert" className="text-sm">
-              {photoMessage(uploads.error)}
-            </p>
-          )}
-          {(shownUploads.length > 0 || latest.data) && (
-            <ul
-              aria-label="Status unggahan foto"
-              className="divide-y divide-border"
-            >
-              {latest.data && (
-                <UploadStatus
-                  key={latest.data.id}
-                  batch={latest.data}
-                  refresh={refresh}
-                />
-              )}
-              {shownUploads.map((item) => (
-                <UploadStatus key={item.id} batch={item} refresh={refresh} />
-              ))}
-            </ul>
-          )}
-          {uploads.data && (
-            <PageControls cursor={uploadCursor} next={uploads.data.next} />
-          )}
-        </>
+        <h4 className="font-extrabold">
+          Foto siap
+          {query.data ? ` · ${query.data.items.length} di halaman ini` : ""}
+        </h4>
       )}
-      {query.isPending && <p role="status">Memuat foto…</p>}
+      {query.isPending &&
+        (admin ? (
+          <LoadingState>Memuat foto…</LoadingState>
+        ) : (
+          <p role="status">Memuat foto…</p>
+        ))}
       {query.isError && (
         <p role="alert" className="flex flex-wrap items-center gap-2 text-sm">
           {photoMessage(query.error)}
@@ -282,13 +326,18 @@ function AlbumContent({ albumId, admin }: { albumId: string; admin: boolean }) {
           )}
           <ul
             aria-label="Pratinjau foto"
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            className={
+              admin
+                ? "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
+                : "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            }
           >
-            {query.data.items.map((item) => (
+            {query.data.items.map((item, index) => (
               <Thumbnail
                 key={item.id}
                 item={item}
                 admin={admin}
+                position={index + 1}
                 change={(updated) => {
                   client.setQueryData<typeof query.data>(
                     photoList,
@@ -308,6 +357,7 @@ function AlbumContent({ albumId, admin }: { albumId: string; admin: boolean }) {
           <PageControls cursor={cursor} next={query.data.next} />
         </>
       )}
+      {uploadTools}
     </div>
   );
 }

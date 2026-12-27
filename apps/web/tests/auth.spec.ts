@@ -282,6 +282,10 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
         await permissionsLink.focus();
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL(/\/superadmin#izin-sistem$/);
+        await expect(permissionsLink).toHaveAttribute(
+          "aria-current",
+          "location",
+        );
         await expect(grants).toBeFocused();
       } else if (role === "admin") {
         const organizations = workspace.getByRole("region", {
@@ -290,7 +294,7 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
         await expect(organizations).toContainText(
           "Fixture Browser Organization",
         );
-        await expect(organizations).toContainText("Aktif");
+        await expect(organizations).toContainText("ADMIN aktif");
         await expect(
           workspace.getByText("Fixture Disabled Membership"),
         ).toHaveCount(0);

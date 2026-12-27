@@ -3,6 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { LoadingState } from "@/components/feedback";
 import {
   DataProblem,
   Field,
@@ -46,13 +47,15 @@ export function DriveWorkspace({
 
   return (
     <div className="space-y-6">
-      {events.isPending && <p role="status">Memuat acara…</p>}
+      {events.isPending && <LoadingState>Memuat acara…</LoadingState>}
       {events.isError && (
         <DataProblem error={events.error} retry={() => void events.refetch()} />
       )}
       {events.isSuccess && (
-        <div className="space-y-3">
-          <h2 className="text-lg font-extrabold">Tujuan import</h2>
+        <div className="space-y-4 border border-border bg-paper p-3 sm:p-5">
+          <h2 className="font-display text-2xl tracking-tight">
+            Tujuan import
+          </h2>
           <div className="max-w-xl">
             <Field label="Acara">
               <select
@@ -137,7 +140,7 @@ function AlbumDestination({
     enabled: Boolean(albumId),
   });
 
-  if (albums.isPending) return <p role="status">Memuat album…</p>;
+  if (albums.isPending) return <LoadingState>Memuat album…</LoadingState>;
   if (albums.isError)
     return (
       <DataProblem error={albums.error} retry={() => void albums.refetch()} />

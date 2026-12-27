@@ -29,3 +29,15 @@ For the Phase 08B foundation, keep one primary action in the public hero and put
 ## Public and authentication in Phase 08C
 
 The published public routes are `/`, `/status`, `/login`, `/invite`, and `/access-denied`, with `/profile` behind the existing session check and 404/error boundaries on the normal app routes. **Cara kerja** and **Privasi foto dan akun** are sections of the landing. The invitation entry keeps the same-tab sign-in continuation. Its unavailable message covers expired, revoked or exhausted invitations under the same server response. Use the profile to inspect portal access, global role and active memberships. [Scope decision](adr/0014-phase-08c-public-and-auth-order.md)
+
+## Admin and Superadmin in Phase 08D
+
+| Existing page | Primary workflow |
+| --- | --- |
+| `/admin` | Authorized organizations and events, quick actions to create/manage an event, and a selected album snapshot of ready photos, upload and Drive status |
+| `/admin/events` | Browse paginated managed events and filter the displayed page by title or status. Create a draft for an eligible organization. |
+| `/admin/events/[id]` | Move between albums, invitation/access and event settings. Edit publication, review private thumbnails, upload photos or a ZIP, manage visibility and confirm destructive actions. |
+| `/admin/import/drive` | Pick an authorized event and album, use the available link or Picker method, review selected photos, and follow import progress/history. |
+| `/superadmin` | Review API readiness and platform permissions. Navigate to service status and the account menu. |
+
+Use the account menu for profile and sign-out. Show the active Admin route and Superadmin section. Mobile navigation places the same authorized destinations before the primary content. Drive copy distinguishes clearing selection, leaving preview and a submitted import. Technical setup remains in [the developer guide](GOOGLE_INTEGRATION.md#phase-07-google-cloud-setup). Client presentation remains outside this scope. [Workspace boundary](adr/0015-phase-08d-admin-workspace-boundary.md)

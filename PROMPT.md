@@ -9,7 +9,7 @@ Phases 00 through 04 are closed. Phase 05 stays open. Phase 05A implements model
 
 Phase 07 Google Drive Integration is CLOSED/PASS after the live owner walkthrough and runtime verification. Drive uses the Phase 04 private photo pipeline and separate Google authorization. Phase 05 is OPEN, 05A is PASS, 05B is BLOCKED pending new evidence, and Phase 06 is NOT RUN. [Phase 07 closure](VALIDATION.md#phase-07--final-acceptance-and-closure)
 
-Phase 08A audit, 08B design foundation, and 08C public and authentication redesign are PASS. Workspace redesign remains behind the separate 08D approval gate. The canonical search-result gallery requires the Phase 06 contract. [Scope decision](docs/adr/0014-phase-08c-public-and-auth-order.md) · [Plan](docs/PHASE08_IMPLEMENTATION_PLAN.md) · [Design system](docs/DESIGN_SYSTEM.md#phase-08c--editorial-public-and-account-pages)
+Phase 08A audit, 08B design foundation, and 08C public and authentication redesign are PASS. The owner approved the 08D redesign of the existing Admin and Superadmin workspaces. Client redesign remains behind a separate 08E approval gate. The canonical search-result gallery still requires the Phase 06 contract. [Workspace scope](docs/adr/0015-phase-08d-admin-workspace-boundary.md) · [Plan](docs/PHASE08_IMPLEMENTATION_PLAN.md)
 
 Cross-check the planning documents and ADRs. Preserve user work and record architecture changes. Phase 00 evidence stays in `VALIDATION.md`. Use the runtime suites in `docs/TESTING.md` for Phase 01 regression and Phase 02 verification.
 

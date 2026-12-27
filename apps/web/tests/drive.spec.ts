@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 
 test("an organizer can choose Drive photos and review import progress using a browser fixture", async ({
   browser,
-}) => {
+}, testInfo) => {
   test.setTimeout(165_000);
   const baseURL = process.env.PIJAR_AUTH_BROWSER_URL;
   if (!baseURL)
@@ -420,7 +420,7 @@ test("an organizer can choose Drive photos and review import progress using a br
     await expect(importButton).toBeEnabled();
     expect(previewCount).toBe(3);
     expect(queued).toBe(false);
-    for (const width of [320, 390, 768, 1440]) {
+    for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
@@ -432,6 +432,12 @@ test("an organizer can choose Drive photos and review import progress using a br
             .analyze()
         ).violations,
       ).toEqual([]);
+      if (width === 390 || width === 1440) {
+        await page.screenshot({
+          path: testInfo.outputPath(`drive-review-${width}.png`),
+          fullPage: true,
+        });
+      }
     }
     await page.getByRole("button", { name: "Mulai import" }).click();
     await expect(

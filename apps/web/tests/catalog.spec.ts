@@ -9,7 +9,10 @@ async function checkCatalogLayout(
   name: string,
   testInfo: TestInfo,
 ) {
-  for (const width of [320, 390, 768, 1440]) {
+  const widths = name.startsWith("admin-")
+    ? [320, 360, 390, 768, 1024, 1440, 1920]
+    : [320, 390, 768, 1440];
+  for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -21,7 +24,7 @@ async function checkCatalogLayout(
     expect(result.violations, `${name} accessibility at ${width}px`).toEqual(
       [],
     );
-    if (width !== 768)
+    if ([390, 1440].includes(width))
       await page.screenshot({
         path: testInfo.outputPath(`${name}-${width}.png`),
         fullPage: true,
@@ -77,6 +80,9 @@ test("organizer processes private photos and participant access follows explicit
     ]);
     const admin = await adminContext.newPage();
     await admin.goto("/admin");
+    await expect(
+      admin.getByRole("link", { name: "Buat acara", exact: true }),
+    ).toHaveAttribute("href", "/admin/events#buat-acara");
     await admin.getByRole("link", { name: "Kelola acara" }).click();
     await expect(
       admin.getByRole("heading", { name: "Kelola acara" }),
@@ -132,8 +138,11 @@ test("organizer processes private photos and participant access follows explicit
       admin.getByText("Konfigurasi Google Drive", { exact: true }),
     ).toBeVisible();
     await expect(
-      admin.getByText("GOOGLE_DRIVE_API_KEY", { exact: true }),
+      admin.getByText("Pratinjau dari tautan publik belum tersedia.", {
+        exact: true,
+      }),
     ).toBeVisible();
+    await expect(admin.getByText("GOOGLE_DRIVE_API_KEY")).toHaveCount(0);
     const driveLink = admin.getByLabel("Tautan file atau folder Google Drive");
     await expect(driveLink).toBeEditable();
     await driveLink.pressSequentially("https://drive.google.com/");
@@ -185,7 +194,9 @@ test("organizer processes private photos and participant access follows explicit
     await expect(
       admin.getByText("Foto · Selesai", { exact: true }),
     ).toBeVisible({ timeout: 35_000 });
-    const managedThumbnail = admin.getByRole("img", { name: "Foto acara" });
+    const preview = admin.getByRole("button", {
+      name: "Perbesar Foto album 1",
+    });
     await admin.getByText("Status indexing", { exact: true }).focus();
     await admin.keyboard.press("Enter");
     await expect(
@@ -194,15 +205,68 @@ test("organizer processes private photos and participant access follows explicit
     await expect(
       admin.getByRole("button", { name: "Antrekan indexing" }),
     ).toHaveCount(0);
+    await preview.focus();
+    await admin.keyboard.press("Enter");
+    const photoDialog = admin.getByRole("dialog", { name: "Foto album 1" });
+    await expect(photoDialog).toBeVisible();
     await expect
       .poll(() =>
-        managedThumbnail.evaluate(
-          (image: HTMLImageElement) => image.naturalWidth,
-        ),
+        photoDialog
+          .getByRole("img", { name: "Foto album 1" })
+          .evaluate((image: HTMLImageElement) => image.naturalWidth),
       )
       .toBe(32);
+    await admin.keyboard.press("Escape");
+    await expect(photoDialog).toBeHidden();
+    await expect(preview).toBeFocused();
     await expect(admin.getByText("Khusus pengelola")).toBeVisible();
     await checkCatalogLayout(admin, "admin-photo-upload", testInfo);
+
+    const overview = await adminContext.newPage();
+    try {
+      await overview.goto("/admin");
+      await overview
+        .getByLabel("Acara di ringkasan")
+        .selectOption({ label: "Pameran Fotografi Uji" });
+      await overview
+        .getByLabel("Album pada acara terpilih")
+        .selectOption({ label: "Pembukaan resmi" });
+      await expect(overview.getByText("1 foto", { exact: true })).toBeVisible();
+      await expect(
+        overview.getByText("Selesai", { exact: true }),
+      ).toBeVisible();
+      for (const width of [390, 1440]) {
+        await overview.setViewportSize({ width, height: 900 });
+        await overview.screenshot({
+          path: testInfo.outputPath(`admin-overview-data-${width}.png`),
+          fullPage: true,
+        });
+      }
+      await overview
+        .getByRole("link", { name: "Kelola acara", exact: true })
+        .click();
+      const search = overview.getByRole("searchbox", {
+        name: "Cari judul di halaman ini",
+      });
+      await search.fill("judul yang tidak ada");
+      await expect(
+        overview.getByText("Tidak ada acara yang cocok di halaman ini."),
+      ).toBeVisible();
+      await search.fill("Pameran Fotografi");
+      const status = overview.getByRole("combobox", {
+        name: "Filter status di halaman ini",
+      });
+      await status.selectOption("draft");
+      await expect(
+        overview.getByRole("link", { name: "Pameran Fotografi Uji" }),
+      ).toHaveCount(0);
+      await status.selectOption("published");
+      await expect(
+        overview.getByRole("link", { name: "Pameran Fotografi Uji" }),
+      ).toBeVisible();
+    } finally {
+      await overview.close();
+    }
 
     await admin.getByRole("button", { name: "Buat undangan" }).click();
     const source = admin.getByLabel("Tautan undangan baru");
@@ -336,8 +400,23 @@ test("organizer processes private photos and participant access follows explicit
       client.getByRole("heading", { name: "Pembukaan resmi" }),
     ).toBeVisible();
 
-    await admin.getByText("Cabut undangan", { exact: true }).click();
-    await admin.getByRole("button", { name: "Cabut undangan ini" }).click();
+    const revoke = admin.getByRole("button", {
+      name: "Cabut undangan",
+      exact: true,
+    });
+    await revoke.focus();
+    await admin.keyboard.press("Enter");
+    const revokeDialog = admin.getByRole("dialog", { name: "Cabut undangan?" });
+    await expect(
+      revokeDialog.getByRole("button", { name: "Batal" }),
+    ).toBeFocused();
+    await admin.keyboard.press("Escape");
+    await expect(revokeDialog).toBeHidden();
+    await expect(revoke).toBeFocused();
+    await revoke.click();
+    await revokeDialog
+      .getByRole("button", { name: "Cabut undangan ini" })
+      .click();
     await expect(admin.getByText("Dicabut", { exact: true })).toBeVisible();
     await client.reload();
     await expect(client.getByRole("main").getByRole("alert")).toHaveText(
@@ -351,13 +430,23 @@ test("organizer processes private photos and participant access follows explicit
     await expect(client.getByRole("link", { name: "Buka acara" })).toHaveCount(
       0,
     );
-    await admin.getByText("Hapus album", { exact: true }).click();
-    await admin.getByRole("button", { name: "Hapus album ini" }).click();
+    await admin
+      .getByRole("button", { name: "Hapus album", exact: true })
+      .click();
+    await admin
+      .getByRole("dialog", { name: "Hapus album?" })
+      .getByRole("button", { name: "Hapus album ini" })
+      .click();
     await expect(
       admin.getByRole("heading", { name: "Pembukaan resmi" }),
     ).toHaveCount(0);
-    await admin.getByText("Hapus acara", { exact: true }).click();
-    await admin.getByRole("button", { name: "Hapus acara ini" }).click();
+    await admin
+      .getByRole("button", { name: "Hapus acara", exact: true })
+      .click();
+    await admin
+      .getByRole("dialog", { name: "Hapus acara?" })
+      .getByRole("button", { name: "Hapus acara ini" })
+      .click();
     await expect(
       admin.getByRole("heading", { name: "Kelola acara" }),
     ).toBeVisible();

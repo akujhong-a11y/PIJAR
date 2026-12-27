@@ -2,10 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import { Button } from "@/components/button";
+import { LoadingState } from "@/components/feedback";
 import { PhotoAlbum } from "@/features/photos/photo-album";
 import { albumSchema, catalog, pageSchema, writeCatalog } from "./catalog-http";
 import {
   CatalogForm,
+  ConfirmCatalogAction,
   DataProblem,
   Field,
   PageControls,
@@ -35,10 +38,35 @@ export function AlbumDirectory({
       className="workspace-section space-y-4 border-t border-border py-5"
       tabIndex={-1}
     >
-      <h2 id="album-title" className="text-xl font-extrabold">
-        Album
-      </h2>
-      {albums.isPending && <p role="status">Memuat album…</p>}
+      <header
+        className={
+          admin
+            ? "flex flex-wrap items-center justify-between gap-2"
+            : undefined
+        }
+      >
+        <h2
+          id="album-title"
+          className={
+            admin
+              ? "font-display text-2xl tracking-tight"
+              : "text-xl font-extrabold"
+          }
+        >
+          Album
+        </h2>
+        {admin && (
+          <Button variant="secondary" asChild>
+            <a href="#tambah-album">Ke formulir tambah album</a>
+          </Button>
+        )}
+      </header>
+      {albums.isPending &&
+        (admin ? (
+          <LoadingState>Memuat album…</LoadingState>
+        ) : (
+          <p role="status">Memuat album…</p>
+        ))}
       {albums.isError && (
         <DataProblem error={albums.error} retry={() => void albums.refetch()} />
       )}
@@ -52,7 +80,12 @@ export function AlbumDirectory({
                 <li
                   key={album.id}
                   id={`album-${album.id}`}
-                  className="space-y-2 py-3"
+                  tabIndex={admin ? -1 : undefined}
+                  className={
+                    admin
+                      ? "workspace-section space-y-3 py-4"
+                      : "space-y-2 py-3"
+                  }
                 >
                   <h3 className="font-bold [overflow-wrap:anywhere]">
                     {album.title}
@@ -89,24 +122,21 @@ export function AlbumDirectory({
                           </Field>
                         </CatalogForm>
                       </details>
-                      <details>
-                        <summary className="flex min-h-11 cursor-pointer items-center font-bold underline">
-                          Hapus album
-                        </summary>
-                        <CatalogForm
-                          submit="Hapus album ini"
-                          success="Album dihapus."
-                          run={() =>
-                            writeCatalog(
-                              `albums/${album.id}`,
-                              z.undefined(),
-                              "DELETE",
-                            )
-                          }
-                        >
-                          <p>Hapus album {album.title} dari acara ini?</p>
-                        </CatalogForm>
-                      </details>
+                      <ConfirmCatalogAction
+                        label="Hapus album"
+                        title="Hapus album?"
+                        submit="Hapus album ini"
+                        success="Album dihapus."
+                        description={`Hapus album ${album.title} dari acara ini?`}
+                        run={() =>
+                          writeCatalog(
+                            `albums/${album.id}`,
+                            z.undefined(),
+                            "DELETE",
+                          )
+                        }
+                        focusAfter="album"
+                      />
                     </div>
                   )}
                 </li>
@@ -117,7 +147,12 @@ export function AlbumDirectory({
         </>
       )}
       {admin && (
-        <div className="max-w-lg">
+        <div
+          id="tambah-album"
+          tabIndex={-1}
+          className="workspace-section max-w-lg space-y-3 border-t border-border bg-paper p-4"
+        >
+          <h3 className="font-extrabold">Buat album baru</h3>
           <CatalogForm
             submit="Tambah album"
             success="Album ditambahkan."
