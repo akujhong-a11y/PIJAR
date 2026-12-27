@@ -6,6 +6,7 @@ from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from alembic import command
+from alembic.script import ScriptDirectory
 from botocore.exceptions import ClientError
 from PIL import Image
 import pytest
@@ -88,7 +89,7 @@ def test_additive_migration_and_reverse_preserve_catalog(database):
     finally:
         migrate(config, "head")
     with engine.connect() as db:
-        assert db.scalar(text("SELECT version_num FROM alembic_version")) == "0004_photo_ingestion"
+        assert db.scalar(text("SELECT version_num FROM alembic_version")) == ScriptDirectory.from_config(config).get_current_head()
         assert db.scalar(text("SELECT to_regclass('photo_object_cleanup') IS NOT NULL"))
 
 

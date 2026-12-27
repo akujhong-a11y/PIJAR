@@ -1,6 +1,7 @@
 from contextlib import closing
 
 import boto3
+from boto3.s3.transfer import TransferConfig
 from botocore import UNSIGNED
 from botocore.config import Config
 
@@ -40,7 +41,19 @@ class ObjectStorage:
         self.client.put_object(Bucket=self.bucket, Key=key, Body=content, ContentType=media_type)
 
     def open(self, key: str):
-        return closing(self.client.get_object(Bucket=self.bucket, Key=key)["Body"])
+        return closing(self.open_stream(key))
+
+    def open_stream(self, key: str):
+        return self.client.get_object(Bucket=self.bucket, Key=key)["Body"]
+
+    def check_object(self, key: str) -> None:
+        self.client.head_object(Bucket=self.bucket, Key=key)
+
+    def put_archive(self, key: str, stream) -> None:
+        self.client.upload_fileobj(
+            stream, self.bucket, key, ExtraArgs={"ContentType": "application/zip"},
+            Config=TransferConfig(use_threads=False, max_concurrency=1, multipart_chunksize=5 * 1024 * 1024),
+        )
 
     def read(self, key: str) -> bytes:
         with self.open(key) as body:

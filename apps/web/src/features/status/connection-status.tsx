@@ -5,9 +5,9 @@ import {
   QueryClientProvider,
   useQuery,
 } from "@tanstack/react-query";
-import { CircleAlert, CircleCheck, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/button";
+import { Alert } from "@/components/feedback";
 import { webHealth } from "@/lib/health-contract";
 
 async function loadStatus(signal: AbortSignal): Promise<boolean> {
@@ -27,7 +27,6 @@ function StatusResult() {
     retry: false,
     refetchOnWindowFocus: false,
   });
-  const Icon = isFetching ? RefreshCw : data ? CircleCheck : CircleAlert;
   const label = isFetching
     ? "Memeriksa koneksi…"
     : data
@@ -36,13 +35,25 @@ function StatusResult() {
 
   return (
     <div className="space-y-5">
-      <p
-        className="flex items-center gap-2 border-y border-border py-4 font-bold"
+      <Alert
+        className="font-bold"
         role="status"
+        tone={isFetching ? "neutral" : data ? "success" : "danger"}
       >
-        <Icon size={20} className="text-accent-ink" aria-hidden /> {label}
-      </p>
-      <Button disabled={isFetching} onClick={() => void refetch()}>
+        {label}
+      </Alert>
+      {!isFetching && !data && (
+        <p className="text-sm text-support">
+          Layanan belum merespons. Coba periksa ulang sebelum masuk atau membuka
+          album.
+        </p>
+      )}
+      <Button
+        variant="secondary"
+        disabled={isFetching}
+        aria-busy={isFetching}
+        onClick={() => void refetch()}
+      >
         Periksa ulang
       </Button>
     </div>

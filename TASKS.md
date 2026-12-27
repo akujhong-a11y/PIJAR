@@ -77,9 +77,17 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [x] Record the owner's manual test report and close Phase 04 as **CLOSED/PASS** on 2026-12-27 WIB. Phase 05 requires explicit approval. [Acceptance matrix](VALIDATION.md#phase-04--photo-upload-pipeline)
 
 ## Phase 05 — AI Face Indexing
-- [ ] Implement approved scope: Seleksi model berlisensi, deteksi, quality gate, embedding dan evaluasi.
-- [ ] Verify: Uji dengan peserta berizin, no-face/multi-face, rerun, kegagalan parsial, evaluasi baseline.
-- [ ] Record evidence, acceptance status and explicit next-phase approval.
+- [x] Verify the clean Phase 04 CLOSED/PASS checkpoint `a294016` and record the authorized Phase 05 preflight.
+- [x] Audit code and weight terms and record CPU/GPU runtime probes and Phase 01–04 regression evidence.
+- [x] Rotate the exposed local PostgreSQL administrator credential, isolate test credentials, and verify sanitized diagnostics and preserved data.
+- [x] Recheck exact SCRFD-1G, SFace FP32 and SFace INT8 artifacts for commercial deployment. [Commercial artifact decision](docs/MODEL_LICENSES.md#commercial-artifact-decision)
+- [x] Record the historical pre-05A closure gate. [Earlier audit matrix](VALIDATION.md#phase-05--final-acceptance-audit)
+- [x] **05A PASS.** Providers, release checks, indexing migration and pgvector, Celery queue and retry, scoped consent and deletion, sanitized audit and Admin status. [Verification](VALIDATION.md#phase-05a--model-agnostic-infrastructure)
+- [ ] Record the owner's isolated 05A walkthrough report. Automated evidence is already PASS. [Walkthrough](docs/TESTING.md#phase-05a-isolated-runtime-walkthrough)
+- [x] Compare up to three additional CPU-first detector and embedder combinations. Record the published file metadata, weight terms, provenance gaps and the official commercial fallback. [Alternative review](docs/MODEL_LICENSES.md#phase-05b-alternative-model-resolution)
+- [ ] **05B BLOCKED.** Obtain sufficient rights and checkpoint provenance for the selected pipeline. Intel OMZ is the preferred clarification route. Record explicit approval of exact files and any runtime, alignment or embedding architecture change before download. Verify file integrity, integrate CPU adapters and verify preprocessing, quality, dimensions and versioned reindexing. [Current gate](VALIDATION.md#phase-05b--alternative-model-resolution)
+- [ ] **05C NOT RUN.** Verify the approved build and migration on the authorized local runtime. Use a consented test event for actual detection, embedding, resource measurements and manual checks.
+- [ ] **05D NOT RUN.** Audit Phase 05 criteria, record actual model and manual evidence, and request explicit approval before Phase 06.
 
 ## Phase 06 — AI Face Search
 - [ ] Implement approved scope: Selfie sementara, quality check, similarity ranking dalam event dan kontrak hasil kosong, satu, atau banyak kandidat untuk navigasi Phase 08.
@@ -87,11 +95,45 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [ ] Record evidence, acceptance status and explicit next-phase approval.
 
 ## Phase 07 — Google Drive Integration
-- [ ] Implement approved scope: Public link import, OAuth terpisah, Picker bila diperlukan.
-- [ ] Verify: Uji public/private/revoked link, invalid URL, quota, SSRF, pagination, duplicate, partial failure.
-- [ ] Record evidence, acceptance status and explicit next-phase approval.
+- [x] Record the dependency-based schedule and confirm Drive uses the Phase 04 photo pipeline. [Roadmap adjustment](docs/ROADMAP.md#urutan-implementasi-berdasarkan-dependensi)
+- [x] Record explicit implementation approval and verify the accepted Phase 04 checkpoint and existing working tree.
+- [x] Implement public link import, separate Drive OAuth and Picker, preview/selection, scoped history, Celery import and private photo ingestion.
+- [x] Verify fixture imports and affected backend regressions on disposable PostgreSQL. Activate the local build and verify migration, health and preserved data. [Validation](VALIDATION.md#phase-07--google-drive-integration)
+- [x] Make Drive the third choice in the Admin album and verify the setup fallback, same-album selection, progress and direct-upload regression on the refreshed local build. [UI and runtime evidence](VALIDATION.md#phase-07--admin-album-drive-entry-point)
+- [x] Rotate local PostgreSQL, Redis, MinIO and S3 credentials, verify rejection of the old credentials and preserve persisted data. [Remediation evidence](VALIDATION.md#phase-07--drive-configuration-and-credential-remediation)
+- [x] Keep the Drive link editable without Cloud credentials and verify hover, request bounds and failure states on the updated web build. [Regression results](VALIDATION.md#phase-07--drive-configuration-and-credential-remediation)
+- [x] Add session-scoped before-import thumbnails and responsive selection controls. Verify fixture coverage and the updated local access guard. [Drive preview UX evidence](VALIDATION.md#phase-07--drive-preview-ux)
+- [x] Fix preview cancellation, selection/consent reset, destination validation and Drive connection status. Audit related authorization, photo sharing and invitation flows. [Functional audit](docs/FUNCTIONAL_AUDIT.md)
+- [x] Run the Phase 00–07 master regression and verify the final local build. Keep fixture, live runtime and manual acceptance evidence separate. [Verification and manual checklist](docs/FUNCTIONAL_AUDIT.md#bukti-pengujian)
+- [ ] Separate Google sign-in security follow-up. Replace the exposed secret on the existing Cloud client and verify fresh sign-in after disabling the previous secret. [Rotation procedure](SECURITY.md#google-sign-in-secret-rotation)
+- [x] Record the owner's PASS for real Drive public and private sources, OAuth/Picker and access after revocation or disconnect. Attribute fixture results separately. [Closure evidence](VALIDATION.md#phase-07--final-acceptance-and-closure)
+- [x] Record all five mandatory criteria as PASS and mark Phase 07 **CLOSED/PASS** on 2026-12-27 WIB.
+- [x] Record explicit approval for 08B design foundation. Later subphases require separate approval.
 
 ## Phase 08 — Client Experience
+- [x] Complete Phase 08A planning. Verify Phase 07 closure and the Git checkpoint, audit 14 current pages and their workflows, and record design direction, implementation gates and regression coverage. [Audit](docs/PHASE08_UI_UX_AUDIT.md) · [Plan](docs/PHASE08_IMPLEMENTATION_PLAN.md)
+- [x] Implement 08B shared tokens, controls, layout foundations and development preview. [Design system](docs/DESIGN_SYSTEM.md#phase-08b--ui-foundation) · [Validation](VALIDATION.md#phase-08b--design-system-and-ui-foundation)
+- [x] Verify 08B static checks, build, responsive and keyboard accessibility, Phase 00–07 regression and runtime. Record scope **PASS** and keep manual provider checks attributed separately. [Acceptance evidence](VALIDATION.md#phase-08b--design-system-and-ui-foundation)
+- [x] Record the scope approved for 08C and defer workspace refinement to a proposal under 08D. [ADR 0014](docs/adr/0014-phase-08c-public-and-auth-order.md)
+- [x] Implement public and account presentation for 08C with the approved editorial asset, status and recovery patterns. [Design system](docs/DESIGN_SYSTEM.md#phase-08c--editorial-public-and-account-pages)
+- [x] Verify 08C regression, responsive behavior, accessibility checks and local runtime. Distinguish automated and fixture results from live Google testing. [Evidence](VALIDATION.md#phase-08c--public-and-authentication-redesign)
+- [x] Record explicit approval for the Admin and Superadmin scope in 08D, with Client redesign deferred. [ADR 0015](docs/adr/0015-phase-08d-admin-workspace-boundary.md)
+- [x] Deliver and validate the 08D workspace shell, scoped overview and event-to-album, photo, invitation and import workflows. [Evidence](VALIDATION.md#phase-08d--admin-and-superadmin-workspaces)
+- [x] Obtain explicit owner approval for the Client presentation and the original-download migration and API. [ADR 0016](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md)
+
+### Phase 08E — Client gallery and originals
+
+- [x] Deliver the authorized event directory, invitation continuation and responsive album viewer on the existing participant routes.
+- [x] Add default-off individual and batch permissions, EXIF/GPS confirmation, original delivery and bounded private ZIP jobs.
+- [x] Verify disposable migration rollback and reapplication, byte fidelity, two independent participants in two organizations, retry and revocation after preparation.
+- [x] Verify browser, responsive and accessibility checks, update the local runtime and capture before/after desktop and mobile screenshots.
+- [x] Obtain explicit approval for the album ZIP cancellation endpoint. [ADR 0016 addendum](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md#addendum--reset-zip-downloads-on-cancel-all)
+- [x] Implement and verify the **Batalkan semua** reset, including backend cancellation, worker coordination, storage cleanup and isolation. Activate the verified build on the local stack. [Hotfix evidence](VALIDATION.md#phase-08e-hotfix--reset-zip-on-cancel-all)
+- [x] Verify independent ZIP selections, **Kosongkan pilihan** and confirmation for **Batalkan semua ZIP**.
+- [x] Obtain explicit approval for the individual cancellation, job-list recovery and idempotent creation API addendum. [Decision](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md#addendum--independent-zip-lifecycle)
+- [x] Verify individual cancellation, account-scoped recovery, durable creation replay, security and regressions. Activate the verified lifecycle build at `localhost:3100`. [Lifecycle evidence](VALIDATION.md#phase-08e-final-download-lifecycle-hotfix)
+- [ ] Record live Google and physical-device manual walkthroughs separately. [Manual checklist](docs/TESTING.md#manual-checklist-for-08e)
+- [ ] Start Phase 08F only after explicit approval. Canonical Phase 08 acceptance still requires the Phase 06 result contract.
 - [ ] Implement approved scope: Galeri hasil, detail, favorites, preview dan download.
 - [ ] Verify: Playwright pada desktop/mobile, keyboard, expiry link, pencabutan akses setelah penerbitan link, akses foto terlarang, empty/loading/error.
 - [ ] Record evidence, acceptance status and explicit next-phase approval.

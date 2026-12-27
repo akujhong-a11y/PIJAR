@@ -104,9 +104,12 @@ def album_query(event: Event):
 
 @router.get("/events/{event_id}/albums")
 def list_albums(event_id: UUID, db: DB, principal: Current, scope: ReadScope = "all",
-                after: UUID | None = None, limit: Limit = 25) -> Page[AlbumView]:
+                after: UUID | None = None, limit: Limit = 25, album_id: UUID | None = None) -> Page[AlbumView]:
     event = get_event(db, principal, event_id, scope)
-    return page(db, album_query(event), Album, AlbumView, after, limit)
+    query = album_query(event)
+    if album_id is not None:
+        query = query.where(Album.id == album_id)
+    return page(db, query, Album, AlbumView, after, limit)
 
 
 @router.post("/events/{event_id}/albums", status_code=201, dependencies=write)

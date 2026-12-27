@@ -1,7 +1,7 @@
 services:
   auth-browser-api:
     profiles: [auth-browser]
-    image: pijar-python:phase01
+    image: ${PIJAR_TEST_PYTHON_IMAGE:-pijar-python:phase01}
     networks: [edge, services]
     environment:
       APP_ENV: test
@@ -9,7 +9,7 @@ services:
       POSTGRES_HOST: postgres-auth-test
       POSTGRES_DB: pijar_phase02_test
       POSTGRES_USER: ${POSTGRES_USER:-pijar_app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/init_dev_env.py}
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:?Run python scripts/init_dev_env.py}
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Run python scripts/init_dev_env.py}
       S3_ENDPOINT: http://minio:9000
       S3_BUCKET: ${S3_BUCKET:-pijar-private-dev}
@@ -22,7 +22,7 @@ services:
       retries: 8
   auth-browser-web:
     profiles: [auth-browser]
-    image: pijar-web:latest
+    image: ${PIJAR_TEST_WEB_IMAGE:-pijar-web:latest}
     ports: ["127.0.0.1:3102:3000"]
     environment:
       API_BASE_URL: http://auth-browser-api:8000/api/v1
@@ -32,7 +32,7 @@ services:
 
   auth-browser-worker:
     profiles: [auth-browser]
-    image: pijar-python:phase01
+    image: ${PIJAR_TEST_PYTHON_IMAGE:-pijar-python:phase01}
     command: [celery, -A, worker.celery_app, worker, --beat, --schedule=/tmp/pijar-beat, --loglevel=INFO, --concurrency=1, --without-gossip, --without-mingle, --hostname=pijar-photo-test@localhost]
     networks: [services]
     environment:
@@ -40,7 +40,7 @@ services:
       POSTGRES_HOST: postgres-auth-test
       POSTGRES_DB: pijar_phase02_test
       POSTGRES_USER: ${POSTGRES_USER:-pijar_app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/init_dev_env.py}
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:?Run python scripts/init_dev_env.py}
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Run python scripts/init_dev_env.py}
       S3_ENDPOINT: http://minio:9000
       S3_BUCKET: ${S3_BUCKET:-pijar-private-dev}

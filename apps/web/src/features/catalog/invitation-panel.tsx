@@ -4,8 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/button";
+import { Alert, Badge, LoadingState } from "@/components/feedback";
 import {
   CatalogForm,
+  ConfirmCatalogAction,
   DataProblem,
   Field,
   PageControls,
@@ -110,11 +112,19 @@ export function InvitationPanel({
       aria-labelledby="invitation-title"
       className="workspace-section space-y-4 border-t border-border py-5"
     >
-      <h2 id="invitation-title" className="text-xl font-extrabold">
+      <h2
+        id="invitation-title"
+        className="font-display text-2xl tracking-tight"
+      >
         Undangan
       </h2>
+      <p className="text-sm text-support">
+        Peserta membuka acara melalui undangan yang masih berlaku. Pencabutan
+        undangan mengakhiri akses yang berasal dari tautan tersebut.
+      </p>
       {published ? (
-        <div className="max-w-xl">
+        <div className="max-w-xl space-y-3 border border-border bg-paper p-4 sm:p-5">
+          <h3 className="font-extrabold">Buat tautan baru</h3>
           <CatalogForm
             submit="Buat undangan"
             success="Undangan dibuat."
@@ -153,12 +163,10 @@ export function InvitationPanel({
           </CatalogForm>
         </div>
       ) : (
-        <p className="text-support">
-          Terbitkan acara sebelum membuat undangan.
-        </p>
+        <Alert tone="warning">Terbitkan acara sebelum membuat undangan.</Alert>
       )}
       {issued && <InvitationShare key={issued.id} invitation={issued} />}
-      {invitations.isPending && <p role="status">Memuat undangan…</p>}
+      {invitations.isPending && <LoadingState>Memuat undangan…</LoadingState>}
       {invitations.isError && (
         <DataProblem
           error={invitations.error}
@@ -173,41 +181,53 @@ export function InvitationPanel({
             <ul className="divide-y divide-border border-y border-border">
               {invitations.data.items.map((invitation) => {
                 return (
-                  <li key={invitation.id} className="space-y-2 py-3 text-sm">
-                    <p>
-                      <strong>{invitationLabels[invitation.status]}</strong> ·{" "}
-                      {invitation.used_count}/{invitation.usage_limit}{" "}
-                      penggunaan
-                    </p>
-                    <p className="text-support">
-                      Berlaku hingga{" "}
-                      {dateFormat.format(new Date(invitation.expires_at))} WIB
-                    </p>
+                  <li
+                    key={invitation.id}
+                    className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
+                  >
+                    <div className="min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          tone={
+                            invitation.status === "active"
+                              ? "success"
+                              : invitation.status === "exhausted"
+                                ? "warning"
+                                : "neutral"
+                          }
+                        >
+                          {invitationLabels[invitation.status]}
+                        </Badge>
+                        <span className="text-support">
+                          {invitation.used_count}/{invitation.usage_limit}{" "}
+                          penggunaan
+                        </span>
+                      </div>
+                      <p className="text-support">
+                        Berlaku hingga{" "}
+                        {dateFormat.format(new Date(invitation.expires_at))} WIB
+                      </p>
+                    </div>
                     {(invitation.status === "active" ||
                       invitation.status === "exhausted") && (
-                      <details>
-                        <summary className="flex min-h-11 cursor-pointer items-center font-bold underline">
-                          Cabut undangan
-                        </summary>
-                        <CatalogForm
-                          submit="Cabut undangan ini"
-                          success="Undangan dicabut."
-                          run={() =>
-                            writeCatalog(
-                              `${base}/${invitation.id}`,
-                              z.undefined(),
-                              "DELETE",
-                            )
-                          }
-                          onSuccess={() => {
-                            if (issued?.id === invitation.id) setIssued(null);
-                          }}
-                        >
-                          <p>
-                            Akses peserta dari undangan ini juga akan berakhir.
-                          </p>
-                        </CatalogForm>
-                      </details>
+                      <ConfirmCatalogAction
+                        label="Cabut undangan"
+                        title="Cabut undangan?"
+                        submit="Cabut undangan ini"
+                        success="Undangan dicabut."
+                        description="Akses peserta dari undangan ini juga akan berakhir."
+                        run={() =>
+                          writeCatalog(
+                            `${base}/${invitation.id}`,
+                            z.undefined(),
+                            "DELETE",
+                          )
+                        }
+                        focusAfter="undangan"
+                        onSuccess={() => {
+                          if (issued?.id === invitation.id) setIssued(null);
+                        }}
+                      />
                     )}
                   </li>
                 );

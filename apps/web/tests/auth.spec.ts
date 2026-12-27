@@ -11,7 +11,7 @@ const accessibilityTags = [
   "wcag21aa",
   "wcag22aa",
 ];
-const viewportWidths = [320, 390, 768, 1024, 1440];
+const viewportWidths = [320, 360, 390, 768, 1024, 1440, 1920];
 
 async function checkLayout(page: Page, testInfo: TestInfo, screen: string) {
   for (const width of viewportWidths) {
@@ -81,6 +81,9 @@ test("login and access denied are responsive and keyboard accessible", async ({
   ).toBeVisible();
   const button = page.getByRole("button", { name: "Lanjutkan dengan Google" });
   await expect(button).toBeVisible();
+  await button.hover({ force: true });
+  await expect(button).toHaveAttribute("aria-busy", "false");
+  await expect(button).not.toHaveCSS("cursor", "progress");
   await expect(page.locator('input[name="next"]')).toHaveCount(0);
   await page.goto("/login?next=https://example.test");
   await expect(page.locator('input[name="next"]')).toHaveCount(0);
@@ -126,6 +129,7 @@ test("login and access denied are responsive and keyboard accessible", async ({
     });
     await expect(pending).toBeDisabled();
     await expect(pending).toHaveAttribute("aria-busy", "true");
+    await expect(pending).toHaveCSS("cursor", "progress");
     await page.goto("/login");
   }
   await page.keyboard.press("Tab");
@@ -188,7 +192,7 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
   );
 
   for (const [role, allowed, denied, title] of [
-    ["client", "/client", "/admin", "Area peserta"],
+    ["client", "/client", "/admin", "Acara saya"],
     ["admin", "/admin", "/superadmin", "Area penyelenggara"],
     ["superadmin", "/superadmin", "/admin", "Ringkasan platform"],
   ]) {
@@ -278,6 +282,10 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
         await permissionsLink.focus();
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL(/\/superadmin#izin-sistem$/);
+        await expect(permissionsLink).toHaveAttribute(
+          "aria-current",
+          "location",
+        );
         await expect(grants).toBeFocused();
       } else if (role === "admin") {
         const organizations = workspace.getByRole("region", {
@@ -286,7 +294,7 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
         await expect(organizations).toContainText(
           "Fixture Browser Organization",
         );
-        await expect(organizations).toContainText("Aktif");
+        await expect(organizations).toContainText("ADMIN aktif");
         await expect(
           workspace.getByText("Fixture Disabled Membership"),
         ).toHaveCount(0);
@@ -310,27 +318,18 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
         ).toHaveCount(0);
       } else {
         await expect(sidebar).toHaveCount(0);
-        await expect(
-          workspace.getByRole("img", { name: /kursi rotan/ }),
-        ).toBeVisible();
         const clientNav = workspace.getByRole("navigation", {
           name: "Navigasi peserta",
         });
-        const homeLink = clientNav.getByRole("link", { name: "Beranda" });
-        const accessLink = clientNav.getByRole("link", { name: "Akses saya" });
+        const homeLink = clientNav.getByRole("link", { name: "Acara saya" });
         await page.setViewportSize({ width: 320, height: 850 });
-        expect((await homeLink.boundingBox())?.y).toBe(
-          (await accessLink.boundingBox())?.y,
-        );
-        await accessLink.focus();
+        await expect(homeLink).toHaveAttribute("aria-current", "page");
+        await homeLink.focus();
         await page.keyboard.press("Enter");
-        await expect(page).toHaveURL(/\/client#akses-saya$/);
-        await expect(
-          workspace.getByRole("region", { name: "Akses saya" }),
-        ).toBeFocused();
+        await expect(page).toHaveURL(/\/client\/events$/);
         await expect(
           workspace.getByRole("heading", {
-            name: "Dokumentasi acara belum tersedia",
+            name: "Belum ada acara yang dapat dibuka",
           }),
         ).toBeVisible();
         await page.goto("/superadmin");

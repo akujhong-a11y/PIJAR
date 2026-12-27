@@ -49,8 +49,17 @@ class Settings(DatabaseSettings, QueueSettings):
     google_client_id: str = ""
     google_client_secret: SecretStr = SecretStr("")
     google_redirect_uri: str = ""
+    google_drive_client_id: str = ""
+    google_drive_client_secret: SecretStr = SecretStr("")
+    google_drive_redirect_uri: str = ""
+    google_drive_encryption_key: SecretStr = SecretStr("")
+    google_drive_api_key: SecretStr = SecretStr("")
+    google_drive_picker_api_key: str = ""
+    google_drive_project_number: str = ""
     auth_session_seconds: int = Field(default=28_800, ge=60, le=86_400)
     auth_rate_limit: int = Field(default=30, ge=1, le=1000)
+    download_zip_max_photos: int = Field(default=100, ge=1, le=1000)
+    download_zip_max_bytes: int = Field(default=256 * 1024 * 1024, ge=1, le=512 * 1024 * 1024)
 
     @property
     def google_enabled(self) -> bool:
@@ -59,6 +68,15 @@ class Settings(DatabaseSettings, QueueSettings):
     @property
     def oauth_callback_uri(self) -> str:
         return f"{self.web_base_url}/api/auth/google/callback"
+
+    @property
+    def drive_callback_uri(self) -> str:
+        return f"{self.web_base_url}/api/drive/oauth/callback"
+
+    @property
+    def drive_oauth_enabled(self) -> bool:
+        return bool(self.google_drive_client_id and self.google_drive_client_secret.get_secret_value()
+                    and self.google_drive_encryption_key.get_secret_value())
 
     @property
     def secure_cookie(self) -> bool:
@@ -70,6 +88,16 @@ class Settings(DatabaseSettings, QueueSettings):
             raise ValueError("Configure both Google web client fields, or leave both empty")
         if self.google_redirect_uri and self.google_redirect_uri != self.oauth_callback_uri:
             raise ValueError("Google callback must use the configured web origin and callback path")
+        if self.google_drive_redirect_uri and self.google_drive_redirect_uri != self.drive_callback_uri:
+            raise ValueError("Drive callback must use the configured web origin and Drive callback path")
+        if self.google_drive_client_id and self.google_drive_client_id == self.google_client_id:
+            raise ValueError("Use a dedicated OAuth client for Google Drive")
+        if self.google_drive_encryption_key.get_secret_value():
+            from cryptography.fernet import Fernet
+
+            Fernet(self.google_drive_encryption_key.get_secret_value())
+        if self.google_drive_project_number and not re.fullmatch(r"[0-9]{1,20}", self.google_drive_project_number):
+            raise ValueError("Drive Picker requires a Google Cloud project number")
         if not self.secure_cookie and urlsplit(self.web_base_url).hostname not in {"localhost", "127.0.0.1"}:
             raise ValueError("Use HTTPS outside loopback development")
         return self

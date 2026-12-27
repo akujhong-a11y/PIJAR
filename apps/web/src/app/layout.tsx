@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | PIJAR",
   },
   description:
-    "Fondasi PIJAR, platform dokumentasi acara dengan akses terkontrol.",
+    "Kelola album dokumentasi acara dan bagikan foto kepada peserta yang diundang.",
 };
 
 export default async function RootLayout({
@@ -31,7 +31,7 @@ export default async function RootLayout({
           Lompat ke konten
         </a>
         <header className="border-b border-border">
-          <div className="shell flex min-h-16 items-center justify-between gap-3 md:min-h-18 md:gap-4">
+          <div className="shell site-header">
             <Link
               href={home}
               prefetch={false}
@@ -48,10 +48,7 @@ export default async function RootLayout({
               />{" "}
               PIJAR
             </Link>
-            <nav
-              aria-label="Navigasi utama"
-              className="flex items-center gap-3 md:gap-5"
-            >
+            <nav aria-label="Navigasi utama" className="site-nav">
               <Link
                 href="/status"
                 className="inline-flex min-h-11 items-center text-sm font-bold underline-offset-4 hover:underline"
@@ -73,8 +70,35 @@ export default async function RootLayout({
           {children}
         </main>
         <footer className="border-t border-border">
-          <div className="shell py-5 text-sm text-support">
-            PIJAR · Dokumentasi acara
+          <div className="shell flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-4 text-sm text-support md:py-5">
+            <p>
+              <strong className="font-extrabold tracking-widest text-primary">
+                PIJAR
+              </strong>
+              <span className="mx-2" aria-hidden>
+                ·
+              </span>
+              Dokumentasi acara
+            </p>
+            <nav
+              aria-label="Informasi PIJAR"
+              className="flex flex-wrap gap-x-4 gap-y-1"
+            >
+              <Link
+                href="/#privasi"
+                prefetch={false}
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                Privasi foto dan akun
+              </Link>
+              <Link
+                href="/status"
+                prefetch={false}
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                Status layanan
+              </Link>
+            </nav>
           </div>
         </footer>
       </body>

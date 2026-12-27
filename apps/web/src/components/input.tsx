@@ -1,19 +1,49 @@
-import { useId, type ComponentProps } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 
-type Props = Omit<ComponentProps<"input">, "className"> & { label: string };
+export const controlClass = "control";
+export const choiceClass = "choice-control";
 
-export function Input({ id, label, ...props }: Props) {
+export function Field({
+  label,
+  children,
+  htmlFor,
+}: {
+  label: string;
+  children?: ReactNode;
+  htmlFor?: string;
+}) {
+  return (
+    <label htmlFor={htmlFor} className="grid min-w-0 gap-1.5 text-sm font-bold">
+      {label}
+      {children}
+    </label>
+  );
+}
+
+type Props = ComponentProps<"input"> & { label: string; hint?: string };
+
+export function Input({ id, label, hint, className = "", ...props }: Props) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
 
   return (
-    <label htmlFor={fieldId} className="grid gap-2 text-sm font-bold">
-      {label}
+    <div className="min-w-0 space-y-1.5">
+      <Field htmlFor={fieldId} label={label} />
       <input
         {...props}
         id={fieldId}
-        className="min-h-11 rounded-sm border border-support bg-surface px-3 text-base font-normal"
+        className={`${controlClass} ${className}`}
+        aria-describedby={
+          hint
+            ? `${fieldId}-hint ${props["aria-describedby"] ?? ""}`.trim()
+            : props["aria-describedby"]
+        }
       />
-    </label>
+      {hint && (
+        <p id={`${fieldId}-hint`} className="text-sm text-support">
+          {hint}
+        </p>
+      )}
+    </div>
   );
 }

@@ -12,6 +12,10 @@ x-postgres-admin: &postgres-admin
   POSTGRES_USER: ${POSTGRES_ADMIN_USER:-pijar_owner}
   POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Run python scripts/init_dev_env.py}
 
+x-postgres-test-admin: &postgres-test-admin
+  POSTGRES_USER: ${POSTGRES_ADMIN_USER:-pijar_owner}
+  POSTGRES_PASSWORD: ${POSTGRES_TEST_ADMIN_PASSWORD:?Run python scripts/init_dev_env.py}
+
 x-api-environment: &api-environment
   APP_ENV: development
   WEB_BASE_URL: ${WEB_BASE_URL:-http://localhost:3100}
@@ -25,6 +29,15 @@ x-api-environment: &api-environment
   S3_SECRET_KEY: ${S3_SECRET_KEY:?Run python scripts/init_dev_env.py}
   AUTH_SESSION_SECONDS: ${AUTH_SESSION_SECONDS:-28800}
   AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-30}
+  DOWNLOAD_ZIP_MAX_PHOTOS: ${DOWNLOAD_ZIP_MAX_PHOTOS:-100}
+  DOWNLOAD_ZIP_MAX_BYTES: ${DOWNLOAD_ZIP_MAX_BYTES:-268435456}
+
+x-drive-environment: &drive-environment
+  GOOGLE_DRIVE_CLIENT_ID: ${GOOGLE_DRIVE_CLIENT_ID:-}
+  GOOGLE_DRIVE_CLIENT_SECRET: ${GOOGLE_DRIVE_CLIENT_SECRET:-}
+  GOOGLE_DRIVE_REDIRECT_URI: ${GOOGLE_DRIVE_REDIRECT_URI:-}
+  GOOGLE_DRIVE_ENCRYPTION_KEY: ${GOOGLE_DRIVE_ENCRYPTION_KEY:-}
+  GOOGLE_DRIVE_API_KEY: ${GOOGLE_DRIVE_API_KEY:-}
 
 services:
   web:
@@ -46,10 +59,12 @@ services:
     networks: [edge, services]
     ports: ["127.0.0.1:${API_PORT:-8100}:8000"]
     environment:
-      <<: *api-environment
+      <<: [*api-environment, *drive-environment]
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      GOOGLE_DRIVE_PICKER_API_KEY: ${GOOGLE_DRIVE_PICKER_API_KEY:-}
+      GOOGLE_DRIVE_PROJECT_NUMBER: ${GOOGLE_DRIVE_PROJECT_NUMBER:-}
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -137,9 +152,10 @@ services:
 
   worker:
     <<: *python-service
+    networks: [services, drive-egress]
     command: [celery, -A, worker.celery_app, worker, --beat, --schedule=/tmp/pijar-beat, --loglevel=INFO, --concurrency=1, --without-gossip, --without-mingle, --hostname=pijar-worker@localhost]
     environment:
-      <<: *api-environment
+      <<: [*api-environment, *drive-environment]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -156,7 +172,7 @@ services:
     profiles: [test]
     image: pgvector/pgvector:0.8.3-pg17-trixie@sha256:3a3147ccd9a0aee952bb69e1acea1eb3cc7183544185b87a662f872cfa47ae3b
     environment:
-      <<: *postgres-admin
+      <<: *postgres-test-admin
       POSTGRES_DB: pijar_phase01_test
     networks: [services]
     volumes: [postgres_test_data:/var/lib/postgresql/data]
@@ -174,7 +190,7 @@ services:
       <<: *api-environment
       APP_ENV: test
       PIJAR_TEST_POSTGRES_USER: ${POSTGRES_ADMIN_USER:-pijar_owner}
-      PIJAR_TEST_POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Run python scripts/init_dev_env.py}
+      PIJAR_TEST_POSTGRES_PASSWORD: ${POSTGRES_TEST_ADMIN_PASSWORD:?Run python scripts/init_dev_env.py}
     networks: [services]
     depends_on:
       api: { condition: service_healthy }
@@ -186,10 +202,10 @@ services:
     profiles: [test]
     image: pgvector/pgvector:0.8.3-pg17-trixie@sha256:3a3147ccd9a0aee952bb69e1acea1eb3cc7183544185b87a662f872cfa47ae3b
     environment:
-      <<: *postgres-admin
+      <<: *postgres-test-admin
       POSTGRES_DB: pijar_phase02_test
       PIJAR_APP_USER: ${POSTGRES_USER:-pijar_app}
-      PIJAR_APP_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/init_dev_env.py}
+      PIJAR_APP_PASSWORD: ${POSTGRES_TEST_PASSWORD:?Run python scripts/init_dev_env.py}
     networks: [services]
     tmpfs: [/var/lib/postgresql/data]
     volumes:
@@ -210,9 +226,10 @@ services:
       APP_ENV: test
       POSTGRES_HOST: postgres-auth-test
       POSTGRES_DB: pijar_phase02_test
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:?Run python scripts/init_dev_env.py}
       PIJAR_APP_USER: ${POSTGRES_USER:-pijar_app}
       PIJAR_TEST_POSTGRES_USER: ${POSTGRES_ADMIN_USER:-pijar_owner}
-      PIJAR_TEST_POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Run python scripts/init_dev_env.py}
+      PIJAR_TEST_POSTGRES_PASSWORD: ${POSTGRES_TEST_ADMIN_PASSWORD:?Run python scripts/init_dev_env.py}
     networks: [services]
     depends_on:
       postgres-auth-test: { condition: service_healthy }
@@ -221,6 +238,7 @@ services:
 
 networks:
   edge:
+  drive-egress:
   services:
     internal: true
 

@@ -19,7 +19,7 @@ flowchart TD
 ```
 Modular monolith API with dedicated workers rather than many services. PostgreSQL and pgvector are one database. AI and file processing never run on the browser main thread. Web and mobile share API contracts.
 
-The Phase 01 Redis/Celery diagnostic remains available. Phase 04 adds a Celery scheduler and bounded worker for uploads, thumbnails and cleanup. PostgreSQL owns job state, and Redis carries dispatch. A database lease prevents overlapping ingestions for the same database. The worker periodically reconciles abandoned and queued work. Phase 05 adds licensed face indexing. See [ADR 0007](adr/0007-phase-01-local-runtime.md).
+The Phase 01 Redis/Celery diagnostic remains available. Phase 04 adds a Celery scheduler and bounded worker for uploads, thumbnails and cleanup. PostgreSQL owns job state, and Redis carries dispatch. A database lease prevents overlapping ingestions for the same database. The worker periodically reconciles abandoned and queued work. [ADR 0007](adr/0007-phase-01-local-runtime.md)
 
 ## Phase 02 authentication boundary
 
@@ -49,8 +49,18 @@ Compose owns the `pijar` namespace. `web` and `api` share the edge network. The 
 ## Boundaries
 Web: SSR/public pages, authenticated layouts, accessible components, client state. API: auth, organizations, event/album, photos, import, jobs, search, privacy, audit and health. Worker: bounded ingestion, extraction, thumbnails, detection, licensed embeddings and search jobs when necessary. Redis only transient queue/cache; database is source of job truth. Storage original/thumbnail keys are private, signed only after authorization. Database enforces foreign keys/tenant scope; all queries apply organization/event/ACL constraints.
 
+## Phase 05A indexing boundary
+
+FastAPI owns enrollment, independent review, job admission and the Admin status contract. PostgreSQL owns consent, job leases, model versioning and scoped pgvector rows. Celery wakes a bounded worker which can process one reviewed region per tick. It rechecks eligibility before reading MinIO and before storing derived data. The normal runtime has no active detector or embedder. Phase 05B will connect verified release artifacts through the provider contracts. [ADR 0011](adr/0011-model-agnostic-indexing.md)
+
+## Phase 07 Drive import boundary
+
+Next.js forwards Drive requests using the existing session. The API owns OAuth state, encrypted organization grants, Drive previews, file selection and import admission. A Celery tick reads at most one selected file per worker pass and shares the photo-processing lock with direct uploads. The Google API client uses fixed HTTPS endpoints. The worker joins a separate Compose network for external Drive requests while PostgreSQL, Redis and MinIO remain on the internal services network. Source acknowledgment and biometric consent have separate ownership and job lifecycles. [ADR 0013](adr/0013-google-drive-import.md)
+
 ## Job flow
 Upload creates batch and job with idempotency key → staging private storage → validate and store originals → generate derivatives/dedup scoped to event → index consent-eligible faces → publish ready rows transactionally → report counts and errors. States: queued, running, succeeded, partial, failed, cancelled. Retrying must not duplicate records; stale work is reconciled. Separate fast search workload from long indexing queue; request timeouts and cancellation.
+
+Phase 08E adds a separate PostgreSQL download manifest. The web proxy and FastAPI recheck the participant grant and same-album photo revisions before delivering any original or prepared archive. Celery processes one queued ZIP at a time with a temporary disk spool and sweeps expired archive objects. Original and archive responses stream through the authenticated API from the private bucket. [ADR 0016](adr/0016-phase-08e-client-gallery-and-download-gate.md)
 
 ## Operational design
 Health endpoints distinguish process liveness/dependency readiness. Structured logs contain request/job identifiers, status and durations only, never secrets or biometric payloads. Metrics on jobs, latency, DB, storage. CPU inference baseline, horizontal workers if validated. Backups include relational DB and objects with deletion reconciliation, recovery tested before production.

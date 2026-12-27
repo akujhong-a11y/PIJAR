@@ -1,24 +1,32 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
-import { catalogMessage, eventSchema, writeCatalog } from "./catalog-http";
-import { textLink } from "./catalog-controls";
+import { Alert } from "@/components/feedback";
+import {
+  CatalogError,
+  catalogMessage,
+  eventSchema,
+  writeCatalog,
+} from "./catalog-http";
 
 const storageKey = "pijar:pending-invitation";
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 
 export function InvitationEntry({ guest }: { guest: boolean }) {
+  const router = useRouter();
   const token = useRef("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [eventId, setEventId] = useState("");
 
   useEffect(() => {
-    const fragment = window.location.hash.slice(1);
-    if (fragment) {
-      if (tokenPattern.test(fragment)) token.current = fragment;
+    function captureFragment() {
+      const fragment = window.location.hash.slice(1);
+      if (!fragment) return false;
+      token.current = tokenPattern.test(fragment) ? fragment : "";
       window.history.replaceState(window.history.state, "", "/invite");
       try {
         if (token.current)
@@ -27,31 +35,44 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
       } catch {
         // An authenticated visitor can still redeem the token in the current page.
       }
-    } else {
+      return true;
+    }
+    function onInvitationChange() {
+      if (!captureFragment()) return;
+      setError("");
+      setEventId("");
+    }
+    if (!captureFragment()) {
       try {
         token.current = window.sessionStorage.getItem(storageKey) ?? "";
       } catch {
         /* unavailable in this tab */
       }
     }
+    window.addEventListener("hashchange", onInvitationChange);
+    return () => window.removeEventListener("hashchange", onInvitationChange);
   }, []);
 
   async function redeem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     if (!tokenPattern.test(token.current)) {
-      setError("Buka kembali tautan undangan asli di tab ini.");
+      setError(
+        "Tautan undangan tidak ditemukan atau tidak valid. Buka kembali tautan undangan asli di tab ini.",
+      );
       return;
     }
     setPending(true);
     setError("");
+    const submittedToken = token.current;
     try {
       const result = await writeCatalog(
         "invitations/redeem",
         eventSchema,
         "POST",
-        { token: token.current },
+        { token: submittedToken },
       );
+      if (token.current !== submittedToken) return;
       token.current = "";
       try {
         window.sessionStorage.removeItem(storageKey);
@@ -59,8 +80,16 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
         /* unavailable in this tab */
       }
       setEventId(result.id);
+      router.replace(`/client/events/${result.id}`);
     } catch (failure) {
-      setError(catalogMessage(failure));
+      if (token.current === submittedToken) {
+        setError(
+          failure instanceof CatalogError &&
+            failure.code === "invitation_unavailable"
+            ? "Undangan ini tidak dapat digunakan. Tautannya mungkin kedaluwarsa, sudah dicabut, atau mencapai batas penggunaan. Minta tautan baru kepada penyelenggara."
+            : catalogMessage(failure),
+        );
+      }
     } finally {
       setPending(false);
     }
@@ -68,17 +97,22 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
 
   if (eventId)
     return (
-      <p role="status">
-        Undangan diterima.{" "}
-        <Link className={textLink} href={`/client/events/${eventId}`}>
-          Buka acara
-        </Link>
-      </p>
+      <div className="space-y-3">
+        <Alert tone="success" role="status">
+          Akses tersedia. Membuka acara…
+        </Alert>
+        <Button asChild>
+          <Link href={`/client/events/${eventId}`}>Buka acara</Link>
+        </Button>
+      </div>
     );
   if (guest)
     return (
       <div className="space-y-3">
-        <p>Masuk di tab ini untuk menerima undangan acara.</p>
+        <p className="text-sm text-support">
+          Masuk dengan akun Google di tab ini. Anda akan kembali ke undangan
+          untuk membuka dokumentasi.
+        </p>
         <Button asChild>
           <Link href="/login?next=/invite" prefetch={false}>
             Masuk untuk menerima undangan
@@ -92,11 +126,17 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
       className="space-y-3"
       aria-busy={pending}
     >
-      <p>Terima undangan menggunakan akun yang sedang aktif.</p>
-      <Button type="submit" disabled={pending}>
+      <p className="text-sm text-support">
+        Undangan akan diterima dengan akun yang sedang aktif.
+      </p>
+      <Button type="submit" disabled={pending} aria-busy={pending}>
         {pending ? "Memeriksa undangan…" : "Terima undangan"}
       </Button>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <Alert tone="danger" role="alert">
+          {error}
+        </Alert>
+      )}
     </form>
   );
 }

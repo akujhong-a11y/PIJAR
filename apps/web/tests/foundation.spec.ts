@@ -9,21 +9,29 @@ const accessibilityTags = [
   "wcag22aa",
 ];
 
-for (const width of [320, 390, 768, 1024, 1440]) {
+for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
   test(`landing layout, components and accessibility at ${width}px`, async ({
     page,
   }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Temukan dirimu dalam setiap momen.",
+      /Foto acara,\s*dalam satu tempat\./,
     );
     await expect(
-      page.getByRole("link", { name: "Lihat status layanan" }),
+      page
+        .getByRole("navigation", { name: "Navigasi utama" })
+        .getByRole("link", { name: "Status layanan" }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Masuk ke PIJAR" }),
     ).toHaveAttribute("href", "/login");
+    await expect(
+      page.getByRole("link", { name: "Cara kerja" }),
+    ).toHaveAttribute("href", "#cara-kerja");
+    await expect(
+      page.getByRole("region", { name: "Privasi foto dan akun" }),
+    ).toBeVisible();
     const photo = page.getByRole("img", { name: /meja panjang/i });
     await expect(photo).toBeVisible();
     await expect
@@ -47,6 +55,14 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       path: testInfo.outputPath("landing.png"),
       fullPage: true,
     });
+    if (width === 390) {
+      await page.getByRole("link", { name: "Cara kerja" }).focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/#cara-kerja$/);
+      await expect(
+        page.getByRole("region", { name: "Dari acara ke album" }),
+      ).toBeFocused();
+    }
   });
 }
 

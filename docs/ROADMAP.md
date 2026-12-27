@@ -2,6 +2,49 @@
 
 Canonical phase list. Each phase requires explicit approval to begin. Tests must be run and evidence recorded; document deviations and do not advance with unresolved critical issues. Phase 00 artifact validation is not a local environment audit.
 
+## Urutan implementasi berdasarkan dependensi
+
+Penyesuaian yang disetujui berlaku untuk urutan pengerjaan. Nomor Phase 00–17, scope, dan acceptance criteria kanonis di bawah tetap berlaku. Masing-masing phase atau bagian independennya memerlukan persetujuan eksplisit sebelum pengerjaan. Kriteria wajib yang tertunda tetap terbuka. [ADR 0012](adr/0012-roadmap-dependency-order.md)
+
+**Status saat penyesuaian.** 05A **PASS** berdasarkan pengujian infrastruktur terisolasi. Walkthrough pemilik belum terverifikasi. Phase 05 **OPEN**, 05B **BLOCKED**, 05C dan 05D **NOT RUN**, dan Phase 06 **NOT RUN**. Audit lisensi dilanjutkan ketika ada bukti baru. Phase 07–17 **NOT RUN**. [Bukti 05A](../VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Gate artefak](../VALIDATION.md#phase-05b--alternative-model-resolution)
+
+### Prioritas pengerjaan
+
+1. **Phase 07 Google Drive Integration.** Pengerjaan dapat diusulkan setelah mengecek checkpoint Phase 04 yang diterima, konfigurasi Drive terpisah, dan ketersediaan fixture atau akun Google uji berizin.
+2. **Phase 09 dan 10.** Phase 09 dapat memakai data event dan upload yang sudah tersedia. Jadwalkan setelah 07 agar pemantauan juga dapat mencakup import Drive. Phase 10 mengandalkan identitas, RBAC, audit dan readiness yang sudah tersedia.
+3. **Bagian independen 08, 11, 12, dan 14.** Kerjakan setelah dependensi terkait siap. Persiapan staging 13 dan bagian Mobile 15–16 menyusul bila baseline web, kontrak stabil, dan lingkungan uji yang diperlukan sudah siap.
+4. **Jalur AI 05B–05D lalu 06.** Lanjutkan setelah ada bukti hak dan persetujuan artefak. Lengkapi kriteria yang membutuhkan hasil AI aktual, lintas fase, dan release audit 17 sebelum sign-off v1.0.
+
+### Matriks dependensi Phase 07–17
+
+| Phase | Dependensi minimum | Cakupan yang dapat dijadwalkan sebelum model aktif | Bukti yang tetap diperlukan |
+|---|---|---|---|
+| 07 — Google Drive Integration | 01 antrean dan penyimpanan, 02 RBAC, 03 event/album, 04 ingestion; konfigurasi Google Drive/API uji | Seluruh scope Drive. Foto yang tervalidasi masuk ke pipeline foto privat Phase 04. | Acceptance kanonis Phase 07, termasuk layanan Google aktual, fallback OAuth dan penanganan akses yang dicabut. |
+| 08 — Client Experience | 02 sesi, 03 izin event, 04 sumber foto; 06 untuk kontrak hasil | Galeri acara berizin, detail, favorites, preview, dan signed download yang dicek di server. | Navigasi hasil kosong, satu, atau banyak melalui kontrak dan hasil Phase 06. Uji expiry dan pencabutan tetap berlaku. |
+| 09 — Admin Dashboard | 02 organisasi/RBAC, 03 event, 04 metadata, storage dan jobs; 07 untuk metrik Drive | Dashboard event, status upload, retry, penggunaan storage dan metrik tenant aktual. | Buktikan metrik dari data aktual, isolasi tenant dan retry. Jika status AI ditampilkan, tampilkan ketersediaan aktual. |
+| 10 — Superadmin Dashboard | 01 readiness, 02 akun, role, session revocation dan audit | Organisasi, akun, role, suspension, audit redacted dan health aktual. | Buktikan wewenang sensitif, audit, suspension/revocation dan ketiadaan akses biometrik default. |
+| 11 — Security Hardening | Layanan yang diuji harus tersedia; 05–06 untuk alur biometrik lengkap | Hardening autentikasi, tenant/photo ACL, import, retensi, logging, abuse prevention, restore/delete. Uji kontrol 05A dengan fixture terisolasi dapat dipakai sesuai scope-nya. | Verifikasi consent, revocation, retensi dan penghapusan pada indexing dan query dengan model aktif sebelum penutupan penuh. |
+| 12 — Performance Optimization | 03–04 untuk galeri dan media; 07 untuk import; 05–06 untuk benchmark AI | Optimasi gambar, cache yang mempertahankan izin, LCP, API p95 dan target 50 pengguna untuk jalur yang tersedia. | Benchmark indexing nyata dan pencarian 10.000 embedding sesuai target, hardware dan dataset tercatat. |
+| 13 — Production Deployment | Build yang akan dirilis, kontrol keamanan yang relevan, lingkungan dan otorisasi terpisah | CI artefak, rencana TLS/secrets, backup/restore, rollback, monitoring dan staging terbatas sesuai otorisasi. | Smoke test, migrasi, restore, rollback dan alert pada lingkungan tujuan. Persiapan staging tidak menjadi bukti kesiapan produksi v1.0. |
+| 14 — Mobile Foundation | Baseline web stabil, API versi sama, 02 rancangan sesi dan 03 kontrak event | Scaffold Flutter, konfigurasi API/sesi, debug build, analyzer, emulator dan perangkat fisik. | Verifikasi fondasi Android dengan API target. Kamera, pencarian dan galeri client mengikuti Phase 15. |
+| 15 — Mobile Client Features | 14, 13 staging yang diotorisasi, 02–04 dan media berizin dari 08; 05–06 dan kontrak 08 untuk hasil AI | Login dan sesi, akses event, galeri berizin, izin kamera lokal, dan state offline/expiry. | Uji login nyata di staging, kamera dan pencarian, alur hasil, download serta penolakan akses. |
+| 16 — Mobile Testing & Release | 14–15, staging dan konfigurasi signing yang diotorisasi | Persiapan matriks perangkat, privacy review dan uji debug/non-AI. | Build release APK/AAB, verifikasi signing, instalasi, kompatibilitas, distribusi dan regresi fitur lengkap. |
+| 17 — Final Acceptance Audit | Bukti seluruh kriteria wajib, deployment dan pemulihan | Siapkan inventaris bukti, runbook dan checklist. | Full regression, recovery drill dan final sign-off tanpa blocker kritis. |
+
+### Phase 07 yang direkomendasikan
+
+Keberhasilan import berarti file didapat melalui akses Google yang sah, divalidasi dan tersimpan sebagai foto event/album melalui jalur ingestion Phase 04. Thumbnail, deduplikasi per event, penyimpanan privat, status job dan aturan berbagi acara mengikuti fondasi yang ada. Konfirmasi hak pemrosesan foto untuk galeri tetap terpisah dari consent biometrik. AI provider tetap fail-closed sampai disetujui. [Ingestion privat](adr/0010-private-photo-ingestion.md) [Arsitektur indexing](adr/0011-model-agnostic-indexing.md)
+
+| Kriteria penerimaan Phase 07 | Bukti yang dibutuhkan |
+|---|---|
+| File dan folder publik yang didukung | Uji Drive aktual dengan foto uji berizin. Verifikasi enumerasi berpaginasi, file yang tidak didukung, unduhan yang diizinkan, thumbnail, dan hasil siap di album yang benar. |
+| Akses Google yang dibatasi dan fallback terpisah | Tangani file privat, unduhan dibatasi, izin dicabut, dan resource key bila diperlukan. Buktikan consent Drive terpisah dari login, scope minimum untuk file pilihan dan bahwa pencabutan menghentikan akses selanjutnya. Verifikasi kemampuan enumerasi folder; akses per file tidak menjamin seluruh isi folder tersedia. [Scope Drive](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) [Resource keys](https://developers.google.com/workspace/drive/api/guides/resource-keys) [File list](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list) [Download](https://developers.google.com/workspace/drive/api/guides/manage-downloads) |
+| Proteksi URL dan batas operasi | Terima format link HTTPS yang didukung dan gunakan ID sumber melalui Drive API. Uji penolakan URL dan redirect yang tidak sah, batas ukuran/jumlah/kedalaman, MIME/signature, quota dan backoff terbatas. [Threat model](THREAT_MODEL.md) [Drive quotas](https://developers.google.com/workspace/drive/api/guides/quotas) |
+| Isolasi dan status import | Admin aktif hanya mengimpor ke album organisasinya. Uji dua tenant, status dan retry sesuai izin, progres aktual, partial failure, dan deduplikasi setelah retry. Verifikasi foto baru mengikuti visibilitas privat, tanpa perubahan akses galeri sebelum dibagikan. |
+| Bukti scope dan regresi | Uji ulang alur upload/ZIP, session dan RBAC yang terdampak. Pisahkan fixture otomatis dari pengujian Google aktual. Periksa tidak ada token, resource key, atau foto pribadi dalam Git dan log. |
+
+Risiko utama adalah batas Google API atau kebijakan Workspace yang membuat link publik gagal dilist atau didownload, akses folder pilihan yang berbeda dari akses per file, quota, serta perpindahan data ke event yang keliru. Buktikan akses aktual dan batas privasi pada lingkungan uji. Tuntaskan keputusan scope OAuth dan kebutuhan Picker berdasarkan hasil uji. [Rencana integrasi Google](GOOGLE_INTEGRATION.md#drive-public-link-import)
+
 ## Phase 00 — Project Foundation
 
 **Scope:** Dokumentasi, keputusan arsitektur, struktur monorepo dan audit lingkungan.
@@ -82,6 +125,15 @@ Canonical phase list. Each phase requires explicit approval to begin. Tests must
 
 **Gate:** update TASKS.md, PROGRESS.md, CHANGELOG.md; report actual status, request user approval before next phase.
 
+**Status — Phase 05:** **OPEN**. Subphase internal berikut menggunakan acceptance criteria Phase 05 yang sama. [Bukti Phase 05A](../VALIDATION.md#phase-05a--model-agnostic-infrastructure)
+
+| Subphase | Scope | Status |
+|---|---|---|
+| 05A — Model-Agnostic AI Infrastructure | Provider, registry, pgvector, antrean, status, consent, deletion, isolasi dan Admin UI | PASS |
+| 05B — Approved AI Model Integration | Hak penggunaan, persetujuan checkpoint, adapter CPU, quality gate, preprocessing dan versi model | [BLOCKED](../VALIDATION.md#phase-05b--artifact-gate) |
+| 05C — Runtime & Manual Testing | Aktivasi lokal yang disetujui, uji dengan peserta berizin dan pengukuran resource | NOT RUN |
+| 05D — Final Acceptance Audit | Audit bukti otomatis, runtime dan manual berdasarkan kriteria Phase 05 | NOT RUN |
+
 ## Phase 06 — AI Face Search
 
 **Scope:** Selfie sementara, quality check, similarity ranking dalam event dan kontrak hasil kosong, satu, atau banyak kandidat untuk navigasi Phase 08.
@@ -102,9 +154,13 @@ Canonical phase list. Each phase requires explicit approval to begin. Tests must
 
 **Gate:** update TASKS.md, PROGRESS.md, CHANGELOG.md; report actual status, request user approval before next phase.
 
+**Status:** **CLOSED/PASS** pada 2026-12-27 WIB. Lima kriteria wajib terpenuhi berdasarkan konfirmasi manual pengguna, bukti runtime dan regresi pada build yang sama. Phase 08 menunggu persetujuan eksplisit. [Matriks penutupan](../VALIDATION.md#phase-07--final-acceptance-and-closure)
+
 ## Phase 08 — Client Experience
 
 **Scope:** Galeri hasil, detail, favorites, preview dan download.
+
+**Status:** 08A–08D **PASS**. Implementasi dan pengujian otomatis 08E **PASS** untuk direktori peserta, undangan, penampil galeri privat dan unduhan asli/ZIP berizin. Penerimaan kanonis dan 08F **NOT RUN**. Navigasi galeri hasil kanonis memerlukan kontrak Phase 06. [Rencana implementasi](PHASE08_IMPLEMENTATION_PLAN.md) · [ADR 0016](adr/0016-phase-08e-client-gallery-and-download-gate.md) · [Bukti 08E](../VALIDATION.md#phase-08e--client-gallery-and-original-downloads)
 
 **Acceptance criteria:** Satu hasil eligible ke detail; banyak ke galeri; tidak ada hasil ke retry; accessible dan responsive; signed download sesuai izin.
 

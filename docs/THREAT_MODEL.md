@@ -20,3 +20,8 @@ Assets: user accounts, OAuth tokens, invitation/session secrets, private photos 
 | Dependency/model tampering | High | Lockfiles, hash/license manifest, trusted sources, vulnerability checks |
 
 Phase 11 review adds actual data flows, control owners, test evidence, remaining risk, remediation deadlines and explicit sign-off. No security test has been run against an application in Phase 00.
+
+
+## Phase 08E original download boundary
+
+A successful thumbnail request supplies no permission to retrieve the original. A download job requires its owning session and a live grant for the published event. Each delivery rechecks the album, organization, invitation, every photo's visibility and permission revision. A previously issued job ID gives no independent access. Archive keys are private and storage names never appear in API responses. Rate and queue caps, ZIP partitioning, sized read blocks, a disk spool and storage cleanup constrain resource abuse. The Admin approval explicitly covers original EXIF metadata and possible location data. [ADR 0016](adr/0016-phase-08e-client-gallery-and-download-gate.md)

@@ -14,6 +14,8 @@ Guest sees public info and invitation entrance; client uses authorized events; a
 ## Implementation path
 Phase 00 documentation only; 01–13 build secure web and deploy; 14–16 build/test Android; 17 acceptance and release. ROADMAP.md is canonical for gates. No automatic cross-phase advancement. Model licensing, subject consent, access isolation and test evidence are hard gates.
 
+Implementation order can follow technical dependencies with explicit scope approval. The canonical phase numbering and acceptance criteria continue to govern closure and release. Phase 07 implements import independently of the open Phase 05 artifact gate. [Dependency-based roadmap](ROADMAP.md#urutan-implementasi-berdasarkan-dependensi)
+
 ## Visual identity
 Warm editorial photography. Canvas #F7F5EF, Primary #242923, Accent #B77C42, Muted #77776D, Border #DEDAD0. Manrope interface, candidate editorial serif display and Geist Mono data. No generic gradients or excessive decorations. Mobile-first, accessible and lightweight. Brand assets, font licensing and exact design remain open.
 

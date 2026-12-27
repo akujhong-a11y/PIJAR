@@ -46,6 +46,7 @@ export async function catalog<T>(
   const response = await fetch(`/api/catalog/${path}`, {
     ...options,
     cache: "no-store",
+    signal: AbortSignal.timeout(16_000),
   });
   if (!response.ok) {
     const data = await response.json().catch(() => null);

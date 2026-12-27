@@ -1,6 +1,164 @@
 # PIJAR Progress
 
-Date 2026-12-27 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 started from clean checkpoint `9dd99b0` on `main` and `origin/main`. Phase 03 is **CLOSED/PASS** at `dd3ebcf`. Phase 04 is **CLOSED/PASS**. Phase 05–17 are **NOT RUN**. [Phase 04 acceptance matrix](VALIDATION.md#phase-04--photo-upload-pipeline)
+Date 2026-12-28 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 is **CLOSED/PASS** at `dd3ebcf`. Phase 04 is **CLOSED/PASS** at `a294016`. Phase 05A is **PASS**, 05B is **BLOCKED**, and Phase 05 stays **OPEN**. Phase 05C, 05D and 06 are **NOT RUN**. Phase 07 is **CLOSED/PASS**. Phase 08A–08D are **PASS**. Phase 08E implementation and automated acceptance are **PASS**. Phase 08F, canonical Phase 08 acceptance and Phases 09–17 are **NOT RUN**. [Phase 05A evidence](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Phase 07 closure](VALIDATION.md#phase-07--final-acceptance-and-closure)
+
+## Phase 08E Client gallery and original downloads
+
+The owner approved the Client presentation plus the additive `0007_participant_downloads` migration and API. Continued from the accepted `abf5d69` checkpoint. Client home and events now list authorized events. Invitation acceptance opens the event. Album galleries and the viewer use session-bound thumbnails. Admin can separately grant and revoke original downloads individually or by selection after the EXIF/GPS confirmation. The worker handles private ZIP requests, parts, progress, retries and expiry.
+
+Disposable migration rollback preserved photos. Backend regression passed 55 cases, including two Client accounts in separate organizations, byte fidelity, split ZIP, expiry, retry and post-creation revocation. All 19 isolated Playwright cases passed across the suite and catalog retest. Screenshots are in `D:\pijar-artifacts\phase08e`. Phase 00 and Phase 01 regressed successfully. Main runtime is at `0007_participant_downloads` and all six services are healthy. Live Google and physical-device tests remain **NOT RUN**. [Evidence](VALIDATION.md#phase-08e--client-gallery-and-original-downloads) · [ADR](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md) · [Manual checklist](docs/TESTING.md#manual-checklist-for-08e)
+
+### Phase 08E hotfix — Reset ZIP on cancel all
+
+The owner approved the ADR 0016 addendum on 2026-12-28 WIB. **Batalkan semua** now clears selection and requests owner- and album-scoped ZIP cancellation using the existing database schema. The server rejects subsequent requests for cancelled ZIPs, keeps audit entries and reaps only temporary archives. The hotfix is **PASS** for automated acceptance. The backend passed 56 tests, Phase 01 passed 26, and Playwright passed 19 isolated scenarios and two main-runtime smoke tests. The updated stack is healthy at `http://localhost:3100`. Accounts, memberships, events, albums, photos and active original-download permission counts were unchanged. The post-hotfix live walkthrough remains **NOT RUN**. Phase 08F remains **NOT RUN**. [Contract](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md#addendum--reset-zip-downloads-on-cancel-all) · [Validation](VALIDATION.md#phase-08e-hotfix--reset-zip-on-cancel-all)
+
+### Phase 08E final download lifecycle hotfix
+
+The final 08E lifecycle follow-up is **PASS** in automated acceptance and active at `http://localhost:3100`. The owner approved individual cancellation, authenticated ZIP-list recovery and idempotent creation. Those operations reuse the existing database schema. The final backend passed 58 tests and the isolated browser passed 19. Live Google sign-in and a physical-device walkthrough remain **NOT RUN**. Phase 08F remains **NOT RUN**. [Decision](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md#addendum--independent-zip-lifecycle) · [Final validation](VALIDATION.md#phase-08e-final-download-lifecycle-hotfix)
+
+## Phase 08D Admin and Superadmin workspaces
+
+Started from `512fa9b` with Phase 08C accepted and a healthy Compose baseline. Replaced per-page chrome with a common workspace shell, added a scoped Admin overview, and reorganized event, album, upload, import and invitation actions. Superadmin retains the live API status and assigned permissions. Modal confirmations and enlarged previews use the existing endpoints. Verified 52 backend and four Phase 01 cases, 19 unique isolated browser cases across the initial and targeted runs, and two local auth smoke checks. The local web image is `bcf5d7c7e5f2` and all six main services are healthy. [Validation and file list](VALIDATION.md#phase-08d--admin-and-superadmin-workspaces) · [Manual checklist](docs/TESTING.md#manual-checklist-for-08d)
+
+The owner recorded the 08D checkpoint as `abf5d69`. The owner then approved Phase 08E separately.
+
+## Phase 08C public and authentication redesign
+
+Verified clean Phase 08B checkpoint `46a755a`, Phase 08B acceptance and the healthy baseline Compose stack before implementation. ADR 0014 records the owner's updated 08C scope. The landing now shows the real workflows and photo privacy, and the existing sign-in, profile, invitation and recovery screens share the editorial layout and 08B tokens. Verified 21 targeted backend cases, 19 isolated browser cases, nine public presentation retests, eight final image/reflow cases, and two main-local browser smoke checks. The final hero uses the 384 px image candidate at 390 px and DPR 1. Web alone was recreated on `localhost:3100`; all six main services are healthy. [Validation](VALIDATION.md#phase-08c--public-and-authentication-redesign) · [Manual checklist](docs/TESTING.md#manual-checklist-for-08c)
+
+The owner recorded the completed Phase 08C redesign in `512fa9b`, the baseline for the approved 08D workspace redesign.
+
+## Phase 08B design system and UI foundation
+
+Verified the clean `0dbba7a` checkpoint and accepted Phase 07 runtime before implementation. Added semantic color, typography, spacing, shape, focus and motion tokens, shared controls and feedback, and a synthetic development preview. Refined the public entry and login states, and used existing role navigation and feature flows. The production web now serves the new build on `localhost:3100`; all six main services are healthy. All 16 unique isolated production browser cases passed across the initial run and targeted retest. The preview suite passed two cases, main runtime browser smoke passed two cases, and backend regression passed 52 plus four Phase 01 checks. [Evidence and files](VALIDATION.md#phase-08b--design-system-and-ui-foundation) · [Manual checklist](docs/TESTING.md#manual-checklist-for-08b)
+
+The owner recorded the Phase 08B checkpoint in `46a755a`. Its acceptance evidence is the baseline for 08C.
+
+## Phase 08A UI/UX audit and design direction
+
+2026-12-27 WIB. Verified checkpoint `57b5299`, the Phase 07 closure record and the healthy local build. Audited all 14 web pages and embedded workflows using source and existing isolated visual captures. The plan proposes a clearer organizer flow from event to album and quicker access to authorized galleries for participants. It defines visual tokens, role-specific layouts, acceptance criteria, regression coverage and likely files for each subphase. Existing UI can be refined with explicit approval. Canonical search-result navigation remains gated on Phase 06. [Audit](docs/PHASE08_UI_UX_AUDIT.md) · [Implementation plan](docs/PHASE08_IMPLEMENTATION_PLAN.md) · [Evidence](VALIDATION.md#phase-08a--audit-uiux-dan-rencana-implementasi)
+
+Continuation check on 2026-12-27 WIB. The local checkpoint is now `64d6c84` and already includes the closure and planning documents. Compose still reports six healthy services on the accepted runtime images. Reused the existing UI audit and updated the documentation to reflect the checkpoint and phase gate. [Evidence](VALIDATION.md#phase-08a--audit-uiux-dan-rencana-implementasi)
+
+## Phase 07 Google Drive integration
+
+### Final acceptance and closure
+
+2026-12-27 WIB. The owner reported **PASS** for the combined localhost walkthrough covering public files and folders, private OAuth/Picker, and access after revocation or disconnect. The read-only main database snapshot found four successful Drive batches across both modes, three ready photos, one duplicate and two successful Drive connections. The report gives the live browser result. The database snapshot corroborates completed jobs and connections.
+
+The web, API and worker images matched the master audit, and all six services were healthy. Reused 52 backend, four Phase 01 integration and 12 Playwright passes. No code change or repetition of passing suites was needed. Phase 07 is **CLOSED/PASS**. The Google sign-in secret follow-up remains separately tracked, and Phase 08 stays **NOT RUN** pending explicit approval. Recommended Git commit after review is `docs(audit): close Phase 07 Google Drive integration`. [Acceptance matrix](VALIDATION.md#phase-07--final-acceptance-and-closure)
+
+### Master functional audit
+
+2026-12-27 WIB. Inventoried implemented routes, controls and API contracts for the Phase 00–07 audit. Corrected Drive review/Picker cancellation, stale consent, destination validation and pagination, connection status after disconnect, same-tab invitation replacement, participant visibility feedback and browser request deadlines. The Phase 00 checkpoint validator and the isolated PostgreSQL restart probe passed. [Functional audit](docs/FUNCTIONAL_AUDIT.md)
+
+Resumed at the owner's `57b5299` checkpoint. Docker Desktop had lost its Engine endpoint. Restarted the local PIJAR services using the existing PostgreSQL and MinIO volumes. The backend regression passed 52 tests before the interruption, four Phase 01 integration tests passed after recovery, and the final web build passed 12 Playwright tests. The main service guard denied anonymous Drive thumbnail access and all 16 audited private object HEAD requests. At the master audit, the matrix had 51 PASS, 0 FAIL, 2 BLOCKED and 8 NOT RUN. The owner confirmation later added the two live Drive passes at closure. [Commands and evidence](docs/FUNCTIONAL_AUDIT.md#bukti-pengujian)
+
+### Drive preview UX refinement
+
+2026-12-27 WIB. Added same-origin, session-bound JPEG thumbnails for unexpired Drive drafts. The review has a keyboard-operable enlarged view, loading and unavailable states, and bulk selection across pages of 12 with a selected count and total size. The existing confirmation and import pipeline are unchanged. The latest web and API run locally on ports 3100 and 8100. Drive public and OAuth configuration were detected. Guest thumbnail access returned 401 and a real Client browser session was denied an existing Admin draft. [Verification](VALIDATION.md#phase-07--drive-preview-ux)
+
+The rerun passed 38 backend tests with real disposable PostgreSQL and Google HTTP fixtures. Five Playwright tests passed with isolated browser sessions, including thumbnail loading and fallback, keyboard controls, selection and responsive accessibility checks. The positive Google Drive browser walkthrough remains pending, so Phase 07 stays **PARTIAL**.
+
+### Drive configuration and credential remediation
+
+2026-12-27 WIB. The Drive link was disabled by a fieldset when configuration was incomplete. The shared button style presented disabled controls with a wait cursor. The album now accepts the link, enables Preview when source access and a link are available, and marks the actual request as busy. Drive HTTP requests and Picker waits have time limits. The ignored `.env` now has all seven Drive fields. The initializer generated the missing Fernet key, and the local callback is `http://localhost:3100/api/drive/oauth/callback`. The existing Google sign-in configuration was preserved.
+
+Local credential rotation passed for five PostgreSQL cluster/role combinations, Redis, the MinIO root and the S3 application identity. The previous S3 identity was disabled. The retained PostgreSQL and MinIO volumes, 57 bucket objects, seven Redis keys, schema revision `0006_drive_import`, 4 users, 1 membership, 1 event, 1 album and 5 photos were verified. Recreated the local affected services and verified the new web image. The Google OAuth secret remains pending Console rotation by the owner. Cloud-issued Drive credentials and live Drive testing remain pending, so Phase 07 stays **PARTIAL**. [Credential remediation evidence](VALIDATION.md#phase-07--drive-configuration-and-credential-remediation) [Cloud setup](docs/GOOGLE_INTEGRATION.md#phase-07-google-cloud-setup)
+
+Separated runtime Drive variables from the test runner environment after the explicit local callback conflicted with the HTTPS sign-in fixture. The rerun passed 51 backend tests. Four Phase 01 integration tests and five Playwright tests passed. Browser authentication used disposable fixture sessions for all three roles. Drive import responses in the browser were fixtures.
+
+### Admin album entry point fix
+
+2026-12-27 WIB. The active Phase 07 web image already included the standalone Drive workspace. The album's upload selector only mounted the two direct-upload forms. Added Drive to the selector and mounted the existing Drive workflow with the current album ID. Unconfigured credentials now produce inline setup instructions. Drive progress refreshes the same album gallery, and the standalone OAuth return page links back to the destination album.
+
+The focused backend suite passed 34 cases and the two Playwright cases passed against the isolated build. Captured the real unconfigured UI with a disposable Admin and synthetic event. Rebuilt and recreated the local web and API only. Their image IDs match the isolated browser run. PostgreSQL remains on `0006_drive_import`, both named data volumes remain mounted, and the counts stayed at four users, one event, one album and five photos. Live Drive acceptance is still pending Cloud configuration. [Follow-up evidence](VALIDATION.md#phase-07--admin-album-drive-entry-point)
+
+### Initial Phase 07 implementation
+
+2026-12-27 WIB. Implemented file/folder preview, selection, separate Drive OAuth and Picker, worker import, history and retry. Drive stores encrypted grants and resource keys. The worker establishes live destination scope before committing photo results and uses the existing photo ingestion lock, original storage, thumbnail and deduplication. Source access is read-only and indexing stays fail-closed. [ADR 0013](docs/adr/0013-google-drive-import.md)
+
+The final backend run passed 51 tests with Google HTTP fixtures, disposable PostgreSQL and actual MinIO. Four Phase 01 integration cases and 12 Playwright cases passed. The browser case uses Drive response fixtures with real isolated PIJAR sessions. The build was activated on local port 3100 after the additive migration. PostgreSQL reached `0006_drive_import`. Existing counts stayed at four users, one membership, one event, one album and five photos. All ten original/thumbnail objects remained private. The database and storage volumes were retained. There are zero Drive imports and zero indexing jobs in the main database. [Validation matrix](VALIDATION.md#phase-07--google-drive-integration)
+
+The main runtime has no Drive OAuth client or API keys configured. Phase 07 remains **PARTIAL**. Configure the separate client and run the owner walkthrough to verify a public file and folder, authorized Picker use, and revoked access on Google. Keep Google credentials and callback details local. [Google Cloud setup](docs/GOOGLE_INTEGRATION.md#phase-07-google-cloud-setup) [Manual walkthrough](docs/TESTING.md#live-google-drive-walkthrough)
+
+## Dependency-based roadmap adjustment
+
+2026-12-27 WIB. The owner authorized planning a different implementation order. Phase 07 is the next recommendation and awaits explicit implementation approval. It depends on the existing infrastructure, authorization, event/album scope and private photo ingestion from Phases 01–04. The Drive import outcome can be verified with photos and job state before any approved AI provider is available. Phase 08, hardening, performance and mobile release gates retain criteria that depend on actual AI once those capabilities are in scope.
+
+Reused Phase 05A's 35 backend, 4 Phase 01 integration and 11 Playwright passes and the isolated worker evidence. The owner walkthrough remains unverified. Phase 05 remains **OPEN**, 05B remains **BLOCKED**, and Phase 06 remains **NOT RUN**. No new model-rights evidence was supplied. This pass updated planning documents only. [Dependency matrix](docs/ROADMAP.md#matriks-dependensi-phase-0717) [Phase 07 criteria](docs/ROADMAP.md#phase-07-yang-direkomendasikan) [ADR 0012](docs/adr/0012-roadmap-dependency-order.md)
+
+## Phase 05B alternative model resolution
+
+2026-12-27 WIB. Compared three additional detector and embedder combinations using publisher documentation and metadata. None satisfied the commercial-rights and provenance gate. Intel OMZ 2023.0 FP16 is the recommended CPU-first option for obtaining written provenance evidence. It has documented local CPU support, a 256-dimensional cosine embedding and a separate alignment model. NXP/fal and Qualcomm remain blocked on upstream data rights or incomplete provenance. The fallback is the official InsightFace licensing inquiry for exact offline CPU artifacts.
+
+The approved artifact list remains empty. No weights were downloaded or loaded. Reused existing Phase 05A and PostgreSQL rotation evidence. A read-only Compose status check showed all six main services healthy. No new model benchmark or integration test was run. [Alternative sources and requirements](docs/MODEL_LICENSES.md#phase-05b-alternative-model-resolution) [Gate evidence](VALIDATION.md#phase-05b--alternative-model-resolution)
+
+## Phase 05B artifact gate
+
+2026-12-27 WIB. Resumed from the Phase 05A working tree over `a294016` and retained its recorded automated PASS. No owner report for the isolated 05A walkthrough was available in the repository or conversation. Manual verification is **NOT RUN** in this session and remains unconfirmed.
+
+The model manifest remains pending with zero approved releases. Metrika SCRFD-1G still needs the exact Open Images training subset and its commercial downstream rights evidence. SFace FP32 still needs evidence linking the ONNX export to its source checkpoint, training datasets and their downstream rights. SFace INT8 remains optional and additionally needs export lineage and applicable quantization-data terms. Use the existing approval procedure for each exact file and SHA-256 after those rights are documented. SFace also needs the previously recorded architecture decision. [Artifact decision](docs/MODEL_LICENSES.md#commercial-artifact-decision)
+
+Read-only probes found six healthy main Compose services, HTTP 200 on port 3100, API readiness `ok` on port 8100 and database revision `0004_photo_ingestion`. The 05B gate stopped before download or provider integration. No application files, runtime or database changed in this pass. [Gate evidence](VALIDATION.md#phase-05b--artifact-gate)
+
+## Phase 05A model-agnostic infrastructure
+
+2026-12-27 WIB. Continued from `a294016` with existing Phase 05 security and model review edits intact. Added scoped consent, versioned job persistence, deletion, Celery indexing tick, provider interfaces, registry and Admin status. Kept the main Docker stack at revision `0004_photo_ingestion`. Applied and reversed `0005_indexing_infrastructure` on the disposable auth-test database. Used separate `pijar-phase05a-api:local` and `pijar-phase05a-web:local` images and the port 3102 browser profile.
+
+Backend and affected API regressions passed 35 tests. Phase 01 integration passed 4 tests. The final isolated production-build browser run passed 11 tests, including keyboard expansion of Admin indexing status, an unavailable-model message and no indexing action. Eight scheduled Celery ticks succeeded in the final log sample. The isolated worker ran at concurrency one with a 512 MiB container limit. Provider behavior, multiple separate regions, version separation, retry and withdrawal were exercised only with generated fixtures. The test services were stopped afterward. All six main services remained healthy and the main web and API responded successfully.
+
+The PostgreSQL credential rotation remains **PASS** from the existing incident evidence. No rotation was repeated. The current scan found no match for eight configured values across 242 Git-visible files and sampled isolated API/worker logs. The approved artifact list stays empty. Rights clearance and explicit approval for Metrika SCRFD-1G and OpenCV SFace FP32 remain outstanding. INT8 is optional and requires a separate decision. No live model inference, GPU benchmark or manual user acceptance occurred. [Test matrix](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Manual walkthrough](docs/TESTING.md#phase-05a-isolated-runtime-walkthrough)
+
+## Phase 05 final acceptance audit
+
+Historical pre-05A evidence. See the current Phase 05A entry above for the latest status.
+
+2026-12-27 WIB. Based on `a294016`, the Phase 04 CLOSED/PASS checkpoint. The existing Phase 05 security and preparation changes were retained. The workspace, manifest and runtime do not contain a Phase 05 detector or embedding implementation. The manifest still has zero approved artifacts. Publisher SHA-256 values identify candidates, and local model file verification remains blocked. No manual test record for actual indexing was available to reconcile with this stack.
+
+| Current check | Actual result |
+|---|---|
+| Git and runtime source | `git status --short -b -uall`, `git -c core.autocrlf=false diff --check`, and `git diff --quiet a294016 -- apps/web services/api/app services/api/alembic services/ai-worker` passed. Application source matches the Phase 04 checkpoint. Existing Phase 05 local security changes remain. |
+| Compose, web and API | `docker compose config --quiet`, `docker compose ps`, `docker inspect`, web build ID read and HTTP probes passed. All six services healthy. `http://localhost:3100/api/status` returned 200 connected and `http://localhost:8100/health/ready` returned 200 ok. Main web image `5745f6da2983` build `w6BMtHVwAyZM3r1sJZCTW` and API/worker image `f2ba37d64647` match the last approved application build. |
+| PostgreSQL and pgvector | Read-only `psql` verified revision `0004_photo_ingestion`, pgvector 0.8.3, successful synthetic `vector(128)`, and five ready photo rows. The schema showed no face, embedding, indexing or biometric consent tables. |
+| Indexing availability | Source search, OpenAPI inventory, and the active worker probe found no Phase 05 indexing interface or ONNX Runtime in the active worker. Only Photo Upload and diagnostic worker tasks are registered in source. The proposed model cache directory is absent. |
+| Previous evidence reused | The valid backend (24), Phase 01 (7), and same-image Playwright (11) results cover baseline Authentication, RBAC, Event, Album and Photo Upload. The prior CPU and CUDA synthetic probes and PostgreSQL rotation evidence remain applicable. No regression suite, model benchmark or password rotation was repeated. |
+
+**Decision — Phase 05 remains BLOCKED.** Resolve the commercial rights for the exact detector and embedder, record explicit artifact approval, verify local model hashes, then implement and test the pipeline and collect manual acceptance evidence. All indexing-specific functional, privacy and resource checks are **NOT RUN**. No Phase 05 build is available to activate. Phase 06 is **NOT RUN**. [Full audit matrix](VALIDATION.md#phase-05--final-acceptance-audit)
+
+## Phase 05 PostgreSQL security and commercial model follow-up
+
+2026-12-27 WIB. Phase 04 remains CLOSED/PASS at `a294016`. This follow-up addressed the earlier setup traceback that displayed a shared main and test PostgreSQL administrator credential. Rotated the main administrator and the persistent test administrator with separate values via the PostgreSQL client's SCRAM support. The main app password and existing role privileges were preserved. The test services now require distinct test administrator and app credentials. Default pytest failure output is line-only and reports redact configured secrets even when a long traceback is explicitly requested.
+
+| Check | Result |
+|---|---|
+| PostgreSQL rotation | **PASS**. Fresh TCP sessions accepted the new passwords and rejected the previous exposed password for both the main and persistent test clusters, before and after recreation. Recreated only the affected database containers from existing images and retained both named volumes. The refreshed migration job exited 0 at the existing revision. |
+| Data and runtime | **PASS**. Read-only before/after snapshots matched at revision `0004_photo_ingestion` with 4 accounts, 1 membership, 1 event, 1 album, 3 invitations, 2 gallery grants, 3 upload batches and 5 photos. API readiness and web status returned 200. The worker opened a fresh non-superuser application connection. The six primary services were healthy. Private MinIO HEAD requests confirmed the original and thumbnail objects for all five ready photos. |
+| Test isolation and traceback guard | **PASS**. Built both test images. Verified isolated auth database boot with its dedicated credentials. Synthetic setup, collection, traceback and captured-output checks redacted the marker. Two targeted Phase 01 checks and one Phase 02 database check passed. The environment initializer preserves existing credentials and fills missing test keys. |
+| Secret scan | **PASS**. In-memory scan of ten values, including the previous administrator credential, found no matches in 230 Git-visible files, 316 reachable blobs and 2,011 sampled service log lines. The prior diagnostic output is the known exposure location. |
+| Model decision and technical fit | **BLOCKED for adoption**. The exact Metrika and SFace variants have publisher weight notices and stable digests, with open training provenance and commercial clearance questions. A read-only pgvector 0.8.3 probe accepted a synthetic `vector(128)`. No model weights were fetched. [Commercial artifact decision](docs/MODEL_LICENSES.md#commercial-artifact-decision) |
+
+Commands: `docker compose --profile test up -d --no-build --no-deps --force-recreate --wait --wait-timeout 90 postgres postgres-test`, `docker compose up -d --no-deps --no-build --force-recreate migrate`, and `docker compose --profile test build phase01-tests phase02-tests`. Credential and read-only data checks ran through `docker compose exec -T api python -` and `docker compose exec -T postgres`. The targeted tests ran from the respective test services with `python -m pytest -q -p no:cacheprovider` and selected PostgreSQL cases. The isolated database services were stopped after verification. [Rotation runbook](SECURITY.md#postgresql-credential-rotation)
+
+CPU-first, one image per job, remains the plan on the i5-12450HX with 19.7 GiB usable host RAM and optional RTX 2050 acceleration. Model cache is planned outside Git on `D:\pijar-model-cache`. The prior synthetic benchmark was reused because the application worker image is unchanged. Phase 05 remains **BLOCKED** at model approval. Phase 06 is **NOT RUN**.
+
+## Phase 05 model and runtime gate
+
+2026-12-27 WIB. Verified a clean Phase 04 checkpoint `a294016` on `main` and the local `origin/main` reference. Phase 05 work is authorized, and approval of exact pretrained artifacts remains pending. [Licensing review](docs/MODEL_LICENSES.md#phase-05-candidate-review)
+
+| Check | Command and result |
+|---|---|
+| Host and worker | `Get-CimInstance`, `Get-PSDrive`, `nvidia-smi` and `docker inspect` **PASS**. i5-12450HX, 8 cores and 12 threads. Host RAM 19.71 GiB usable, 2.03 GiB available at sampling. Free space on C and D was 28.61 and 264.41 GiB. Docker had 12 vCPU and 9.57 GiB RAM. The Phase 04 worker at concurrency 1 uses a 512 MiB cgroup with a 248.6 MiB sample and 328.8 MiB lifetime peak. |
+| CPU runtime | `docker run --rm --pull never --memory 512m --cpus 1 -i --entrypoint python <worker-image> -` **PASS**. ORT 1.32.0, ONNX 1.24.0 and NumPy 2.5.5 came from hash-verified PyPI wheels installed only in the disposable container. An in-memory float32 512 by 512 MatMul ran with one intra/inter-op thread and sequential execution. After 20 warmups, 200 calls took 796.5 ms wall and 796.4 ms process CPU, with p50 3.652 ms, p95 5.711 ms, session creation 6.464 ms and peak process RSS 101.3 MiB. |
+| CUDA access | `docker run --rm --pull never --gpus all --network none -i --entrypoint python <worker-image> -` **PASS**. RTX 2050, driver 595.71, driver API 13.2. CUDA reported 4096 MiB total, 3299.7 MiB free with context initialized and 3283.7 MiB free during a 16 MiB buffer allocation. Allocation, zero fill and synchronization took 28.03 ms. |
+| GPU inference and face-model benchmark | **NOT RUN**. The approved worker has no GPU assignment or ONNX Runtime. CUDA driver passthrough was verified in a disposable container. The CUDA/cuDNN user-space libraries tested were absent. No face model ran. |
+| Phase 02–04 backend regression | `docker compose --profile test up -d --no-build --no-recreate --wait --wait-timeout 60 postgres-test postgres-auth-test` then `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q --tb=no -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py` **PASS**, 24 tests in 10.49 s. |
+| Phase 01 regression and browser evidence | `docker compose --profile test run --rm --no-deps -T phase01-tests python -m pytest -q --tb=no -p no:cacheprovider tests integration/test_phase01.py` **PASS**, seven tests in 6.46 s. Reused the eleven Phase 04 closure Playwright passes on the unchanged application and images. The two disposable database services were stopped after testing. |
+| Main local stack | `docker compose ps`, HTTP readiness and read-only SQL **PASS**. Six services healthy and `localhost:3100` returned connected status. PostgreSQL revision `0004_photo_ingestion` and pgvector 0.8.3 were verified. |
+
+The initial regression used stopped test databases and returned three passes and 21 setup errors. Its tool traceback exposed the shared local PostgreSQL administrator credential. The rerun used `--tb=no`. A separate scan found zero applicable matches in 228 Git-visible files, 316 reachable blobs, seven local HTTP responses and 452 sampled API/web log lines. The exposed value appeared in the diagnostic tool output. The [security follow-up](#phase-05-postgresql-security-and-commercial-model-follow-up) records the completed rotation.
+
+**Decision — Phase 05 implementation BLOCKED.** Face-model resource usage, accuracy and processing time remain unmeasured. The proposed post-approval cache is `D:\pijar-model-cache` outside Git. Start with CPU only, concurrency 1 and one image per batch. Phase 04 upload attestation does not establish biometric consent. Phase 06 is **NOT RUN**.
 
 ## Phase 04 implementation and local runtime
 
@@ -353,9 +511,9 @@ The running web and API bind to `http://localhost:3100` and `http://localhost:81
 ## Planning findings
 
 - The plan requires server-side least privilege, separate client grants, tenant and event constraints and per-photo permissions before ranking and at delivery. Controls include private storage, auditable revocation and deletion, and upload/import validation. Later phases must verify two-tenant access and the behavior of URLs already issued when permissions are withdrawn.
-- The model manifest is empty with `approval_status: pending`. Before Phase 05 artifact adoption, review the exact weights and training-data terms, documented use rights, checksum and artifact approval. Require consent and review before real data processing. Physical ACL design, retention, Google scopes, model evaluation and operational limits remain open in their applicable phases. See [Master Blueprint](docs/MASTER_BLUEPRINT.md).
+- The model manifest's approved artifact list is empty with `approval_status: pending`. Before Phase 05 artifact adoption, review the exact weights and training-data terms, documented use rights, checksum and artifact approval. Require consent and review before real data processing. Physical ACL design, retention, Google scopes, model evaluation and operational limits remain open in their applicable phases. See [Master Blueprint](docs/MASTER_BLUEPRINT.md).
 - Palette ratios were checked from documented token values. Component contrast, focus, keyboard navigation and responsive behavior belong to implementation verification. See [Design System](docs/DESIGN_SYSTEM.md).
 
 ## Git checkpoint
 
-`main` and the local `origin/main` reference are at Phase 03 checkpoint `dd3ebcf`. Review the Phase 04 diff and new files before considering a manual checkpoint. Phase 04 is **CLOSED/PASS**. Phase 05 requires explicit approval.
+`main` and the local `origin/main` reference were verified at Phase 04 checkpoint `a294016`. The Phase 05 review is documentation-only pending licensing clearance and explicit artifact approval.

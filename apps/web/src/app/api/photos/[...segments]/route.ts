@@ -7,16 +7,27 @@ const routes = {
   GET: new RegExp(
     "^((albums/" +
       id +
-      "/(photos|uploads))|(photos/" +
+      "/(photos|uploads|downloads))|(photos/" +
       id +
       "/thumbnail)|(uploads/" +
       id +
-      "))$",
+      ")|(downloads/" +
+      id +
+      "(/file)?))$",
   ),
   POST: new RegExp(
-    "^((albums/" + id + "/uploads/(images|zip))|(uploads/" + id + "/retry))$",
+    "^((albums/" +
+      id +
+      "/(uploads/(images|zip)|downloads(/cancel)?))|(uploads/" +
+      id +
+      "/retry)|(downloads/" +
+      id +
+      "/(retry|cancel)))$",
   ),
-  PATCH: new RegExp("^photos/" + id + "$"),
+  PATCH: new RegExp(
+    "^(photos/" + id + "|albums/" + id + "/download-permissions)$",
+  ),
+  HEAD: new RegExp("^downloads/" + id + "/file$"),
 };
 const privateHeaders = {
   "Cache-Control": "no-store",
@@ -39,12 +50,16 @@ async function forward(request: NextRequest, context: Context) {
     cookie: pijarCookies(request.headers.get("cookie")),
     origin: request.headers.get("origin") ?? "",
   });
-  const upload = method === "POST" && path.startsWith("albums/");
-  const withBody = upload || method === "PATCH";
+  const upload = method === "POST" && path.includes("/uploads/");
+  const downloadFile = method === "GET" && path.endsWith("/file");
+  const withBody =
+    upload ||
+    method === "PATCH" ||
+    (method === "POST" && path.endsWith("/downloads"));
   if (withBody) {
     const mime = request.headers.get("content-type") ?? "";
     const length = request.headers.get("content-length");
-    const maximum = upload ? 40 * 1024 * 1024 : 1024;
+    const maximum = upload ? 40 * 1024 * 1024 : 42 * 1024;
     if (length && (!/^\d+$/.test(length) || Number(length) > maximum))
       return new Response(null, { status: 413, headers: privateHeaders });
     if (
@@ -56,11 +71,9 @@ async function forward(request: NextRequest, context: Context) {
     headers.set("content-type", mime);
     if (length) headers.set("content-length", length);
   }
-  if (upload) {
-    headers.set(
-      "idempotency-key",
-      request.headers.get("idempotency-key") ?? "",
-    );
+  if (upload || (method === "POST" && path.endsWith("/downloads"))) {
+    const key = request.headers.get("idempotency-key");
+    if (key !== null) headers.set("idempotency-key", key);
   }
 
   const base = (
@@ -73,7 +86,7 @@ async function forward(request: NextRequest, context: Context) {
     redirect: "error",
     signal: AbortSignal.any([
       request.signal,
-      AbortSignal.timeout(upload ? 90_000 : 12_000),
+      AbortSignal.timeout(upload ? 90_000 : downloadFile ? 600_000 : 12_000),
     ]),
     ...(withBody ? { body: request.body, duplex: "half" } : {}),
   };
@@ -82,14 +95,21 @@ async function forward(request: NextRequest, context: Context) {
   );
   if (!upstream)
     return new Response(null, { status: 503, headers: privateHeaders });
-  return new Response(upstream.body, {
+  const responseHeaders = new Headers(privateHeaders);
+  responseHeaders.set(
+    "Content-Type",
+    upstream.headers.get("content-type") ?? "application/json",
+  );
+  if (downloadFile) {
+    for (const name of ["content-disposition", "content-length"]) {
+      const value = upstream.headers.get(name);
+      if (value !== null) responseHeaders.set(name, value);
+    }
+  }
+  return new Response(method === "HEAD" ? null : upstream.body, {
     status: upstream.status,
-    headers: {
-      ...privateHeaders,
-      "Content-Type":
-        upstream.headers.get("content-type") ?? "application/json",
-    },
+    headers: responseHeaders,
   });
 }
 
-export { forward as GET, forward as POST, forward as PATCH };
+export { forward as GET, forward as POST, forward as PATCH, forward as HEAD };

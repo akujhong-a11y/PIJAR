@@ -209,7 +209,7 @@ async def upload(
 def batch_in_scope(db: DB, principal: Current, batch_id: UUID) -> UploadBatch:
     allowed = scoped_events(principal, "managed").with_only_columns(Event.id)
     batch = db.scalar(select(UploadBatch).where(UploadBatch.id == batch_id, UploadBatch.event_id.in_(allowed)))
-    if batch is None:
+    if batch is None or batch.source == "drive":
         raise missing()
     return batch
 
@@ -217,7 +217,7 @@ def batch_in_scope(db: DB, principal: Current, batch_id: UUID) -> UploadBatch:
 @router.get("/albums/{album_id}/uploads")
 def batches(db: DB, principal: Current, album_id: UUID, after: UUID | None = None, limit: Limit = 15) -> Page[BatchView]:
     album_in_scope(db, principal, album_id, "managed")
-    query = select(UploadBatch).where(UploadBatch.album_id == album_id)
+    query = select(UploadBatch).where(UploadBatch.album_id == album_id, UploadBatch.source != "drive")
     if after:
         query = query.where(UploadBatch.id < after)
     items = db.scalars(query.order_by(UploadBatch.id.desc()).limit(limit + 1)).all()
@@ -295,6 +295,9 @@ def visibility(
     get_event(db, principal, photo.event_id, "managed", lock=True)
     db.refresh(photo)
     photo.participant_visible = body.participant_visible
+    if not body.participant_visible and photo.participant_downloadable:
+        photo.download_revision += 1
+        photo.participant_downloadable = False
     record(db, request, principal, "photo.visibility_changed", photo.org_id, photo.id)
     db.commit()
     return ManagedPhotoView.model_validate(photo)

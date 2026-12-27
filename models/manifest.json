@@ -1,5 +1,109 @@
 {
   "schema_version": 1,
   "approval_status": "pending",
-  "artifacts": []
+  "artifacts": [],
+  "review": {
+    "reviewed_on": "2026-12-27",
+    "status": "blocked",
+    "evidence": "docs/MODEL_LICENSES.md#phase-05-candidate-review",
+    "hashes_are_publisher_metadata": true,
+    "candidates": [
+      {
+        "id": "insightface-buffalo-sc",
+        "roles": [
+          "detector",
+          "embedder"
+        ],
+        "file": "buffalo_sc.zip",
+        "publisher_source": "https://github.com/deepinsight/insightface/releases/tag/model-zoo",
+        "code_license": "MIT",
+        "weights_terms": "Noncommercial research only for public weights",
+        "size_bytes": 14969382,
+        "published_sha256": "57d31b56b6ffa911c8a73cfc1707c73cab76efe7f13b675a05223bf42de47c72",
+        "blocker": "Separate rights for the exact weights required"
+      },
+      {
+        "id": "metrika-facedetector-medium",
+        "roles": [
+          "detector"
+        ],
+        "file": "model.onnx",
+        "publisher_source": "https://huggingface.co/metrika-labs/FaceDetector-medium/tree/c5daea0ecaa32d8234011081983b379c7d7a17dd",
+        "code_license": "Apache-2.0",
+        "weights_terms": "Apache-2.0 declared by publisher",
+        "size_bytes": 2648835,
+        "published_sha256": "e889c2c549dd275d81243a82b505db3ed4240ec3f2f3b1eb46eb847dcf3c3bdd",
+        "blocker": "Confirm exact training subset terms for commercial use, then obtain explicit artifact approval",
+        "default_image_size": [
+          640,
+          640
+        ]
+      },
+      {
+        "id": "metrika-facedetector-tiny-fp32",
+        "roles": [
+          "detector"
+        ],
+        "file": "onnx/model.onnx",
+        "publisher_source": "https://huggingface.co/metrika-labs/FaceDetector-tiny/tree/a64bfa4403e53b1cc3eb2298dadae0df02f791b0",
+        "code_license": "Apache-2.0",
+        "weights_terms": "Apache-2.0 declared by publisher",
+        "size_bytes": 230183,
+        "published_sha256": "4ce6ab4135fb1cf0902277f19c1b8fc38d3c577210d9f8bfd8c07c5a41164cdd",
+        "blocker": "Review exact training subset terms and obtain architecture and artifact approval"
+      },
+      {
+        "id": "opencv-yunet-2023mar",
+        "roles": [
+          "detector"
+        ],
+        "file": "face_detection_yunet_2023mar.onnx",
+        "publisher_source": "https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet",
+        "code_license": "MIT in model directory",
+        "weights_terms": "MIT declared for all files in model directory",
+        "size_bytes": 232589,
+        "published_sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "blocker": "Exact training checkpoint and downstream terms unverified"
+      },
+      {
+        "id": "opencv-sface-2021dec-fp32",
+        "roles": [
+          "embedder"
+        ],
+        "file": "face_recognition_sface_2021dec.onnx",
+        "publisher_source": "https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_recognition_sface",
+        "code_license": "Apache-2.0 in model directory",
+        "weights_terms": "Apache-2.0 declared for all files in model directory",
+        "size_bytes": 38696353,
+        "published_sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+        "blocker": "Exact training checkpoint and commercial downstream terms unverified. Adoption and artifact approval pending",
+        "publisher_reference_crop": [
+          112,
+          112
+        ],
+        "publisher_reference_embedding_dimensions": 128
+      },
+      {
+        "id": "opencv-sface-2021dec-int8",
+        "roles": [
+          "embedder"
+        ],
+        "file": "face_recognition_sface_2021dec_int8.onnx",
+        "publisher_source": "https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_recognition_sface",
+        "code_license": "Apache-2.0 in model directory",
+        "weights_terms": "Apache-2.0 declared for all files in model directory",
+        "size_bytes": 9896933,
+        "published_sha256": "2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a",
+        "blocker": "Exact source checkpoint and training or quantization-data terms unverified. Independent approval and FP32 parity required"
+      }
+    ],
+    "commercial_decision": {
+      "status": "blocked",
+      "evidence": "docs/MODEL_LICENSES.md#commercial-artifact-decision",
+      "recommended_detector_pending_clearance": "metrika-facedetector-medium",
+      "recommended_embedder_pending_clearance": "opencv-sface-2021dec-fp32",
+      "later_optimization_pending_clearance": "opencv-sface-2021dec-int8",
+      "alternative_license_route": "https://www.insightface.ai/solutions/face-recognition-licensing"
+    }
+  }
 }
