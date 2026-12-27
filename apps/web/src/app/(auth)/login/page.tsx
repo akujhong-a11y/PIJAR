@@ -1,6 +1,6 @@
-import { CircleAlert, Info } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Alert } from "@/components/feedback";
 import { GoogleButton } from "@/features/auth/google-button";
 import { safeDestination } from "@/lib/auth-contract";
 import { googleLoginConfig } from "@/services/auth-client";
@@ -43,11 +43,14 @@ export default async function LoginPage({
   const feedback = unavailable ?? error;
 
   return (
-    <section className="shell login-layout" aria-labelledby="login-title">
+    <section
+      className="shell login-layout editorial:grid-cols-[minmax(0,0.83fr)_minmax(0,1.17fr)] editorial:items-center"
+      aria-labelledby="login-title"
+    >
       <div className="min-w-0 space-y-5 border-t-2 border-primary pt-6 md:space-y-6 md:pt-8">
         <h1
           id="login-title"
-          className="font-display text-[clamp(2.85rem,5.4vw,5.4rem)] leading-[0.99] tracking-[-0.045em] text-balance"
+          className="font-display text-page tracking-[-0.04em] text-balance"
         >
           Masuk ke PIJAR
         </h1>
@@ -56,23 +59,23 @@ export default async function LoginPage({
           Anda.
         </p>
         {notice && (
-          <p
+          <Alert
             role="status"
-            className="flex max-w-sm items-start gap-2 border-l-2 border-border pl-3 text-sm text-support"
+            tone={query.notice === "logout" ? "success" : "neutral"}
+            className="max-w-sm"
           >
-            <Info size={16} aria-hidden className="mt-1 shrink-0" />
             {notice}
-          </p>
+          </Alert>
         )}
         {feedback && (
-          <p
+          <Alert
             id="login-feedback"
             role={error && !unavailable ? "alert" : "status"}
-            className="flex max-w-sm items-start gap-2.5 border-l-2 border-accent bg-paper px-3.5 py-3 text-sm font-bold text-accent-ink"
+            tone={unavailable || query.error === "rate" ? "warning" : "danger"}
+            className="max-w-sm"
           >
-            <CircleAlert size={17} aria-hidden className="mt-0.5 shrink-0" />
             {feedback}
-          </p>
+          </Alert>
         )}
         <GoogleButton
           endpoint={endpoint}
@@ -89,12 +92,13 @@ export default async function LoginPage({
         )}
       </div>
       <figure>
-        <div className="photo-frame login-photo">
+        <div className="photo-frame aspect-[9/4] editorial:aspect-[5/4]">
           <Image
             src="/pijar-event.webp"
             alt="Meja acara sebelum tamu tiba di taman"
             fill
             sizes="(min-width: 1280px) 560px, (min-width: 864px) 49vw, 91vw"
+            className="object-[55%_58%]"
           />
         </div>
         <figcaption className="mt-2 border-t border-border pt-2 text-sm text-support">

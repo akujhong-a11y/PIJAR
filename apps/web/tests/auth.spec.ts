@@ -11,7 +11,7 @@ const accessibilityTags = [
   "wcag21aa",
   "wcag22aa",
 ];
-const viewportWidths = [320, 390, 768, 1024, 1440];
+const viewportWidths = [320, 360, 390, 768, 1024, 1440, 1920];
 
 async function checkLayout(page: Page, testInfo: TestInfo, screen: string) {
   for (const width of viewportWidths) {
@@ -81,6 +81,9 @@ test("login and access denied are responsive and keyboard accessible", async ({
   ).toBeVisible();
   const button = page.getByRole("button", { name: "Lanjutkan dengan Google" });
   await expect(button).toBeVisible();
+  await button.hover({ force: true });
+  await expect(button).toHaveAttribute("aria-busy", "false");
+  await expect(button).not.toHaveCSS("cursor", "progress");
   await expect(page.locator('input[name="next"]')).toHaveCount(0);
   await page.goto("/login?next=https://example.test");
   await expect(page.locator('input[name="next"]')).toHaveCount(0);
@@ -126,6 +129,7 @@ test("login and access denied are responsive and keyboard accessible", async ({
     });
     await expect(pending).toBeDisabled();
     await expect(pending).toHaveAttribute("aria-busy", "true");
+    await expect(pending).toHaveCSS("cursor", "progress");
     await page.goto("/login");
   }
   await page.keyboard.press("Tab");

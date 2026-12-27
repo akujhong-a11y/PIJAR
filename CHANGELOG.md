@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Phase 08B design system and UI foundation
+
+- Centralized the ivory, bronze and charcoal palette, locally bundled editorial/interface typography, component spacing, contrast, focus, semantic feedback and reduced-motion tokens.
+- Refined the landing and sign-in presentation and adopted shared controls in catalog, upload and Drive surfaces. Added a synthetic development component preview and confirmed the production not-found response.
+- Verified browser and backend regressions and refreshed only the local web service. Phase 08B **PASS**. Phase 08C remains **NOT RUN**.
+
 ## Unreleased — Phase 08A UI/UX audit and design direction
 
 - Audited 14 web pages and their embedded workflows. Added a design and implementation plan covering typography, tokens, role-specific navigation, responsive layouts and regression gates. Phase 08A planning is complete. Phase 08 implementation is **NOT RUN**.

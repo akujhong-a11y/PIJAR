@@ -9,7 +9,7 @@ const accessibilityTags = [
   "wcag22aa",
 ];
 
-for (const width of [320, 390, 768, 1024, 1440]) {
+for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
   test(`landing layout, components and accessibility at ${width}px`, async ({
     page,
   }, testInfo) => {
@@ -19,7 +19,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       "Temukan dirimu dalam setiap momen.",
     );
     await expect(
-      page.getByRole("link", { name: "Lihat status layanan" }),
+      page
+        .getByRole("navigation", { name: "Navigasi utama" })
+        .getByRole("link", { name: "Status layanan" }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Masuk ke PIJAR" }),

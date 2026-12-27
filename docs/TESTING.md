@@ -206,6 +206,19 @@ docker compose --profile test run --rm --no-deps -T phase02-tests python -m pyte
 
 The mock suite covers rate limiting deterministically. A live test does not need to exhaust a Google quota.
 
+## Phase 08B UI foundation
+
+Run the production frontend checks from `apps/web`. Use the isolated Compose browser stack on port 3102 for the complete suite and the database fixtures described under [Phase 07 Drive import verification](#phase-07-drive-import-verification). `design-system.spec.ts` checks computed token contrast and verifies that the production preview URL returns a not-found response. Existing browser suites cover the public site and session-aware role portals at 320, 360, 390, 768, 1024, 1440 and 1920 px. For the preview itself, start `npm.cmd run dev -- --port 3113` in `apps/web` and run the targeted test with `PIJAR_WEB_TEST_URL=http://127.0.0.1:3113` and `PIJAR_DESIGN_PREVIEW=1`. Unset the preview flag for production tests.
+
+The component preview and authorization/Drive Playwright cases use synthetic data. Save screenshots outside Git. Record live Google checks separately and never copy real session cookies, Drive links or private user photos into artifacts.
+
+### Manual checklist for 08B
+
+1. Open `http://localhost:3100` at mobile and desktop widths. Check the photograph, the main sign-in action, the header status link, and layout at 360, 390, 768, 1024, 1440 and 1920 px. Use Tab and Enter on **Lompat ke konten**.
+2. Open `/login`. Confirm hover is idle. Start Google Sign-In with an authorized test account, then verify a real pending state, redirect to the effective portal, the logo destination, refreshed navigation, and **Keluar**. Repeat with one authorized test account per role if available. Verify an organization Admin has no Superadmin access.
+3. In a permitted test album, confirm inputs, file picker, consent checkboxes, status messages and pagination work via keyboard. With an authorized Drive test image, open its thumbnail dialog, close with Escape and then with **Tutup**, and verify focus returns to the opener. Check progress and already-available retry/recovery behavior. Use the [live Drive checklist](#live-google-drive-walkthrough) for a full provider test.
+4. Start the development preview and review control, disabled, status and dialog examples. Verify `/design-system` on the production Compose web responds with 404. Review a keyboard walkthrough with reduced motion and use a screen reader on the login messages and dialog if available.
+
 ## AI evaluation
 Record artifact hash/version, dataset split and number of identities/pairs, threshold, quality rules and failures. Precision=TP/(TP+FP), Recall=TP/(TP+FN), F1=2PR/(P+R), FMR=false accepts/impostor attempts, FNMR=false rejects/genuine attempts. Define denominators and unknown/no-face handling; include ranking recall@K and error cases. Measure actual p50/p95 end-to-end search including query preprocessing, not just DB time. No simulated numbers as actual performance.
 

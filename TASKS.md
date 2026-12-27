@@ -108,11 +108,13 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [ ] Separate Google sign-in security follow-up. Replace the exposed secret on the existing Cloud client and verify fresh sign-in after disabling the previous secret. [Rotation procedure](SECURITY.md#google-sign-in-secret-rotation)
 - [x] Record the owner's PASS for real Drive public and private sources, OAuth/Picker and access after revocation or disconnect. Attribute fixture results separately. [Closure evidence](VALIDATION.md#phase-07--final-acceptance-and-closure)
 - [x] Record all five mandatory criteria as PASS and mark Phase 07 **CLOSED/PASS** on 2026-12-27 WIB.
-- [ ] Obtain explicit approval before Phase 08 implementation.
+- [x] Record explicit approval for 08B design foundation. Later subphases require separate approval.
 
 ## Phase 08 — Client Experience
 - [x] Complete Phase 08A planning. Verify Phase 07 closure and the Git checkpoint, audit 14 current pages and their workflows, and record design direction, implementation gates and regression coverage. [Audit](docs/PHASE08_UI_UX_AUDIT.md) · [Plan](docs/PHASE08_IMPLEMENTATION_PLAN.md)
-- [ ] Obtain explicit approval for the first implementation subphase. Product implementation remains **NOT RUN**.
+- [x] Implement 08B shared tokens, controls, layout foundations and development preview. [Design system](docs/DESIGN_SYSTEM.md#phase-08b--ui-foundation) · [Validation](VALIDATION.md#phase-08b--design-system-and-ui-foundation)
+- [x] Verify 08B static checks, build, responsive and keyboard accessibility, Phase 00–07 regression and runtime. Record scope **PASS** and keep manual provider checks attributed separately. [Acceptance evidence](VALIDATION.md#phase-08b--design-system-and-ui-foundation)
+- [ ] Obtain explicit approval for 08C before reorganizing admin event, album, upload, invitation and Drive surfaces.
 - [ ] Implement approved scope: Galeri hasil, detail, favorites, preview dan download.
 - [ ] Verify: Playwright pada desktop/mobile, keyboard, expiry link, pencabutan akses setelah penerbitan link, akses foto terlarang, empty/loading/error.
 - [ ] Record evidence, acceptance status and explicit next-phase approval.

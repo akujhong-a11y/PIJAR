@@ -38,7 +38,7 @@ export async function CatalogPage({
           accountName={profile.display_name}
         />
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-1.5">
+        <div className="workspace-topbar py-1.5">
           <nav
             aria-label="Navigasi acara peserta"
             className="flex flex-wrap gap-x-4"

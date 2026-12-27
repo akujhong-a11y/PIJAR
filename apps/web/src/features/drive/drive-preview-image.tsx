@@ -1,18 +1,18 @@
 "use client";
 
-import { ImageOff } from "lucide-react";
+import { ImageOff, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { Button } from "@/components/button";
-
-const skeleton = "rounded-sm bg-border motion-safe:animate-pulse";
+import { IconButton } from "@/components/button";
+import { Dialog } from "@/components/dialog";
+import { Skeleton } from "@/components/feedback";
 
 export function DrivePreviewSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-hidden="true">
       {[0, 1, 2, 3].map((item) => (
         <div className="space-y-2" key={item}>
-          <div className={`aspect-[4/3] ${skeleton}`} />
-          <div className={`h-3 w-2/3 ${skeleton}`} />
+          <Skeleton className="aspect-[4/3]" />
+          <Skeleton className="h-3 w-2/3" />
         </div>
       ))}
     </div>
@@ -42,9 +42,7 @@ function PreviewImage({
       }
       aria-busy={state === "loading"}
     >
-      {state === "loading" && (
-        <span className={`absolute inset-0 ${skeleton}`} aria-hidden="true" />
-      )}
+      {state === "loading" && <Skeleton className="absolute inset-0" />}
       {state === "missing" ? (
         <div
           className={`absolute inset-0 grid place-content-center gap-1 p-1 text-center text-xs ${enlarged ? "text-white" : "text-support"}`}
@@ -98,11 +96,10 @@ export function DrivePreviewImage({
           }}
         />
       )}
-      <dialog
+      <Dialog
         ref={dialog}
         aria-labelledby={titleId}
         onClose={() => setOpen(false)}
-        className="m-auto max-h-[90dvh] w-[calc(100%_-_1.5rem)] max-w-[44rem] rounded-sm border border-border bg-paper text-primary backdrop:bg-black/70"
       >
         <div className="flex items-center justify-between gap-3 p-3">
           <h3
@@ -111,10 +108,12 @@ export function DrivePreviewImage({
           >
             {name}
           </h3>
-          <Button onClick={() => dialog.current?.close()}>Tutup</Button>
+          <IconButton label="Tutup" onClick={() => dialog.current?.close()}>
+            <X size={20} aria-hidden />
+          </IconButton>
         </div>
         {open && <PreviewImage src={src} name={name} enlarged />}
-      </dialog>
+      </Dialog>
     </div>
   );
 }

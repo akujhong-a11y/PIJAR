@@ -1,6 +1,12 @@
 # PIJAR Progress
 
-Date 2026-12-27 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 is **CLOSED/PASS** at `dd3ebcf`. Phase 04 is **CLOSED/PASS** at `a294016`. Phase 05A is **PASS**, 05B is **BLOCKED**, and Phase 05 stays **OPEN**. Phase 05C, 05D and 06 are **NOT RUN**. Phase 07 is **CLOSED/PASS**. Phase 08A planning is **PASS**. Phase 08 implementation and Phases 09–17 are **NOT RUN**. [Phase 05A evidence](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Phase 07 closure](VALIDATION.md#phase-07--final-acceptance-and-closure)
+Date 2026-12-27 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 is **CLOSED/PASS** at `dd3ebcf`. Phase 04 is **CLOSED/PASS** at `a294016`. Phase 05A is **PASS**, 05B is **BLOCKED**, and Phase 05 stays **OPEN**. Phase 05C, 05D and 06 are **NOT RUN**. Phase 07 is **CLOSED/PASS**. Phase 08A and 08B are **PASS**. Phase 08C–08F, canonical Phase 08 acceptance and Phases 09–17 are **NOT RUN**. [Phase 05A evidence](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Phase 07 closure](VALIDATION.md#phase-07--final-acceptance-and-closure)
+
+## Phase 08B design system and UI foundation
+
+Verified the clean `0dbba7a` checkpoint and accepted Phase 07 runtime before implementation. Added semantic color, typography, spacing, shape, focus and motion tokens, shared controls and feedback, and a synthetic development preview. Refined the public entry and login states, and used existing role navigation and feature flows. The production web now serves the new build on `localhost:3100`; all six main services are healthy. All 16 unique isolated production browser cases passed across the initial run and targeted retest. The preview suite passed two cases, main runtime browser smoke passed two cases, and backend regression passed 52 plus four Phase 01 checks. [Evidence and files](VALIDATION.md#phase-08b--design-system-and-ui-foundation) · [Manual checklist](docs/TESTING.md#manual-checklist-for-08b)
+
+Suggested Git checkpoint after review is `feat(web): establish Phase 08B design system foundation`. Phase 08C awaits explicit approval. Prioritize the existing Admin path from event to album, upload/import and invitation.
 
 ## Phase 08A UI/UX audit and design direction
 

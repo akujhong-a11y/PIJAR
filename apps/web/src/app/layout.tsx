@@ -31,7 +31,7 @@ export default async function RootLayout({
           Lompat ke konten
         </a>
         <header className="border-b border-border">
-          <div className="shell flex min-h-16 items-center justify-between gap-3 md:min-h-18 md:gap-4">
+          <div className="shell site-header">
             <Link
               href={home}
               prefetch={false}
@@ -48,10 +48,7 @@ export default async function RootLayout({
               />{" "}
               PIJAR
             </Link>
-            <nav
-              aria-label="Navigasi utama"
-              className="flex items-center gap-3 md:gap-5"
-            >
+            <nav aria-label="Navigasi utama" className="site-nav">
               <Link
                 href="/status"
                 className="inline-flex min-h-11 items-center text-sm font-bold underline-offset-4 hover:underline"

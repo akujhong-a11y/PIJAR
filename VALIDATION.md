@@ -417,3 +417,35 @@ Fresh verification used `git diff HEAD -- apps/web/src services infrastructure c
 **Continuation check — PASS.** On 2026-12-27 WIB, `git status --short --branch` showed a clean local branch at `64d6c84`, ahead of its remote-tracking ref by one commit, before the documentation update. `git diff --name-only 57b5299..HEAD -- apps/web/src services infrastructure compose.yaml compose.auth-test.yaml` was empty. `docker compose ps` and `docker inspect` confirmed all six services healthy and the same accepted web, API and worker images. The existing planning evidence remains applicable.
 
 [UI/UX audit](docs/PHASE08_UI_UX_AUDIT.md) · [Implementation plan](docs/PHASE08_IMPLEMENTATION_PLAN.md)
+
+## Phase 08B — Design system and UI foundation
+
+2026-12-27 WIB. **PASS** for the design foundation. Baseline `0dbba7a` was clean with Phase 08A **PASS** and Phase 07 **CLOSED/PASS**. The environment was Windows with Docker Engine 29.10.2, Docker Compose 5.8.1, Node 24.14.1, npm 11.11.0 and Python 3.13.7. Product acceptance for canonical Phase 08 is **NOT RUN**.
+
+| Criterion | Status | Actual verification |
+| --- | --- | --- |
+| Design tokens, local fonts and contrast | PASS | The production CSS passes 14 contrast pair checks. Bundled Manrope and Fraunces notices specify SIL Open Font License 1.1. The local font imports build successfully. |
+| Layout foundation and responsive reflow | PASS | Playwright verifies landing, login and access denied, plus role-portal/profile layouts with isolated sessions at 320, 360, 390, 768, 1024, 1440 and 1920 px. The preview checks the six requested widths. No unexpected overflow or axe violations on these browser cases. |
+| Keyboard and interaction | PASS | Playwright checks skip-to-content, account navigation, native controls and focus, dialog Escape and focus restoration, and the enabled/disabled and pending states for sign-in and Drive. Reduced motion was enabled in the browser tests. |
+| Isolated preview and production gate | PASS | Development `/design-system` renders synthetic fixtures. Both production Compose instances return HTTP 404. |
+| Static checks and production build | PASS | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format`, `npm.cmd run build`, `docker compose --parallel 1 build web`, `docker compose config --quiet`, `git -c core.autocrlf=false diff --check`. |
+| Phase 00 baseline | PASS | Exported `fdd7427` using `git archive --format=zip -o <temp-zip> fdd7427`; extracted to temporary storage and ran `python scripts/validate_foundation.py`. Verified 38 required files, 53 placeholders and 18 phase gates. |
+| Phase 01 integration | PASS | `docker compose --profile test run --rm --no-deps -T phase01-tests python -m pytest -q --tb=line -p no:cacheprovider integration/test_phase01.py` → **4 passed in 5.98s**. |
+| Backend unit and Phase 02–07 integration | PASS | `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q --tb=line -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py integration/test_phase05a.py integration/test_phase07.py` → **52 passed in 18.80s** on disposable PostgreSQL. Includes Phase 05A fail-closed and Drive HTTP fixtures. |
+| Isolated production browser regression | PASS | With `PIJAR_WEB_TEST_URL=http://localhost:3102`, `PIJAR_AUTH_BROWSER_URL=http://localhost:3102`, `PIJAR_TEST_GOOGLE_UNCONFIGURED=1`, `npm.cmd test -- --workers 1 --output "$env:TEMP/pijar-phase08b-browser"` produced **14 passed, 2 failed**. The contrast test accepted only six-digit hex and the Drive test expected the former pending cursor. Updated those assertions for minified CSS and the shared `progress` cursor. Same-build `npm.cmd test -- design-system.spec.ts drive.spec.ts --workers 1 --output "$env:TEMP/pijar-phase08b-targeted"` produced **3 passed (41.0s)**, including both previously failing cases. All 16 unique cases passed across the two runs. |
+| Development preview browser | PASS | `npm.cmd run dev -- --port 3113`; with `PIJAR_WEB_TEST_URL=http://127.0.0.1:3113` and `PIJAR_DESIGN_PREVIEW=1`, `npm.cmd test -- design-system.spec.ts --workers 1 --output "$env:TEMP/pijar-phase08b-preview"` → **2 passed**. |
+| Local main runtime | PASS | `docker compose up -d --no-build --no-deps --wait --wait-timeout 90 web` recreated only web. All six services healthy. Web image `981ea6e8b653`, API and worker `f6ec884aaf98`. Read-only HTTP checks returned 200 for `/`, `/login`, `/api/status` and 404 for `/design-system`. With `PIJAR_WEB_TEST_URL=http://localhost:3100`, `npm.cmd test -- auth.spec.ts --grep 'guest access redirects\|login and access denied' --workers 1 --output "$env:TEMP/pijar-phase08b-main"` → **2 passed (14.3s)**. The pending Google UI was tested with form submission intercepted. |
+| Live Google account switch and Drive/Picker, physical device and screen reader | NOT RUN | 08B uses the previous live-user acceptance record as a baseline. Fresh browser fixtures and keyboard/axe tests have separate evidence. Use the manual checklist for provider and device checks. |
+
+Screenshots at 390 and 1440 px are in `D:\pijar-artifacts\phase08b` for the landing, login, preview and three portal layouts. Portal screenshots use isolated fixture accounts. No screenshots are stored in the repository.
+
+Code paths changed under `apps/web/`:
+
+- Routes and shared layout: `src/app/layout.tsx`, `src/app/(public)/page.tsx`, `src/app/(auth)/login/page.tsx`, `src/app/(auth)/profile/loading.tsx`, `src/app/design-system/page.tsx`, `src/app/design-system/preview.tsx`.
+- Tokens and primitives: `src/styles/globals.css`, `src/components/button.tsx`, `src/components/input.tsx`, `src/components/feedback.tsx`, `src/components/dialog.tsx`.
+- Existing surfaces using shared components: `src/features/auth/account-menu.tsx`, `src/features/auth/google-button.tsx`, `src/features/auth/workspace-topbar.tsx`, `src/features/auth/workspace-view.tsx`, `src/features/catalog/catalog-controls.tsx`, `src/features/catalog/catalog-pages.tsx`, `src/features/drive/drive-album.tsx`, `src/features/drive/drive-preview-image.tsx`, `src/features/photos/photo-upload.tsx`, `src/features/status/connection-status.tsx`.
+- Tests: `tests/auth.spec.ts`, `tests/foundation.spec.ts`, `tests/drive.spec.ts`, `tests/design-system.spec.ts`.
+
+Documentation changed in `README.md`, `PROMPT.md`, `TASKS.md`, `PROGRESS.md`, `CHANGELOG.md`, `VALIDATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/PHASE08_IMPLEMENTATION_PLAN.md`, `docs/ROADMAP.md`, `docs/TESTING.md` and `docs/UI_UX_GUIDELINES.md`. The final consistency check verified 13 Phase 08B links and the widths of all 12 screenshots.
+
+Phase 00–04 and 07 remain **CLOSED/PASS**. Phase 05A **PASS**, 05B **BLOCKED**, 05 **OPEN**, 06 **NOT RUN**, and 08A **PASS**. Phase 08C **NOT RUN** and awaits explicit approval. [Design tokens and preview](docs/DESIGN_SYSTEM.md#phase-08b--ui-foundation) · [Manual checklist](docs/TESTING.md#manual-checklist-for-08b)

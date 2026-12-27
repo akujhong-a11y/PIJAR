@@ -29,7 +29,7 @@ export function GoogleButton({
       {destination && <input name="next" value={destination} type="hidden" />}
       <Button
         type="submit"
-        className="google-action min-h-12 w-full sm:w-auto"
+        className="min-h-12 w-full sm:w-auto"
         disabled={!endpoint || pending}
         aria-busy={pending}
         aria-describedby={describedBy}

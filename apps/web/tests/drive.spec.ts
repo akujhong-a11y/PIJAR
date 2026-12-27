@@ -315,7 +315,7 @@ test("an organizer can choose Drive photos and review import progress using a br
       });
       await expect(pendingPreview).toBeDisabled();
       await expect(pendingPreview).toHaveAttribute("aria-busy", "true");
-      await expect(pendingPreview).toHaveCSS("cursor", "wait");
+      await expect(pendingPreview).toHaveCSS("cursor", "progress");
     } finally {
       finishPreview();
     }

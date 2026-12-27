@@ -1,5 +1,6 @@
-import { ArrowRight, Building2, Check } from "lucide-react";
+import { ArrowRight, Building2 } from "lucide-react";
 import Link from "next/link";
+import { Badge } from "@/components/feedback";
 import type { Portal, Profile } from "@/lib/auth-contract";
 
 const accessLabels: Record<Portal, string> = {
@@ -74,9 +75,8 @@ function MembershipList({
               </div>
               <div>
                 <dt className="text-support">Status keanggotaan</dt>
-                <dd className="inline-flex items-center gap-1 font-bold">
-                  <Check size={14} aria-hidden className="text-accent-ink" />
-                  Aktif
+                <dd>
+                  <Badge tone="success">Aktif</Badge>
                 </dd>
               </div>
             </dl>

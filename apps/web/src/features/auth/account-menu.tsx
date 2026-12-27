@@ -16,7 +16,7 @@ export function AccountMenu({
         Menu akun
         <ChevronDown size={14} aria-hidden />
       </summary>
-      <div className="absolute right-0 z-10 mt-1 w-[min(15rem,calc(100vw-3rem))] space-y-2 rounded-sm border border-border border-t-primary bg-surface p-4 shadow-sm">
+      <div className="absolute end-0 z-(--layer-menu) mt-1 w-[min(15rem,calc(100vw-3rem))] space-y-2 rounded-panel border border-border border-t-primary bg-surface p-4 shadow-menu">
         <p className="break-words text-sm font-bold">{name}</p>
         {!onProfilePage && (
           <Link

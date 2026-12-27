@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
+import { choiceClass } from "@/components/input";
 import { Field, fieldClass } from "@/features/catalog/catalog-controls";
 import { DriveAlbum } from "@/features/drive/drive-album";
 import {
@@ -123,9 +124,9 @@ export function PhotoUpload({
                 ? "ZIP maksimum 32 MiB, berisi paling banyak 50 entri JPEG/PNG dan folder."
                 : "Maksimum 10 foto per unggahan, 10 MiB per foto, dan kurang dari 40 MiB total."}
             </p>
-            <label className="flex items-start gap-2 text-sm">
+            <label className="flex min-h-11 items-start gap-2 py-2 text-sm">
               <input
-                className="mt-1"
+                className={`mt-1 ${choiceClass}`}
                 type="checkbox"
                 name="attest"
                 value="true"
@@ -133,9 +134,9 @@ export function PhotoUpload({
               />
               Saya memiliki izin untuk mengunggah dan memproses foto ini.
             </label>
-            <label className="flex items-start gap-2 text-sm">
+            <label className="flex min-h-11 items-start gap-2 py-2 text-sm">
               <input
-                className="mt-1"
+                className={`mt-1 ${choiceClass}`}
                 type="checkbox"
                 name="participant_visible"
                 value="true"
@@ -143,7 +144,7 @@ export function PhotoUpload({
               Izinkan peserta dengan akses aktif ke acara terbit melihat
               pratinjau foto ini.
             </label>
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" disabled={pending} aria-busy={pending}>
               {pending ? "Mengirim file…" : "Unggah foto"}
             </Button>
           </fieldset>

@@ -30,3 +30,33 @@ The profile gives effective access visual priority, with the global role and org
 
 ## Components
 Button, form field, file drop zone, photo tile/grid, progress/job state, dialog, toast, nav, table, filters, empty/error state. Radix primitives and Lucide proposed. No fake actions or static metrics in production. Use responsive image sizes, meaningful alt where appropriate and loading placeholders, not generic stock imagery masquerading as client photos. No unnecessary gradients, neon, glassmorphism, capsule-card overload, emojis as UI icons, filler copy or decorative numbering.
+
+## Phase 08B — UI foundation
+
+The current tokens live in [`globals.css`](../apps/web/src/styles/globals.css). The previous palette above records the Phase 00–02 baseline. The foundation is light-first. Photo delivery and the content and permissions of each workspace follow their existing contracts.
+
+| Token | Value |
+| --- | --- |
+| `canvas`, `surface`, `border`, `paper` | `#F8F7F4`, `#FFFFFF`, `#E8E4DD`, `#F0EDE6` |
+| `primary`, `accent`, `accent-ink`, `support`, `muted`, `control` | `#242622`, `#946C43`, `#754C29`, `#595B50`, `#666B65`, `#72776B` |
+| Semantic status | Success `#285840` on `#E8F0E8`, warning `#754C29` on `#FAEDDA`, danger `#8F3E36` on `#F7E8E4` |
+| Typeface and scale | Local Manrope Variable for interface text. Local Fraunces Variable for editorial headings. Page scale `2rem–3.25rem`, hero scale `2.5rem–4.75rem`, text 16 px with 1.6 line height, labels 14 px. Both bundled font notices use SIL Open Font License 1.1. [Manrope license](../apps/web/public/licenses/manrope.txt) · [Fraunces license](../apps/web/public/licenses/fraunces.txt) |
+| Spacing and shape | 4 px spacing unit, shell up to 86 rem, gutters 1–4.5 rem, 44 px shared control target, 1 px borders, 4 px default and 8 px panel radii |
+| Breakpoint, shadow and layers | 54 rem editorial two-column breakpoint, standard Tailwind layout breakpoints, light `shadow-menu`, menu layer 10, native modal in the browser top layer |
+| Focus and motion | 2 px dark bronze focus outline with 3 px offset and ivory focus on charcoal. 160 ms color transitions and reduced-motion media query. Hover changes color. Disabled states retain readable labels. Busy feedback uses actual request state. |
+
+Measured WCAG relative luminance ratios include charcoal/ivory **14.25:1**, support/paper **5.91:1**, muted/paper **4.66:1**, bronze/white **4.68:1**, focus/paper **6.36:1**, and control border/paper **3.93:1**. The browser suite evaluates 14 text, status and control combinations from the rendered CSS. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+
+| Shared element | Implementation |
+| --- | --- |
+| Button and icon button | `Button` has primary, secondary and quiet variants. `IconButton` requires an accessible label. Existing pending actions use `aria-busy` and disabled controls. |
+| Form elements | `Field` labels a native control. `Input` associates an optional hint. Text inputs, select, textarea and file controls share `.control`. Checkbox labels remain keyboard-operable and can provide a 44 px hit target. |
+| Inline feedback | `Alert`, `Badge`, `LoadingState`, `Skeleton` and `ProgressBar` use semantic text and state as appropriate. `EmptyState` and the route error remain available for page-level recovery. |
+| Dialog and menus | `Dialog` uses native modality, Escape and focus restoration. Drive reuses it for the existing thumbnail preview. The account dropdown retains native `details` and `summary`. |
+| Layout foundations | `.shell`, `.site-header`, `.site-nav`, and `.workspace-topbar` provide shared width, wrapping and topbar behavior. Superadmin, Admin and Client retain their role-specific navigation and layout. Catalog pagination shares the secondary button variant. |
+
+Radio groups, search, dedicated table and tabs, tooltip, toast, breadcrumb and drag-and-drop abstractions remain candidates for workflows that need them. The current photo components retain their scoped thumbnail request and native file-picker behavior.
+
+### Development preview
+
+From `apps/web`, run `npm.cmd run dev -- --port 3113`, then visit `http://127.0.0.1:3113/design-system`. The page shows synthetic examples and makes no component demo requests to the application API. The route responds with the not-found page in a production build and is absent from navigation. [Testing](TESTING.md#phase-08b-ui-foundation)

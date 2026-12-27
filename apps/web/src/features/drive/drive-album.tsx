@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button } from "@/components/button";
+import { ProgressBar } from "@/components/feedback";
+import { choiceClass } from "@/components/input";
 import {
   Field,
   PageControls,
@@ -533,7 +535,7 @@ function Review({
                 <label className="flex min-h-11 items-start gap-2 py-2 text-sm">
                   <input
                     type="checkbox"
-                    className="mt-1 shrink-0"
+                    className={`mt-1 ${choiceClass}`}
                     disabled={busy}
                     checked={selected.has(item.id)}
                     onChange={(event) => {
@@ -575,10 +577,10 @@ function Review({
               </Button>
             </nav>
           )}
-          <label className="flex items-start gap-3 text-sm">
+          <label className="flex min-h-11 items-start gap-3 py-2 text-sm">
             <input
               type="checkbox"
-              className="mt-1"
+              className={`mt-1 ${choiceClass}`}
               checked={attest}
               disabled={busy || !chosen.length}
               onChange={(e) => setAttest(e.target.checked)}
@@ -725,8 +727,7 @@ function ImportDetail({
         {batchStates[batch.status]} · {batch.ready} tersimpan ·{" "}
         {batch.duplicates} duplikat · {batch.rejected} gagal
       </p>
-      <progress
-        className="w-full"
+      <ProgressBar
         value={processed}
         max={Math.max(1, batch.total)}
         aria-label="Progres import Drive"

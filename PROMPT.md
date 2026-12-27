@@ -9,7 +9,7 @@ Phases 00 through 04 are closed. Phase 05 stays open. Phase 05A implements model
 
 Phase 07 Google Drive Integration is CLOSED/PASS after the live owner walkthrough and runtime verification. Drive uses the Phase 04 private photo pipeline and separate Google authorization. Phase 05 is OPEN, 05A is PASS, 05B is BLOCKED pending new evidence, and Phase 06 is NOT RUN. [Phase 07 closure](VALIDATION.md#phase-07--final-acceptance-and-closure)
 
-The owner authorized Phase 08A for audit and planning. Phase 08A is PASS and implementation is NOT RUN. Wait for explicit implementation approval. The canonical search-result gallery remains gated on the Phase 06 contract. [Audit](docs/PHASE08_UI_UX_AUDIT.md) · [Plan](docs/PHASE08_IMPLEMENTATION_PLAN.md)
+Phase 08A audit and planning is PASS. The owner approved Phase 08B design tokens, shared controls, layout foundations and a development preview. Phase 08C requires separate explicit approval. The canonical search-result gallery remains gated on the Phase 06 contract. [Audit](docs/PHASE08_UI_UX_AUDIT.md) · [Plan](docs/PHASE08_IMPLEMENTATION_PLAN.md) · [Design system](docs/DESIGN_SYSTEM.md#phase-08b--ui-foundation)
 
 Cross-check the planning documents and ADRs. Preserve user work and record architecture changes. Phase 00 evidence stays in `VALIDATION.md`. Use the runtime suites in `docs/TESTING.md` for Phase 01 regression and Phase 02 verification.
 
@@ -20,7 +20,7 @@ Next.js + TypeScript + Tailwind + Radix + Lucide + TanStack Query + Zod; FastAPI
 Guest, Client, Admin, Superadmin; organization, event and album management; invitation/QR; image/ZIP/Drive import; async indexing; authorized self-photo search and candidate gallery/detail; approved download, favorites; admin and superadmin monitoring; auditable consent/revocation/delete; mobile using shared API. Do not implement anything beyond active phase.
 
 ## Design and privacy
-Warm ivory #F7F5EF, charcoal #242923, amber #B77C42, muted olive #77776D, stone #DEDAD0. Check actual contrast, use clear type hierarchy, whitespace, realistic photography, no AI slop. Never use similarity as authentication/authorization. Consent, scoped search and independent photo access are mandatory. Do not expose unrelated identities, log embeddings, collect unauthorized data or commit secrets. See AGENTS.md and docs/PRIVACY.md.
+Warm ivory #F8F7F4, charcoal #242622, bronze #946C43, muted #666B65, stone #E8E4DD. Use the actual component contrast pairings and clear type hierarchy. Give photography priority and use spacing to clarify structure. Consent, scoped search and independent photo access are mandatory. Never use similarity as authorization. Do not expose unrelated identities, log embeddings, collect unauthorized data or commit secrets. See AGENTS.md and docs/PRIVACY.md.
 
 ## Audit output
 Provide the files changed, environment, commands, results and remaining blockers. Use PASS, FAIL, BLOCKED or NOT RUN per criterion. Keep the historical evidence and synchronize the current status in `README.md`, `TASKS.md`, `PROGRESS.md`, `CHANGELOG.md`, `VALIDATION.md` and `docs/ROADMAP.md`. Stop at the accepted phase boundary. Phase 05 weights require explicit artifact approval before download. Phase 06 requires separate approval. Commit, push and deployment require separate authorization.

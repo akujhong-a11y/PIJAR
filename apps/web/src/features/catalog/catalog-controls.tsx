@@ -9,11 +9,11 @@ import {
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
+import { Alert } from "@/components/feedback";
 import { catalogMessage } from "./catalog-http";
 import { textLink } from "./catalog-style";
 
-export const fieldClass =
-  "block w-full min-w-0 rounded-sm border border-support bg-surface px-3 py-2 text-primary";
+export { Field, controlClass as fieldClass } from "@/components/input";
 export { textLink } from "./catalog-style";
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
@@ -37,7 +37,9 @@ export function DataProblem({
 }) {
   return (
     <div className="space-y-2 border-y border-border py-4">
-      <p role="alert">{catalogMessage(error)}</p>
+      <Alert tone="danger" role="alert">
+        {catalogMessage(error)}
+      </Alert>
       {retry && (
         <Button type="button" onClick={retry}>
           Coba lagi
@@ -49,21 +51,6 @@ export function DataProblem({
         </Link>
       )}
     </div>
-  );
-}
-
-export function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <label className="grid min-w-0 gap-1.5 text-sm font-bold">
-      {label}
-      {children}
-    </label>
   );
 }
 
@@ -142,12 +129,18 @@ export function PageControls({
   return (
     <nav aria-label="Halaman daftar" className="flex flex-wrap gap-2 pt-3">
       {cursor.after && (
-        <Button type="button" disabled={disabled} onClick={cursor.back}>
+        <Button
+          variant="secondary"
+          type="button"
+          disabled={disabled}
+          onClick={cursor.back}
+        >
           Sebelumnya
         </Button>
       )}
       {next && (
         <Button
+          variant="secondary"
           type="button"
           disabled={disabled}
           onClick={() => cursor.more(next)}
