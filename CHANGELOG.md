@@ -1,10 +1,17 @@
 # Changelog
 
+## Unreleased — Phase 08A UI/UX audit and design direction
+
+- Audited 14 web pages and their embedded workflows. Added a design and implementation plan covering typography, tokens, role-specific navigation, responsive layouts and regression gates. Phase 08A planning is complete. Phase 08 implementation is **NOT RUN**.
+
 ## Unreleased — Phase 07 Google Drive integration
 
+- Closed Phase 07 as **CLOSED/PASS** on 2026-12-27 WIB after recording the owner's live Drive PASS, corroborating public and authorized imports in PostgreSQL, and reusing regression evidence for the unchanged build.
+- Fixed bulk deselection and consent, added review and Picker cancellation, preserved the draft during destination pagination, and verified the event–album association. Connection feedback now follows the current Drive grant.
+- Fixed same-tab invitation replacement and synchronized photo sharing controls with the confirmed API response. Added browser request deadlines for catalog, photos and indexing. Recorded the Phase 00–07 functional audit.
 - Added a scoped organizer workflow for Drive links and Picker, with preview, partial selection, per-file progress, retry and import history.
 - Added separate Drive OAuth with session-bound state, PKCE and encrypted per-organization grants. The Drive worker applies bounded reads and reuses the private photo pipeline and event-scoped deduplication.
-- Added disposable PostgreSQL and Drive HTTP fixture coverage. Live Google Drive verification remains a separate acceptance step.
+- Added disposable PostgreSQL and Drive HTTP fixture coverage. Live Google Drive evidence is recorded separately.
 - Added Google Drive as a third source directly in Admin album uploads. The album reuses the Phase 07 preview and status UI and shows setup instructions when the required credentials are missing.
 - Kept the Drive link editable before setup, distinguished disabled controls from active requests, and bounded Drive requests and Picker waits.
 - Added private before-import Drive thumbnails, an enlarged photo dialog, and paginated review with bulk selection, a live count and total size, loading placeholders and a fallback.

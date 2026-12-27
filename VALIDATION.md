@@ -380,3 +380,38 @@ Historical pre-05A snapshot. The Phase 05A matrix below records subsequent infra
 | Live Google Drive positive preview | NOT RUN. Both Google access modes are configured in the main runtime. The live browser check used an existing Client session. Positive public and private photo retrieval were exercised with isolated Google fixtures. |
 
 Phase 07 remains **PARTIAL** pending the full live walkthrough.
+
+## Master functional audit — Phases 00–07
+
+2026-12-27 WIB. The matrix records **61** scenarios with **51 PASS**, **0 FAIL**, **2 BLOCKED** and **8 NOT RUN**. Automated evidence includes the original Phase 00 checkpoint audit, 52 backend tests, four Phase 01 integration tests, PostgreSQL persistence over a disposable database restart, and 12 Playwright cases on the final image. The changed Drive disconnect scenario and a separate guest browser check against `localhost:3100` passed. Static checks, build, Docker configuration and Git whitespace passed.
+
+The PIJAR API and web use the audited image builds. All six primary services reported healthy. PostgreSQL reports `0006_drive_import` and pgvector `0.8.3`. Anonymous HEAD requests were denied for all 16 audited originals and thumbnails. Database and object-storage volumes remained mounted. Both Google Drive access modes are configured. Live account sign-in, Picker, Drive authorization/revocation and import walkthrough remain separate from fixture and existing database evidence. [Matrix, commands and manual checklist](docs/FUNCTIONAL_AUDIT.md)
+
+## Phase 07 — Final acceptance and closure
+
+2026-12-27 WIB. The owner replied **PASS** to the combined manual checklist for public file and folder imports, private Drive OAuth and Picker, and attempting access again after revoking permission or disconnecting. This is the user's aggregate result for `http://localhost:3100`. The test time and the specific revocation method were left unspecified. Direct provider interaction by Codex was **NOT RUN**.
+
+| Mandatory criterion | Status | Evidence |
+|---|---|---|
+| Supported public file and folder imports | PASS | Owner-reported live PASS. The main database has two successful public-link batches and two ready files from them. Folder listing, pagination, validation and thumbnails are covered by the unchanged integration and browser fixtures. |
+| Restricted access, separate OAuth fallback and revoked access | PASS | Owner-reported live PASS for private OAuth/Picker and access after revocation or disconnect. The main database has two successful Drive connections and two successful authorized batches, with one ready file and one duplicate. Fixture evidence verifies `drive.file`, state/PKCE, expired grants, resource keys, disconnect and rejection of further access. Current application audit rows contain no `drive.disconnected` event. |
+| URL protection and operation bounds | PASS | Reused parser and outbound-request tests and the Drive integration suite for invalid links, redirect denial, allowlisted destinations, file validation, provider rate limits and bounded retries. |
+| Tenant isolation, job state, retry and private album integration | PASS | Reused server-side RBAC, tenant/album scope, progress, partial failure, deduplication, retry, private-by-default and participant visibility tests. Read-only runtime evidence confirms four successful Drive batches and three ready Drive photos. |
+| Scope and regressions | PASS | Local web `5b5339727036` and API/worker `f6ec884aaf98` match the audited builds. All six services were healthy. The source diff shows no application changes since `57b5299`. Reused 52 backend tests, four Phase 01 integration tests, 12 Playwright tests, and the existing secret scan and private storage evidence. |
+
+Fresh verification used `git diff HEAD -- apps/web/src services infrastructure compose.yaml compose.auth-test.yaml`, `docker compose ps`, `docker inspect`, and read-only aggregates from PostgreSQL `0006_drive_import`. No rebuild or regression rerun was needed.
+
+**Phase 07 CLOSED/PASS.** All five canonical criteria passed with the evidence above. Verification that the old Google **sign-in** secret was disabled in Cloud Console remains tracked separately. Phase 05A is **PASS**, Phase 05B **BLOCKED**, Phase 05 **OPEN**, Phase 06 **NOT RUN**, and Phase 08 **NOT RUN**. [Functional audit](docs/FUNCTIONAL_AUDIT.md#phase-07-final-acceptance)
+
+## Phase 08A — Audit UI/UX dan rencana implementasi
+
+2026-12-27 WIB. Phase 08A **PASS** for planning deliverables. Phase 08 product acceptance remains **NOT RUN**.
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| Phase 07, Git and local runtime | PASS | Verified the Phase 07 closure evidence, `git status --short --branch`, `git show -s`, `git diff --name-only HEAD -- apps/web/src services infrastructure compose.yaml compose.auth-test.yaml`, `docker compose ps` and `docker inspect`. HEAD `57b5299`, empty application source diff, six healthy services, and matching web/API images `5b5339727036` / `f6ec884aaf98`. Closure is documented in the worktree. |
+| Inventory, visual review and design proposal | PASS | `rg --files apps/web/src/app` and source review mapped 14 pages and six API proxies. Reviewed selected existing synthetic Playwright screenshots and calculated contrast ratios for the proposed palette using WCAG relative luminance. Evidence and future gates are listed in the audit and plan. |
+| Documentation consistency | PASS | Verified that both documents match the route tree and resolve 21 local links and 50 implementation file/directory references. `git -c core.autocrlf=false diff --check` and an explicit whitespace check for the two new documents passed. |
+| Fresh product tests | NOT RUN | No new lint, typecheck, format, build, Playwright, live Google, physical-device or screen-reader runs for this documentation phase. Existing automated and live-user evidence stays attributed to Phase 07. |
+
+[UI/UX audit](docs/PHASE08_UI_UX_AUDIT.md) · [Implementation plan](docs/PHASE08_IMPLEMENTATION_PLAN.md)

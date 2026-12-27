@@ -154,11 +154,13 @@ Risiko utama adalah batas Google API atau kebijakan Workspace yang membuat link 
 
 **Gate:** update TASKS.md, PROGRESS.md, CHANGELOG.md; report actual status, request user approval before next phase.
 
-**Status:** **PARTIAL**. Implementasi dan pengujian fixture selesai. Pengujian Google asli menunggu konfigurasi Cloud dan walkthrough pengguna. [Matriks uji](../VALIDATION.md#phase-07--google-drive-integration)
+**Status:** **CLOSED/PASS** pada 2026-12-27 WIB. Lima kriteria wajib terpenuhi berdasarkan konfirmasi manual pengguna, bukti runtime dan regresi pada build yang sama. Phase 08 menunggu persetujuan eksplisit. [Matriks penutupan](../VALIDATION.md#phase-07--final-acceptance-and-closure)
 
 ## Phase 08 — Client Experience
 
 **Scope:** Galeri hasil, detail, favorites, preview dan download.
+
+**Status:** 08A audit dan perencanaan **PASS** pada 2026-12-27 WIB. Implementasi dan penerimaan produk Phase 08 **NOT RUN**. Pembaruan visual untuk fitur yang sudah berjalan dapat diusulkan tanpa menunggu model. Navigasi galeri hasil kanonis memerlukan kontrak Phase 06. Setiap subphase implementasi memerlukan persetujuan eksplisit. [Audit UI/UX](PHASE08_UI_UX_AUDIT.md) · [Rencana implementasi](PHASE08_IMPLEMENTATION_PLAN.md)
 
 **Acceptance criteria:** Satu hasil eligible ke detail; banyak ke galeri; tidak ada hasil ke retry; accessible dan responsive; signed download sesuai izin.
 

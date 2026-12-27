@@ -103,11 +103,16 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [x] Rotate local PostgreSQL, Redis, MinIO and S3 credentials, verify rejection of the old credentials and preserve persisted data. [Remediation evidence](VALIDATION.md#phase-07--drive-configuration-and-credential-remediation)
 - [x] Keep the Drive link editable without Cloud credentials and verify hover, request bounds and failure states on the updated web build. [Regression results](VALIDATION.md#phase-07--drive-configuration-and-credential-remediation)
 - [x] Add session-scoped before-import thumbnails and responsive selection controls. Verify fixture coverage and the updated local access guard. [Drive preview UX evidence](VALIDATION.md#phase-07--drive-preview-ux)
-- [ ] Replace the exposed Google sign-in OAuth secret on the existing Cloud client and verify fresh Google sign-in after disabling the previous secret. [Rotation procedure](SECURITY.md#google-sign-in-secret-rotation)
-- [ ] Record owner acceptance with real Drive public and private files, revocation, and fallback OAuth. Fixture results are recorded separately. [Live walkthrough](docs/TESTING.md#live-google-drive-walkthrough)
-- [ ] Record evidence, acceptance status and explicit next-phase approval.
+- [x] Fix preview cancellation, selection/consent reset, destination validation and Drive connection status. Audit related authorization, photo sharing and invitation flows. [Functional audit](docs/FUNCTIONAL_AUDIT.md)
+- [x] Run the Phase 00–07 master regression and verify the final local build. Keep fixture, live runtime and manual acceptance evidence separate. [Verification and manual checklist](docs/FUNCTIONAL_AUDIT.md#bukti-pengujian)
+- [ ] Separate Google sign-in security follow-up. Replace the exposed secret on the existing Cloud client and verify fresh sign-in after disabling the previous secret. [Rotation procedure](SECURITY.md#google-sign-in-secret-rotation)
+- [x] Record the owner's PASS for real Drive public and private sources, OAuth/Picker and access after revocation or disconnect. Attribute fixture results separately. [Closure evidence](VALIDATION.md#phase-07--final-acceptance-and-closure)
+- [x] Record all five mandatory criteria as PASS and mark Phase 07 **CLOSED/PASS** on 2026-12-27 WIB.
+- [ ] Obtain explicit approval before Phase 08 implementation.
 
 ## Phase 08 — Client Experience
+- [x] Complete Phase 08A planning. Verify Phase 07 closure and the Git checkpoint, audit 14 current pages and their workflows, and record design direction, implementation gates and regression coverage. [Audit](docs/PHASE08_UI_UX_AUDIT.md) · [Plan](docs/PHASE08_IMPLEMENTATION_PLAN.md)
+- [ ] Obtain explicit approval for the first implementation subphase. Product implementation remains **NOT RUN**.
 - [ ] Implement approved scope: Galeri hasil, detail, favorites, preview dan download.
 - [ ] Verify: Playwright pada desktop/mobile, keyboard, expiry link, pencabutan akses setelah penerbitan link, akses foto terlarang, empty/loading/error.
 - [ ] Record evidence, acceptance status and explicit next-phase approval.

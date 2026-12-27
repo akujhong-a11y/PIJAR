@@ -38,7 +38,7 @@ Event reads accept `scope=all|managed|participant` with `all` as the default. Th
 | `POST /events` | Scoped ADMIN creates a draft with `org_id`, `title`, `slug` and optional `description`. Returns 201. |
 | `PATCH /events/{id}` | Scoped ADMIN updates title, slug, description or status. Status accepts `draft`, `published` or `archived`. |
 | `DELETE /events/{id}` | Scoped ADMIN deletes an event and its Phase 03 children. Returns 204. |
-| `GET /events/{id}/albums`, `POST /events/{id}/albums` | Scoped read and scoped ADMIN creation. The write body contains `title`. |
+| `GET /events/{id}/albums`, `POST /events/{id}/albums` | Scoped read and scoped ADMIN creation. Read accepts optional `album_id` to check the album under that event. The write body contains `title`. |
 | `PATCH /albums/{id}`, `DELETE /albums/{id}` | Scoped ADMIN edits the title or deletes the album. |
 | `GET /events/{id}/invitations`, `POST /events/{id}/invitations` | Scoped ADMIN lists invitation metadata or creates an invitation for a published event. `valid_hours` is 1–168 and `usage_limit` is 1–100. The creation response returns the opaque token once. |
 | `DELETE /events/{id}/invitations/{invitation_id}` | Scoped ADMIN revokes an invitation. Grants from that invitation stop authorizing reads. Returns 204. |

@@ -183,7 +183,10 @@ test("an organizer can choose Drive photos and review import progress using a br
     );
     await page.route("**/api/drive/**", async (route) => {
       const { pathname } = new URL(route.request().url());
-      if (pathname.endsWith("/connection") && route.request().method() === "DELETE") {
+      if (
+        pathname.endsWith("/connection") &&
+        route.request().method() === "DELETE"
+      ) {
         connected = false;
         return route.fulfill({ json: { provider_revoked: true } });
       }
@@ -462,7 +465,9 @@ test("an organizer can choose Drive photos and review import progress using a br
     await page.getByRole("button", { name: "Putuskan Google Drive" }).click();
     await expect(page.getByText("Akses Google Drive dilepas.")).toBeVisible();
     await expect(page.getByText("Akses Google Drive aktif.")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Hubungkan Google Drive" })).toBeEnabled();
+    await expect(
+      page.getByRole("button", { name: "Hubungkan Google Drive" }),
+    ).toBeEnabled();
     expect(pageErrors).toEqual([]);
   } finally {
     await Promise.all([admin.close(), client.close()]);

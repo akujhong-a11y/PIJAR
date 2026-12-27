@@ -1,12 +1,24 @@
 # PIJAR Progress
 
-Date 2026-12-27 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 is **CLOSED/PASS** at `dd3ebcf`. Phase 04 is **CLOSED/PASS** at `a294016`. Phase 05A is **PASS**, 05B is **BLOCKED**, and Phase 05 stays **OPEN**. Phase 05C, 05D, 06 and 08–17 are **NOT RUN**. Phase 07 is **PARTIAL** pending live Google Drive checks. [Phase 05A evidence](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Phase 07 evidence](VALIDATION.md#phase-07--google-drive-integration)
+Date 2026-12-27 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 is **CLOSED/PASS** at `dd3ebcf`. Phase 04 is **CLOSED/PASS** at `a294016`. Phase 05A is **PASS**, 05B is **BLOCKED**, and Phase 05 stays **OPEN**. Phase 05C, 05D and 06 are **NOT RUN**. Phase 07 is **CLOSED/PASS**. Phase 08A planning is **PASS**. Phase 08 implementation and Phases 09–17 are **NOT RUN**. [Phase 05A evidence](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Phase 07 closure](VALIDATION.md#phase-07--final-acceptance-and-closure)
+
+## Phase 08A UI/UX audit and design direction
+
+2026-12-27 WIB. Verified checkpoint `57b5299`, the Phase 07 closure record and the healthy local build. Audited all 14 web pages and embedded workflows using source and existing isolated visual captures. The plan proposes a clearer organizer flow from event to album and quicker access to authorized galleries for participants. It defines visual tokens, role-specific layouts, acceptance criteria, regression coverage and likely files for each subphase. Existing UI can be refined with explicit approval. Canonical search-result navigation remains gated on Phase 06. [Audit](docs/PHASE08_UI_UX_AUDIT.md) · [Implementation plan](docs/PHASE08_IMPLEMENTATION_PLAN.md) · [Evidence](VALIDATION.md#phase-08a--audit-uiux-dan-rencana-implementasi)
 
 ## Phase 07 Google Drive integration
 
+### Final acceptance and closure
+
+2026-12-27 WIB. The owner reported **PASS** for the combined localhost walkthrough covering public files and folders, private OAuth/Picker, and access after revocation or disconnect. The read-only main database snapshot found four successful Drive batches across both modes, three ready photos, one duplicate and two successful Drive connections. The report gives the live browser result. The database snapshot corroborates completed jobs and connections.
+
+The web, API and worker images matched the master audit, and all six services were healthy. Reused 52 backend, four Phase 01 integration and 12 Playwright passes. No code change or repetition of passing suites was needed. Phase 07 is **CLOSED/PASS**. The Google sign-in secret follow-up remains separately tracked, and Phase 08 stays **NOT RUN** pending explicit approval. Recommended Git commit after review is `docs(audit): close Phase 07 Google Drive integration`. [Acceptance matrix](VALIDATION.md#phase-07--final-acceptance-and-closure)
+
 ### Master functional audit
 
-2026-12-27 WIB. Inspected the Phase 00–07 runtime and inventoried implemented routes, controls, API contracts and evidence. Corrected Drive cancellation and stale consent, destination validation and pagination, same-tab invitation state, confirmation of participant visibility, and browser request time limits. The Phase 00 checkpoint validator, isolated PostgreSQL restart probe and targeted album API regression passed. The main storage baseline found eight ready photos, three from Drive, and all 16 original/thumbnail object metadata requests denied anonymous access. Follow the working matrix and reproduction notes to resume the audit. [Functional audit](docs/FUNCTIONAL_AUDIT.md)
+2026-12-27 WIB. Inventoried implemented routes, controls and API contracts for the Phase 00–07 audit. Corrected Drive review/Picker cancellation, stale consent, destination validation and pagination, connection status after disconnect, same-tab invitation replacement, participant visibility feedback and browser request deadlines. The Phase 00 checkpoint validator and the isolated PostgreSQL restart probe passed. [Functional audit](docs/FUNCTIONAL_AUDIT.md)
+
+Resumed at the owner's `57b5299` checkpoint. Docker Desktop had lost its Engine endpoint. Restarted the local PIJAR services using the existing PostgreSQL and MinIO volumes. The backend regression passed 52 tests before the interruption, four Phase 01 integration tests passed after recovery, and the final web build passed 12 Playwright tests. The main service guard denied anonymous Drive thumbnail access and all 16 audited private object HEAD requests. At the master audit, the matrix had 51 PASS, 0 FAIL, 2 BLOCKED and 8 NOT RUN. The owner confirmation later added the two live Drive passes at closure. [Commands and evidence](docs/FUNCTIONAL_AUDIT.md#bukti-pengujian)
 
 ### Drive preview UX refinement
 

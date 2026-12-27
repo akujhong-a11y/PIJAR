@@ -40,6 +40,8 @@ The Drive callback has a separate OAuth client, one-use state bound to the curre
 
 The thumbnail route checks the signed-in draft owner, current album scope, expiry and grant generation. It reuses the validated Drive download and strips metadata while rendering a resized JPEG. Image responses are same-origin and use `Cache-Control: no-store`. The renderer keeps no persistent copy of the preview image.
 
+The master functional audit checked configured values and private-key patterns against Git-visible files, reachable blobs and sampled runtime logs. It also verified that all 16 original and thumbnail objects for ready photos denied anonymous access. The earlier local credential rotation remains valid. Verification of the previous Google sign-in secret's Console disablement is still pending. [Functional audit evidence](docs/FUNCTIONAL_AUDIT.md#bukti-pengujian)
+
 ### Google sign-in secret rotation
 
 When a development login secret is exposed, open its existing Web application client in Google Auth Platform and add a replacement secret. Keep the existing client ID and callback `http://localhost:3100/api/auth/google/callback`. Update `GOOGLE_CLIENT_SECRET` in the ignored local `.env` through a local editor. Run `docker compose up -d --no-build --no-deps --force-recreate --wait api worker`, then try a fresh sign-in at `http://localhost:3100/login`. Once the replacement works, disable the exposed secret in the client page, confirm its disabled state and retest a fresh sign-in. Remove the disabled secret once the switch is verified. Use the separate Drive client and keys for Phase 07. [Google OAuth client secret rotation](https://support.google.com/cloud/answer/15549257)

@@ -184,6 +184,8 @@ Run `docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-bro
 
 ## Phase 07 Drive import verification
 
+See the [master functional audit](FUNCTIONAL_AUDIT.md) for the cross-phase command log, regression results, and manual Google walkthrough. The Drive browser fixture covers cancellation, consent reset, pagination, destination validation and connection feedback after disconnect.
+
 Use disposable PostgreSQL for the backend suite. `integration/test_phase07.py` injects a fake Google HTTP transport with real PostgreSQL, private MinIO storage, and the shared photo worker. Playwright's Drive spec uses browser HTTP fixtures to verify selection and progress, with real isolated PIJAR sessions. Keep those results separate from any Google account or Picker walkthrough.
 
 The catalog spec uses an unconfigured Drive backend to verify typing and pasting into the link field with Preview disabled. The browser fixture in the Drive spec verifies hover, a failed request, recovery and the pending state during an actual browser request before checking import progress.
