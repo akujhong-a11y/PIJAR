@@ -3,6 +3,7 @@
 ## Unreleased — Phase 08A UI/UX audit and design direction
 
 - Audited 14 web pages and their embedded workflows. Added a design and implementation plan covering typography, tokens, role-specific navigation, responsive layouts and regression gates. Phase 08A planning is complete. Phase 08 implementation is **NOT RUN**.
+- Reconciled the phase status and documentation with the local Phase 07 and 08A checkpoint `64d6c84`.
 
 ## Unreleased — Phase 07 Google Drive integration
 

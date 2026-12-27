@@ -7,7 +7,9 @@ Deliver a lightweight, responsive, photography-first, privacy-first, multi-tenan
 ## Current project gate — Phase 05 internal subphases
 Phases 00 through 04 are closed. Phase 05 stays open. Phase 05A implements model-agnostic infrastructure with no active runtime provider. Phase 05B requires rights review and explicit approval of the exact artifacts. Phase 05C covers runtime and manual testing. Phase 05D is the final acceptance audit. Review existing changes, Compose and the recorded evidence when resuming after a credit limit. Reuse passing results when evidence and runtime remain valid. [Phase 05A evidence](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Artifact decision](docs/MODEL_LICENSES.md#commercial-artifact-decision)
 
-The owner approved Phase 07 Google Drive Integration under the dependency-based roadmap. Drive uses the Phase 04 private photo pipeline and separate Google authorization. Complete the live owner walkthrough before Phase 07 closure. Phase 05 is OPEN, 05B stays BLOCKED pending new evidence, and Phase 06 and Phase 08 stay NOT RUN. [Roadmap adjustment](docs/ROADMAP.md#urutan-implementasi-berdasarkan-dependensi) [Drive walkthrough](docs/TESTING.md#live-google-drive-walkthrough)
+Phase 07 Google Drive Integration is CLOSED/PASS after the live owner walkthrough and runtime verification. Drive uses the Phase 04 private photo pipeline and separate Google authorization. Phase 05 is OPEN, 05A is PASS, 05B is BLOCKED pending new evidence, and Phase 06 is NOT RUN. [Phase 07 closure](VALIDATION.md#phase-07--final-acceptance-and-closure)
+
+The owner authorized Phase 08A for audit and planning. Phase 08A is PASS and implementation is NOT RUN. Wait for explicit implementation approval. The canonical search-result gallery remains gated on the Phase 06 contract. [Audit](docs/PHASE08_UI_UX_AUDIT.md) · [Plan](docs/PHASE08_IMPLEMENTATION_PLAN.md)
 
 Cross-check the planning documents and ADRs. Preserve user work and record architecture changes. Phase 00 evidence stays in `VALIDATION.md`. Use the runtime suites in `docs/TESTING.md` for Phase 01 regression and Phase 02 verification.
 
