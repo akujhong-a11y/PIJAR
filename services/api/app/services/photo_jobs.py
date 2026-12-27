@@ -54,7 +54,7 @@ def retryable(batch: UploadBatch) -> bool:
 def claim(db: Session) -> UploadBatch | None:
     now = now_utc()
     abandoned = now - ABANDONED_AFTER
-    candidates = select(UploadBatch).where(or_(
+    candidates = select(UploadBatch).where(UploadBatch.source != "drive", or_(
         UploadBatch.status == "queued",
         (UploadBatch.status.in_(("running", "receiving"))) & (UploadBatch.updated_at < abandoned),
         UploadBatch.retry_until <= now,
@@ -198,19 +198,27 @@ def clean_objects(db: Session, storage) -> None:
         db.commit()
 
 
-def run_ingestion(engine, storage) -> None:
+@contextmanager
+def photo_work_session(engine):
     # One lease per database, held across per-item progress commits.
     with engine.connect() as connection:
         if not connection.scalar(text("SELECT pg_try_advisory_lock(:key)"), {"key": WORK_LOCK}):
+            yield None
             return
         connection.commit()
         try:
             with Session(connection) as db:
-                clean_objects(db, storage)
-                batch = claim(db)
-                if batch is not None:
-                    process_batch(db, storage, batch)
+                yield db
         finally:
             connection.rollback()
             connection.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": WORK_LOCK})
             connection.commit()
+
+
+def run_ingestion(engine, storage) -> None:
+    with photo_work_session(engine) as db:
+        if db is not None:
+            clean_objects(db, storage)
+            batch = claim(db)
+            if batch is not None:
+                process_batch(db, storage, batch)

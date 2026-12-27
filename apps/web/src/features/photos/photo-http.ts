@@ -82,6 +82,9 @@ export async function photoRequest<T>(
   const response = await fetch("/api/photos/" + path, {
     cache: "no-store",
     ...init,
+    signal: AbortSignal.timeout(
+      init?.body instanceof FormData ? 95_000 : 16_000,
+    ),
   });
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {

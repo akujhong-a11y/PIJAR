@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { PageControls, useCursor } from "@/features/catalog/catalog-controls";
 import { pageSchema } from "@/features/catalog/catalog-http";
+import { IndexingStatus } from "@/features/indexing/indexing-status";
 import {
   batchPending,
   batchSchema,
@@ -98,7 +99,7 @@ function Thumbnail({
 }: {
   item: Photo;
   admin: boolean;
-  change: () => void;
+  change: (photo: Photo) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -107,14 +108,14 @@ function Thumbnail({
     setBusy(true);
     setError("");
     try {
-      await photoRequest("photos/" + item.id, photoSchema, {
+      const updated = await photoRequest("photos/" + item.id, photoSchema, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           participant_visible: !item.participant_visible,
         }),
       });
-      change();
+      change(updated);
     } catch (failure) {
       setError(photoMessage(failure));
     } finally {
@@ -155,6 +156,7 @@ function Thumbnail({
           <Button type="button" disabled={busy} onClick={() => void toggle()}>
             {item.participant_visible ? "Sembunyikan" : "Bagikan ke peserta"}
           </Button>
+          <IndexingStatus photoId={item.id} />
         </>
       )}
       {error && (
@@ -173,8 +175,9 @@ function AlbumContent({ albumId, admin }: { albumId: string; admin: boolean }) {
   const [last, setLast] = useState<Batch | null>(null);
   const path = "albums/" + albumId;
   const scope = admin ? "managed" : "participant";
+  const photoList = ["photo-list", albumId, scope, cursor.query];
   const query = useQuery({
-    queryKey: ["photo-list", albumId, scope, cursor.query],
+    queryKey: photoList,
     queryFn: () =>
       photoRequest(
         path + "/photos?scope=" + scope + cursor.query,
@@ -286,7 +289,19 @@ function AlbumContent({ albumId, admin }: { albumId: string; admin: boolean }) {
                 key={item.id}
                 item={item}
                 admin={admin}
-                change={() => void query.refetch()}
+                change={(updated) => {
+                  client.setQueryData<typeof query.data>(
+                    photoList,
+                    (current) =>
+                      current && {
+                        ...current,
+                        items: current.items.map((photo) =>
+                          photo.id === updated.id ? updated : photo,
+                        ),
+                      },
+                  );
+                  void query.refetch();
+                }}
               />
             ))}
           </ul>

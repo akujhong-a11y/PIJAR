@@ -45,6 +45,18 @@ Alembic `0004_photo_ingestion` adds `upload_batches`, `photos` and `photo_object
 
 PostgreSQL records progress and retry eligibility. Private object keys are scoped by environment, organization and event. Deleting a terminal batch through its album or event queues object cleanup. Active ingestion blocks album or event deletion until the batch reaches a terminal state. The forward migration is additive. Run downgrade only on a disposable database. Downgrade removes Phase 04 tables without cleaning up object storage.
 
+## Implemented in Phase 05A
+
+Alembic `0005_indexing_infrastructure` preserves the Phase 04 tables and adds `consent_records`, `indexing_jobs`, `photo_faces` and `face_embeddings`. Composite foreign keys carry the same organization, event and photo through consent, jobs and faces, then carry the same event and model version into the embedding row.
+
+Consent is unique per participant and photo while active. Withdrawal erases the region and cascades deletion from derived faces to embeddings while preserving the consent decision and cancelled job records. The worker checks event access and photo sharing before processing and again before persistence. The durable queue leases one region per tick and uses a unique consent, model ID and model version key.
+
+`face_embeddings.embedding` is a pgvector `vector` with a constraint comparing `vector_dims` to the release dimension. A face row belongs to one consent and one model-version job. New model versions create a parallel derived row. The application role may insert vectors and has no vector SELECT privilege. Downgrade removes indexing tables and constraints, so test rollback only on a disposable database. [ADR 0011](adr/0011-model-agnostic-indexing.md)
+
+## Implemented in Phase 07
+
+`0006_drive_import` adds `drive_grants`, `drive_imports` and `drive_import_items`. A grant is scoped by user and organization and stores encrypted refresh credentials plus a generation ID. A preview and its immutable selection belong to the actor and destination album. The composite foreign key preserves organization/event/album scope. Import items hold file metadata, encrypted resource keys, attempts and sanitized failure codes. An import uses a Phase 04 batch with source `drive`, shares event-scoped deduplication, and stores processed photos in the existing table. The downgrade requires active Drive imports to be completed first and preserves finished photos and batches as legacy image records. [ADR 0013](adr/0013-google-drive-import.md)
+
 ## Relations
 Organization 1:N events, event 1:N albums, album 1:N photos, photo 1:N faces, face 1:N versioned embeddings. Users M:N organizations via membership, M:N authorized events via gallery_access. Event 1:N batches, jobs and invitations. Search sessions belong to a user and event. Favoriting/download/logging does not grant access.
 

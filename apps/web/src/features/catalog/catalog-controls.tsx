@@ -132,20 +132,26 @@ export function useCursor() {
 export function PageControls({
   cursor,
   next,
+  disabled = false,
 }: {
   cursor: ReturnType<typeof useCursor>;
   next: string | null;
+  disabled?: boolean;
 }) {
   if (!cursor.after && !next) return null;
   return (
     <nav aria-label="Halaman daftar" className="flex flex-wrap gap-2 pt-3">
       {cursor.after && (
-        <Button type="button" onClick={cursor.back}>
+        <Button type="button" disabled={disabled} onClick={cursor.back}>
           Sebelumnya
         </Button>
       )}
       {next && (
-        <Button type="button" onClick={() => cursor.more(next)}>
+        <Button
+          type="button"
+          disabled={disabled}
+          onClick={() => cursor.more(next)}
+        >
           Berikutnya
         </Button>
       )}

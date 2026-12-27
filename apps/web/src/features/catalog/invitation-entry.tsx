@@ -16,9 +16,10 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
   const [eventId, setEventId] = useState("");
 
   useEffect(() => {
-    const fragment = window.location.hash.slice(1);
-    if (fragment) {
-      if (tokenPattern.test(fragment)) token.current = fragment;
+    function captureFragment() {
+      const fragment = window.location.hash.slice(1);
+      if (!fragment) return false;
+      token.current = tokenPattern.test(fragment) ? fragment : "";
       window.history.replaceState(window.history.state, "", "/invite");
       try {
         if (token.current)
@@ -27,13 +28,22 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
       } catch {
         // An authenticated visitor can still redeem the token in the current page.
       }
-    } else {
+      return true;
+    }
+    function onInvitationChange() {
+      if (!captureFragment()) return;
+      setError("");
+      setEventId("");
+    }
+    if (!captureFragment()) {
       try {
         token.current = window.sessionStorage.getItem(storageKey) ?? "";
       } catch {
         /* unavailable in this tab */
       }
     }
+    window.addEventListener("hashchange", onInvitationChange);
+    return () => window.removeEventListener("hashchange", onInvitationChange);
   }, []);
 
   async function redeem(event: FormEvent<HTMLFormElement>) {
@@ -45,13 +55,15 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
     }
     setPending(true);
     setError("");
+    const submittedToken = token.current;
     try {
       const result = await writeCatalog(
         "invitations/redeem",
         eventSchema,
         "POST",
-        { token: token.current },
+        { token: submittedToken },
       );
+      if (token.current !== submittedToken) return;
       token.current = "";
       try {
         window.sessionStorage.removeItem(storageKey);
@@ -60,7 +72,7 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
       }
       setEventId(result.id);
     } catch (failure) {
-      setError(catalogMessage(failure));
+      if (token.current === submittedToken) setError(catalogMessage(failure));
     } finally {
       setPending(false);
     }

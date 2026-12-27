@@ -59,6 +59,12 @@ export function AdminWorkspace({ profile }: { profile: Profile }) {
               >
                 Kelola acara
               </Link>
+              <Link
+                href="/admin/import/drive"
+                className="ml-5 inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4"
+              >
+                Import Google Drive
+              </Link>
             </header>
             <section aria-labelledby="admin-organization" className="space-y-3">
               <div className="space-y-1.5">

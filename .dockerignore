@@ -7,6 +7,8 @@
 !services/api/requirements.lock
 !services/api/requirements-test.lock
 !services/api/tests/**
+!services/api/pytest.ini
+!services/api/conftest.py
 !services/ai-worker/
 !services/ai-worker/worker/**
 !tests/

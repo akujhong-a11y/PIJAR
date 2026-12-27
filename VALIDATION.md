@@ -173,3 +173,210 @@ Date 2026-12-27 WIB. Working tree on `main` at `a09d479`, Windows PowerShell, No
 **Owner-reported manual evidence.** The owner confirmed that all Phase 04 manual Photo Upload & Processing checks succeeded. The main database and read-only MinIO probes corroborated persisted uploads and private object metadata. Codex direct live Google sign-in was **NOT RUN**.
 
 **Phase 04 CLOSED/PASS.** All 16 mandatory audit areas passed. The application was unchanged during closure. Phase 05 remains **NOT RUN** pending explicit approval.
+
+## Phase 05 — Artifact and runtime gate
+
+2026-12-27 WIB. Clean Phase 04 checkpoint `a294016`. [Commands and resource measurements](PROGRESS.md#phase-05-model-and-runtime-gate)
+
+| Check | Status | Evidence |
+|---|---|---|
+| Phase 04 checkpoint and main local stack | PASS | Phase 04 CLOSED/PASS at `a294016`. Six primary services healthy and revision `0004_photo_ingestion` active. |
+| Official code and weight review | PASS | Code, weight terms and published provenance recorded separately. [Candidate review](docs/MODEL_LICENSES.md#phase-05-candidate-review) |
+| Approved detector and embedder | BLOCKED | Public InsightFace weights are noncommercial research only. Alternatives have rights or provenance gaps. No owner artifact approval is recorded. |
+| CPU runtime and CUDA device access | PASS | Synthetic tensor graph completed within the disposable 512 MiB container. CUDA driver initialization and a 16 MiB device allocation passed. |
+| Actual model inference and indexing performance | NOT RUN | No approved weights and no CUDA inference libraries in the tested worker image. |
+| Phase 05 migration, worker job persistence, retry, privacy and isolation | NOT RUN | Indexing implementation awaits artifact clearance. |
+| Phase 01–04 regression | PASS | Fresh 24-test backend suite and seven Phase 01 tests. Eleven prior same-image Playwright passes remain applicable. |
+
+**Phase 05 status BLOCKED.** No indexing build was activated. Phase 06 remains **NOT RUN**.
+
+## Phase 05 — PostgreSQL security remediation
+
+| Check | Status | Evidence |
+|---|---|---|
+| Exposed PostgreSQL administrator password | PASS | Previous TCP password rejected on main and persistent test databases after recreation. New separate passwords accepted. Main app password and privileges were unchanged. |
+| Volumes, data and health | PASS | Both named volumes unchanged. Data counts and schema matched before and after rotation. Six services healthy. HTTP readiness and web status returned 200. |
+| Test credential isolation and output redaction | PASS | Isolated auth database booted with separate credentials. Setup, collection, traceback and captured stdout checks redacted synthetic values. Two targeted Phase 01 database/connectivity tests and one targeted Phase 02 database test passed. |
+| Git and service logs | PASS | No queried credential or SCRAM verifier matches in 230 Git-visible files, 316 reachable blobs or 2,011 sampled service log lines. The earlier traceback output is recorded as the exposure. |
+| Phase 05 actual indexing | BLOCKED | Exact artifact rights and approval are pending. No model or face data was loaded. |
+
+[Commands and evidence](PROGRESS.md#phase-05-postgresql-security-and-commercial-model-follow-up) [Local rotation runbook](SECURITY.md#postgresql-credential-rotation)
+
+## Phase 05 — Final acceptance audit
+
+Historical pre-05A snapshot. The Phase 05A matrix below records subsequent infrastructure verification.
+
+2026-12-27 WIB. Phase 04 checkpoint `a294016` remains the latest approved application build. This matrix supersedes the Phase 05 preflight status for closure and reuses the prior baseline evidence. [Current audit commands and observations](PROGRESS.md#phase-05-final-acceptance-audit)
+
+| Acceptance criterion | Status | Evidence |
+|---|---|---|
+| Exact model licenses and artifact approval | BLOCKED | Commercial provenance and rights for the exact candidate detector and embedder are unresolved. The manifest lists zero approved artifacts. [Commercial artifact decision](docs/MODEL_LICENSES.md#commercial-artifact-decision) |
+| Local model integrity and checksum | BLOCKED | The manifest contains publisher SHA-256 metadata. No approved binaries are available for local byte verification. |
+| Single-face and multi-face detection and quality gating | NOT RUN | No detector implementation or inference evidence was found for this checkpoint. |
+| Embedding, versioning and indexing persistence | NOT RUN | No embedding/indexing pipeline or schema is available. |
+| PostgreSQL and pgvector foundation | PASS | Read-only query verified revision `0004_photo_ingestion`, pgvector 0.8.3, and a synthetic `vector(128)` cast. |
+| Background indexing worker, retry and idempotency | NOT RUN | Existing Celery Photo Upload and diagnostic tasks provide baseline evidence. No indexing task or tests are available. |
+| Damaged and duplicate photos in indexing | NOT RUN | Existing Photo Upload validation and deduplication were already verified. Indexing-specific handling has no evidence. |
+| Organization and event isolation in indexing | NOT RUN | Phase 02–04 scope checks remain valid for existing features. No indexing path is available for cross-scope tests. |
+| Biometric processing consent | NOT RUN | No biometric consent workflow or evidence of consent-gated vector writes is present. |
+| Biometric data deletion and consent revocation | NOT RUN | No indexing data lifecycle is available to validate. |
+| CPU, RAM and VRAM baseline | PASS | Reused the prior one-thread synthetic ONNX CPU run and the CUDA device buffer probe with the same worker image. |
+| CPU, RAM and VRAM for actual face indexing | NOT RUN | No model workload ran, and no real-model resource measurements are available. |
+| Latest approved Docker runtime and baseline data | PASS | Six healthy services on the same Phase 04 images. Web status and API readiness returned 200. Five ready photo rows were visible. |
+| Phase 05 indexing runtime | BLOCKED | No Phase 05 build is available. OpenAPI and active worker checks show no indexing interface or ONNX Runtime installation. |
+| Authentication, RBAC, Event, Album and Photo Upload regression | PASS | Reused 24 backend tests, seven Phase 01 tests, and 11 Playwright tests for the unchanged application. |
+| Manual Phase 05 acceptance | NOT RUN | No manual execution evidence was available for the indexing build under audit. |
+
+**Phase 05 acceptance BLOCKED.** Exact artifact clearance and explicit approval remain prerequisites. Phase 06 stays **NOT RUN**.
+
+## Phase 05A — Model-agnostic infrastructure
+
+2026-12-27 WIB, Windows PowerShell and Docker Desktop. Used disposable `postgres-auth-test`, the existing test MinIO namespace and a separate port 3102 Docker browser profile. Images `pijar-phase05a-api:local` and `pijar-phase05a-web:local` served the final check.
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Provider contracts, artifact validation and fail-closed runtime | PASS | Generated artifact bytes exercised approval, exact size, checksum and path enforcement. Missing runtime provider returned 503 after resource authorization. No approved artifacts are present. |
+| pgvector, migration and model versioning | PASS | Disposable downgrade to `0004_photo_ingestion` and upgrade to `0005_indexing_infrastructure`. Verified two versions and dimensions on the same authorized photo, and no vector read privilege for the app role. |
+| Queue, worker, retry, idempotency and failure outcomes | PASS | Same version requests reused jobs. A transient provider failure retried successfully. Generated inputs covered zero and ambiguous detections, two reviewed crops, corrupted files and invalid vectors. The isolated Celery worker registered the task and completed eight disabled-model ticks in the final log sample. |
+| RBAC, tenant and event isolation, consent, deletion and audit | PASS | Guest, other-tenant and unauthorized role checks, exact origin, separate participant review, consent expiry, mid-job withdrawal, invitation revocation, sanitized audit and derived-data deletion verified. |
+| Admin status UI, client exclusion and regression | PASS | Lint, typecheck, formatting and production build passed. Playwright checked keyboard expansion, model availability, no queue operation when disabled, role boundaries, responsive layout and accessibility. |
+| Main and isolated Docker | PASS | Main web returned 200 and API readiness returned `ok`. Main API, web, worker, PostgreSQL, Redis and MinIO were healthy at the Phase 04 checkpoint. Isolated API, web and worker passed startup checks. |
+| PostgreSQL incident remediation | PASS | Reused the verified old-credential rejection and preserved-data evidence. No repeat rotation. [Prior rotation evidence](#phase-05--postgresql-security-remediation) |
+| Scope, Git and credential check | PASS | The scan found no sampled secret matches or disallowed private paths in the Git-visible tree. Both Compose configurations validated. Roadmap keeps phases 00 through 17. |
+| Real indexing, approved weights, manual acceptance and benchmark | BLOCKED | No licensed and explicitly approved artifacts have been registered. These checks belong to 05B/05C/05D. |
+
+| Actual command | Result |
+|---|---|
+| `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q --tb=line -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py integration/test_phase05a.py` | PASS, 35 in 11.88 s. |
+| `docker compose --profile test run --rm --no-deps -T phase01-tests python -m pytest -q --tb=line -p no:cacheprovider integration/test_phase01.py` | PASS, 4 in 6.36 s. |
+| `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format` in `apps/web` | PASS. |
+| `docker build --target runtime -t pijar-phase05a-api:local -f services/api/Dockerfile .` and `docker build -t pijar-phase05a-web:local apps/web` | PASS. The web image ran the Next.js production build. |
+| `docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser up -d --no-build --wait auth-browser-web auth-browser-api auth-browser-worker` with the Phase 05A image overrides, then `npm.cmd test -- --output "$env:TEMP/pijar-phase05a-playwright-final"` with both browser URLs on port 3102 | PASS, 11 in 36.7 s. Role tests use isolated sessions. |
+| `python scripts/validate_foundation.py` | PASS on a temporary `git archive` of the Phase 00 checkpoint `fdd7427`, 18 phase gates. The preparatory run on the active tree failed because the starter-only validator sees Phase 01+ source and installed local dependencies. |
+| `git -c core.autocrlf=false diff --check` | PASS. |
+
+**Phase 05A PASS. Phase 05 remains OPEN.** Actual artifact integration is blocked. Manual acceptance and real-model benchmarks have not run.
+
+## Phase 05B — Artifact gate
+
+2026-12-27 WIB. Checked the working tree and local runtime after Phase 05A. Reused prior automated evidence and model review. Reviewed only the open requirements for commercial and dataset rights, owner approval and local artifact integrity.
+
+| Check | Status | Evidence |
+|---|---|---|
+| Phase 05A infrastructure | PASS | Reused 35 backend tests, 4 Phase 01 integration tests, 11 Playwright tests and isolated Docker evidence. No repeated suites in this session. |
+| Phase 05A manual owner verification | NOT RUN | The isolated walkthrough is documented. No owner result was available to verify. |
+| Exact checkpoint provenance and commercial rights | BLOCKED | Open Images subset and terms for Metrika, export-to-checkpoint mapping and training rights for SFace FP32, and additional derivation and quantization evidence for optional INT8. [Licensing decision](docs/MODEL_LICENSES.md#commercial-artifact-decision) |
+| Exact artifact selection and explicit approval | BLOCKED | `models/manifest.json` has `approval_status: pending` and zero approved releases. Published digests remain candidate metadata. Local byte verification depends on approval and download. |
+| Real-model automated testing, manual inference and CPU/RAM/VRAM benchmark | NOT RUN | No 05B implementation or model run. |
+| Main Docker runtime and database | PASS | `docker compose config --quiet` and `docker compose ps` passed. Six services healthy. `Invoke-WebRequest` to `http://localhost:3100` returned 200 and `Invoke-RestMethod` to `http://localhost:8100/health/ready` returned `ok`. A read-only Alembic version query via `docker compose exec -T postgres` returned `0004_photo_ingestion`. Main runtime activation of 05B is blocked. |
+
+**Phase 05B BLOCKED. Phase 05 remains OPEN.** Resume after the outstanding rights and artifact-specific approvals are recorded.
+
+## Phase 05B — Alternative model resolution
+
+2026-12-27 WIB. Inspected three combinations through publisher model cards, license statements, release manifests and metadata-only API responses. Intel OMZ is the closest CPU match. The candidate pipeline still lacks documented training provenance and downstream rights for each exact file. The other combinations also lack sufficient rights evidence. [Source matrix](docs/MODEL_LICENSES.md#phase-05b-alternative-model-resolution)
+
+| Check | Status |
+|---|---|
+| Alternative comparison and documented CPU compatibility | PASS for documentation review. Target hardware inference remains untested. |
+| Commercial-rights and training-provenance gate | BLOCKED for all three combinations. |
+| Artifact approval and local checksum | BLOCKED. The manifest is pending with zero approved releases. Public digests were read as metadata. |
+| Main Docker health | PASS. `docker compose ps` showed six healthy services. |
+| Real inference, model benchmarks and integration | NOT RUN. No model binaries or training data were downloaded. |
+
+## Dependency-based roadmap adjustment
+
+2026-12-27 WIB. Reviewed canonical phases 07–17 against the existing architecture, Phase 04 ingestion implementation and recorded acceptance evidence. The recommendation is Phase 07 after explicit approval. Its public/authorized Drive access, import job behavior and isolated security checks remain to be tested.
+
+| Item | Status | Evidence |
+|---|---|---|
+| Phase 05A infrastructure | PASS | Reused 35 backend, 4 Phase 01 integration and 11 Playwright passes plus isolated scheduled worker evidence. |
+| Phase 05A owner walkthrough | NOT RUN | No owner result is available to verify. |
+| Phase 05B artifact approval | BLOCKED | Reused the existing verdict. No new rights evidence or artifact approval. |
+| Phase 06 and 07 implementation | NOT RUN | Planning only. No tests were rerun and no runtime changes were made. |
+| Canonical roadmap preservation | PASS | Verified all 18 phase headings and the unchanged canonical section. Verified the working-tree diff and unchanged non-documentation file fingerprints. |
+
+[Roadmap adjustment](docs/ROADMAP.md#urutan-implementasi-berdasarkan-dependensi)
+
+## Phase 07 — Google Drive integration
+
+2026-12-27 WIB, Windows and Docker Desktop. Main build serves port 3100. Browser fixtures serve an isolated build on port 3102. Google HTTP and Picker responses used fixtures during automation. No Google Cloud Drive credentials or permitted live files are configured for this run.
+
+| Acceptance criterion | Status | Evidence |
+|---|---|---|
+| Drive OAuth separation, state, PKCE, encrypted authorization and revoked/expired grants | PASS with fixtures | Verified state bound to the authenticated session and album, replay rejection, scoped encrypted refresh, invalid-grant handling, disconnect and no subsequent media reads. |
+| Public link parsing, pagination, file selection and unauthorized source handling | PASS with fixtures | Tested supported URLs, file and folder metadata, two pages, subset selection, omitted unsupported content and revoked media access. Verified idempotent selections and rejection of redirects and untrusted link targets. |
+| Durable Celery import, per-file status, bounded backoff, retry and duplicate handling | PASS | Fixture-backed worker integration with PostgreSQL and MinIO verified partial success, retry, quota backoff and event-scoped duplicate behavior. Actual Celery registration and 13 successful scheduled ticks were observed on the main build. |
+| Signature validation, private storage, thumbnails, RBAC and tenant isolation | PASS | Verified invalid media rejection, participant/default-private behavior, cross-tenant denial and worker recheck after organization membership suspension. Existing storage remained private. |
+| Organizer UI, keyboard, progress and responsive accessibility | PASS with fixtures | Playwright checked the protected portal, keyboard selection, photo review, permission confirmation, status and progress. No horizontal overflow or axe violations at 320, 768 and 1440 px for the Drive form under test. |
+| Docker build, additive migration, readiness and persistence | PASS | Applied `0006_drive_import` locally after disposable migration verification. All six main services healthy. Web HTTP 200, API ready, protected route redirects guest sign-in, eight Drive API paths published. Existing four users, one membership, one event, one album, five photos and both named data volumes were preserved. |
+| Live Google public link, OAuth/Picker, and provider revocation | BLOCKED | Main runtime lacks the Drive OAuth and API key setup. Complete [Google setup](docs/GOOGLE_INTEGRATION.md#phase-07-google-cloud-setup) and the [live walkthrough](docs/TESTING.md#live-google-drive-walkthrough). |
+| Manual owner acceptance | NOT RUN | Awaiting the owner walkthrough. |
+
+| Actual command or check | Result |
+|---|---|
+| `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q --tb=line -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py integration/test_phase05a.py integration/test_phase07.py` | PASS, 51 in 16.39 s. |
+| `docker compose --profile test run --rm --no-deps -T phase01-tests python -m pytest -q --tb=line -p no:cacheprovider integration/test_phase01.py` | PASS, 4 in 6.12 s after local activation. |
+| `python scripts/validate_foundation.py` on temporary archive of `fdd7427` | PASS, 38 documents, 53 placeholders and 18 canonical phases. |
+| `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format`, Docker production build | PASS. |
+| `npm.cmd test -- --workers 1 --output "$env:TEMP/pijar-phase07-full-final"` with isolated browser URLs on port 3102 | PASS, 12 in 2.4 min. The Drive test reuses isolated PIJAR sessions and stubs the Drive UI responses. |
+| `docker compose exec -T worker celery -A worker.celery_app inspect --timeout=3 --destination=pijar-worker@localhost registered` | PASS, includes `pijar.drive.drain`, existing photo task and fail-closed indexing task. |
+| `docker compose config --quiet` and `git -c core.autocrlf=false diff --check` | PASS. Scan found no match for eight configured secret values in 258 Git-visible files. |
+| Read-only authenticated and anonymous MinIO HEAD checks | PASS. Five existing photo metadata records, ten private originals/thumbnails confirmed, and ten HTTP 403 responses for the same objects without credentials. |
+
+**Phase 07 PARTIAL.** Automated and local runtime results are separate from the live Google acceptance gate. Phase 05 stays OPEN, Phase 05B stays BLOCKED and Phase 06 and 08 stay NOT RUN.
+
+## Phase 07 — Admin album Drive entry point
+
+2026-12-27 WIB. The previously active web build served the Drive workspace and the event detail. Source review found only JPEG/PNG and ZIP in the album's source selector. The fix mounts the existing Drive UI for the current album ID. The connection endpoint reports availability based on the credentials required by each action.
+
+| Verification | Result |
+|---|---|
+| `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q --tb=line -p no:cacheprovider tests/test_drive.py integration/test_phase02.py integration/test_phase04.py integration/test_phase07.py` | PASS, 34 in 12.70 s. |
+| `npm.cmd test -- tests/catalog.spec.ts tests/drive.spec.ts --workers 1 --output "$env:TEMP/pijar-phase07-ui-fix-browser"` on port 3102 | PASS, 2 in 28.9 s. Checked all three methods, ZIP input, real JPEG upload, disabled Drive controls with actual unconfigured backend, same-album preview and progress using a browser HTTP fixture, and participant access rules. |
+| Lint, typecheck, formatting, and web/API Docker builds | PASS. |
+| Local recreation of `api` and `web` | PASS. Web HTTP 200, API readiness OK, protected album route HTTP 307 for a guest, and test/live image hashes identical. Schema `0006_drive_import`, counts and PostgreSQL/MinIO mounts verified after the switch. |
+| Runtime screenshot | Captured on port 3102 with the identical web/API images used on port 3100. Uses a synthetic album, real authorization and the backend's unconfigured state. Local file `D:/pijar-artifacts/phase07-ui-fix/admin-album-google-drive.png`. |
+| Live Google Drive import | BLOCKED. Main API key, OAuth client and Picker are still unconfigured. |
+
+## Phase 07 — Drive configuration and credential remediation
+
+2026-12-27 WIB, Windows Docker Desktop, Compose 5.8.1. Previous exposure was reported by the owner. Fresh local credential probes used stdin and redacted result summaries. Google tests below use fixture identities or check the start of the OAuth request only.
+
+| Check | Status and evidence |
+|---|---|
+| PostgreSQL rotation | PASS. Five fresh non-loopback password-authenticated cluster/role probes accepted the replacements and rejected the previous passwords. Main and persistent test volume names matched before and after recreation. |
+| Redis and Celery | PASS. Redis accepted the replacement and rejected the previous password. Captured and restored seven keys while API and worker were stopped. Worker reported healthy after recreation. |
+| MinIO and S3 | PASS. Rotated the root password, provisioned a newly named restricted application identity and disabled the old identity. The two prior pairs returned HTTP 403. The 57 bucket object keys, sizes and ETags matched before and after rotation. |
+| Database and storage persistence | PASS. Alembic job exited 0 at `0006_drive_import`, pgvector `0.8.3`. Main counts matched for four users, one membership, one event, one album, five photos and 32 sessions. There were zero Drive imports, Drive grants and indexing jobs during the rotation. Named volumes were retained. |
+| Secret handling | PASS. Git ignored `.env` and tracked only the template. Credential fields in the template were blank. Exact-value scans before and after found zero matches among 258 Git-visible files, 316 reachable blobs and sampled main logs. The scan covers configured secret values in this incident. |
+| Drive environment | PASS. All seven names present. Local Fernet key was generated and validated as 32 decoded bytes, the explicit callback matched the application origin and existing Google login configuration matched before and after. The initializer was verified on fresh and existing temporary files, including idempotence. |
+| Google sign-in secret | BLOCKED. Replacement and prior-secret disablement require the owner in Google Auth Platform. Follow with fresh sign-in for Superadmin, Admin and Client. [Rotation procedure](SECURITY.md#google-sign-in-secret-rotation) |
+| Actual Drive OAuth, Picker and imports | BLOCKED. Google-issued credentials and owner walkthrough remain pending. [Cloud setup](docs/GOOGLE_INTEGRATION.md#phase-07-google-cloud-setup) |
+
+| Command | Result |
+|---|---|
+| `docker compose --profile test config --quiet` | PASS. Drive runtime settings injected only into API and worker, with Picker settings on API. |
+| `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format`, `docker compose build web` | PASS. Next.js production build completed. |
+| `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q --tb=no -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py integration/test_phase05a.py integration/test_phase07.py` | PASS, 51 in 16.61 s after isolating the live Drive environment from test runners. The initial run failed one HTTPS authentication fixture because it inherited the HTTP Drive callback from `.env`. The Google provider calls use fixtures. |
+| `docker compose --profile test run --rm --no-deps -T phase01-tests python -m pytest -q --tb=no -p no:cacheprovider integration/test_phase01.py` | PASS, 4 in 5.35 s. |
+| `npm.cmd test -- auth.spec.ts drive.spec.ts catalog.spec.ts --workers 1 --output "$env:TEMP/pijar-phase07-env-fix-playwright"` on port 3102 | PASS, 5 in 1.2 min. Covered fixture sessions for Superadmin, Admin, Client and guest, logout, catalog authorization, paste with unconfigured Drive, hover without loading, failure recovery and pending preview, and a partial import via a Drive HTTP fixture. The Drive preview passed responsive checks and axe on 320, 768 and 1440 px. |
+| `npm.cmd test -- drive.spec.ts --workers 1 --output "$env:TEMP/pijar-phase07-drive-timeout"` on port 3102 | PASS, 1 in 36.9 s. A deliberately stalled browser fixture reached the 28-second request deadline, showed the timeout message, then succeeded on retry. |
+| `docker compose ps`, `docker inspect` and local HTTP smoke | PASS. All six main services healthy. Web image `097db69b3120` matches `pijar-web:latest`. Login, web status and API readiness returned 200. Google login start returned 303. Guest Admin Drive returned 307. |
+| `git -c core.autocrlf=false diff --check` | PASS. |
+
+**Phase 07 PARTIAL.** Live Drive setup and verification are pending. Live Google sign-in for the three roles following secret rotation is **NOT RUN**.
+
+## Phase 07 — Drive preview UX
+
+2026-12-27 WIB. The update keeps the existing photo import job, Drive permission and consent workflow. No migration is needed.
+
+| Check | Status and evidence |
+|---|---|
+| Backend Drive preview and regressions | PASS. `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q --tb=no -p no:cacheprovider tests/test_drive.py integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py integration/test_phase07.py` passed 38 tests in 13.55 s on a fresh disposable PostgreSQL instance. The new case checks resized JPEG, private headers, public and OAuth fixture access, denial for other users and tenants, expiry, disconnect, fallback for invalid content, and no photo persistence before import. An earlier run left one synthetic import queued. The case now drains it and was rerun with a fresh test database. |
+| Browser preview and regressions | PASS. `npm.cmd test -- auth.spec.ts catalog.spec.ts drive.spec.ts --workers 1 --output "$env:TEMP/pijar-phase07-drive-preview"` on port 3102 passed 5 tests in 2.0 min. The Drive HTTP fixture exercised the loading skeleton, missing thumbnail, keyboard dialog and focus return, bulk selection and clearing, selected size, 28-second timeout and retry, and sending only the attested selection. Responsive layout and axe passed at 320, 768 and 1440 px. |
+| Build and static checks | PASS. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format`, `docker compose --profile test build api web phase02-tests` and `git -c core.autocrlf=false diff --check`. |
+| Main runtime | PASS. `docker compose up -d --no-deps --no-build --force-recreate --wait --wait-timeout 90 api web`. The deployed images match the build tags, web `fb5a346010e5` and API `eaac53266f03`. Health probes returned 200. The unauthenticated Next.js thumbnail endpoint returned 401. With an existing real Client session, Chrome showed that access to a real Admin draft image was denied. |
+| Live Google Drive positive preview | NOT RUN. Both Google access modes are configured in the main runtime. The live browser check used an existing Client session. Positive public and private photo retrieval were exercised with isolated Google fixtures. |
+
+Phase 07 remains **PARTIAL** pending the full live walkthrough.

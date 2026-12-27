@@ -77,9 +77,17 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [x] Record the owner's manual test report and close Phase 04 as **CLOSED/PASS** on 2026-12-27 WIB. Phase 05 requires explicit approval. [Acceptance matrix](VALIDATION.md#phase-04--photo-upload-pipeline)
 
 ## Phase 05 — AI Face Indexing
-- [ ] Implement approved scope: Seleksi model berlisensi, deteksi, quality gate, embedding dan evaluasi.
-- [ ] Verify: Uji dengan peserta berizin, no-face/multi-face, rerun, kegagalan parsial, evaluasi baseline.
-- [ ] Record evidence, acceptance status and explicit next-phase approval.
+- [x] Verify the clean Phase 04 CLOSED/PASS checkpoint `a294016` and record the authorized Phase 05 preflight.
+- [x] Audit code and weight terms and record CPU/GPU runtime probes and Phase 01–04 regression evidence.
+- [x] Rotate the exposed local PostgreSQL administrator credential, isolate test credentials, and verify sanitized diagnostics and preserved data.
+- [x] Recheck exact SCRFD-1G, SFace FP32 and SFace INT8 artifacts for commercial deployment. [Commercial artifact decision](docs/MODEL_LICENSES.md#commercial-artifact-decision)
+- [x] Record the historical pre-05A closure gate. [Earlier audit matrix](VALIDATION.md#phase-05--final-acceptance-audit)
+- [x] **05A PASS.** Providers, release checks, indexing migration and pgvector, Celery queue and retry, scoped consent and deletion, sanitized audit and Admin status. [Verification](VALIDATION.md#phase-05a--model-agnostic-infrastructure)
+- [ ] Record the owner's isolated 05A walkthrough report. Automated evidence is already PASS. [Walkthrough](docs/TESTING.md#phase-05a-isolated-runtime-walkthrough)
+- [x] Compare up to three additional CPU-first detector and embedder combinations. Record the published file metadata, weight terms, provenance gaps and the official commercial fallback. [Alternative review](docs/MODEL_LICENSES.md#phase-05b-alternative-model-resolution)
+- [ ] **05B BLOCKED.** Obtain sufficient rights and checkpoint provenance for the selected pipeline. Intel OMZ is the preferred clarification route. Record explicit approval of exact files and any runtime, alignment or embedding architecture change before download. Verify file integrity, integrate CPU adapters and verify preprocessing, quality, dimensions and versioned reindexing. [Current gate](VALIDATION.md#phase-05b--alternative-model-resolution)
+- [ ] **05C NOT RUN.** Verify the approved build and migration on the authorized local runtime. Use a consented test event for actual detection, embedding, resource measurements and manual checks.
+- [ ] **05D NOT RUN.** Audit Phase 05 criteria, record actual model and manual evidence, and request explicit approval before Phase 06.
 
 ## Phase 06 — AI Face Search
 - [ ] Implement approved scope: Selfie sementara, quality check, similarity ranking dalam event dan kontrak hasil kosong, satu, atau banyak kandidat untuk navigasi Phase 08.
@@ -87,8 +95,16 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [ ] Record evidence, acceptance status and explicit next-phase approval.
 
 ## Phase 07 — Google Drive Integration
-- [ ] Implement approved scope: Public link import, OAuth terpisah, Picker bila diperlukan.
-- [ ] Verify: Uji public/private/revoked link, invalid URL, quota, SSRF, pagination, duplicate, partial failure.
+- [x] Record the dependency-based schedule and confirm Drive uses the Phase 04 photo pipeline. [Roadmap adjustment](docs/ROADMAP.md#urutan-implementasi-berdasarkan-dependensi)
+- [x] Record explicit implementation approval and verify the accepted Phase 04 checkpoint and existing working tree.
+- [x] Implement public link import, separate Drive OAuth and Picker, preview/selection, scoped history, Celery import and private photo ingestion.
+- [x] Verify fixture imports and affected backend regressions on disposable PostgreSQL. Activate the local build and verify migration, health and preserved data. [Validation](VALIDATION.md#phase-07--google-drive-integration)
+- [x] Make Drive the third choice in the Admin album and verify the setup fallback, same-album selection, progress and direct-upload regression on the refreshed local build. [UI and runtime evidence](VALIDATION.md#phase-07--admin-album-drive-entry-point)
+- [x] Rotate local PostgreSQL, Redis, MinIO and S3 credentials, verify rejection of the old credentials and preserve persisted data. [Remediation evidence](VALIDATION.md#phase-07--drive-configuration-and-credential-remediation)
+- [x] Keep the Drive link editable without Cloud credentials and verify hover, request bounds and failure states on the updated web build. [Regression results](VALIDATION.md#phase-07--drive-configuration-and-credential-remediation)
+- [x] Add session-scoped before-import thumbnails and responsive selection controls. Verify fixture coverage and the updated local access guard. [Drive preview UX evidence](VALIDATION.md#phase-07--drive-preview-ux)
+- [ ] Replace the exposed Google sign-in OAuth secret on the existing Cloud client and verify fresh Google sign-in after disabling the previous secret. [Rotation procedure](SECURITY.md#google-sign-in-secret-rotation)
+- [ ] Record owner acceptance with real Drive public and private files, revocation, and fallback OAuth. Fixture results are recorded separately. [Live walkthrough](docs/TESTING.md#live-google-drive-walkthrough)
 - [ ] Record evidence, acceptance status and explicit next-phase approval.
 
 ## Phase 08 — Client Experience

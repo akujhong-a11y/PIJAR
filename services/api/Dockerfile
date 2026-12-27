@@ -13,6 +13,7 @@ COPY services/ai-worker/worker worker
 FROM base AS test
 COPY services/api/requirements-test.lock .
 RUN pip install --no-cache-dir --require-hashes -r requirements-test.lock
+COPY services/api/pytest.ini services/api/conftest.py ./
 COPY services/api/tests tests
 COPY tests/integration integration
 USER pijar

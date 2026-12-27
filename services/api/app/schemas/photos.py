@@ -10,7 +10,7 @@ from app.services.photo_jobs import retryable
 class BatchView(BaseModel):
     id: UUID
     album_id: UUID
-    source: Literal["images", "zip"]
+    source: Literal["images", "zip", "drive"]
     status: Literal["receiving", "queued", "running", "succeeded", "partial", "failed"]
     attempts: int
     total: int

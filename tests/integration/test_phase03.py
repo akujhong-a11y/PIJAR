@@ -151,7 +151,7 @@ async def test_catalog_crud_validation_and_tenant_boundaries(database, identitie
         assert (await api.patch(f"{PREFIX}/events/{identifier}", headers=auth["admin_a"], json={"status": "live"})).status_code == 422
         assert (await api.patch(f"{PREFIX}/events/{identifier}", headers=auth["admin_a"], json={"org_id": str(org_b)})).status_code == 422
         assert (await api.patch(f"{PREFIX}/events/{identifier}", headers=auth["admin_a"], json={"status": "published", "title": "Acara resmi"})).json()["title"] == "Acara resmi"
-        await event(api, auth["admin_a"], org_a, "acara-kedua")
+        other_managed_event = await event(api, auth["admin_a"], org_a, "acara-kedua")
         first = (await api.get(f"{PREFIX}/events?scope=managed&limit=1", headers=auth["admin_a"])).json()
         second = (await api.get(f"{PREFIX}/events", params={"scope": "managed", "limit": 1, "after": first["next"]}, headers=auth["admin_a"])).json()
         assert first["next"] and second["next"] is None
@@ -161,6 +161,13 @@ async def test_catalog_crud_validation_and_tenant_boundaries(database, identitie
         album_id = created.json()["id"]
         assert (await api.patch(f"{PREFIX}/albums/{album_id}", headers=auth["admin_a"], json={"title": "Album baru"})).json()["title"] == "Album baru"
         assert (await api.get(f"{PREFIX}/events/{identifier}/albums", headers=auth["admin_a"])).json()["items"][0]["id"] == album_id
+        exact = {"scope": "managed", "album_id": album_id}
+        result = await api.get(f"{PREFIX}/events/{identifier}/albums", params=exact, headers=auth["admin_a"])
+        assert [item["id"] for item in result.json()["items"]] == [album_id]
+        wrong_event = await api.get(f"{PREFIX}/events/{other_managed_event}/albums", params=exact, headers=auth["admin_a"])
+        assert wrong_event.json() == {"items": [], "next": None}
+        foreign = await api.get(f"{PREFIX}/events/{identifier}/albums", params=exact, headers=auth["admin_b"])
+        assert foreign.status_code == 404
         for name in ("admin_b", "client", "owner", "disabled"):
             for method, path in (
                 ("GET", f"events/{identifier}"), ("GET", f"events/{identifier}/albums"),

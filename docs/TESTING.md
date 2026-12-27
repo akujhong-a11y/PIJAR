@@ -3,6 +3,10 @@
 ## Layers
 Phase 00: structural validation only, manual doc review and environment audit. Phase 01+: unit tests with Pytest and agreed web runner, integration against disposable DB/Redis/storage, migration and contract tests; Playwright web E2E; Flutter analyze/test and emulator/device later. Use synthetic files or consented data in isolated storage. Never put personal dataset in CI. Security tests for two tenants and unauthorized grants, invalid sessions, expired invites, revoked permissions, ZIP traversal/bomb, SSRF and upload limits. Performance tests on documented data/hardware and actual service paths.
 
+## Safe database test output
+
+Test images use line-only pytest tracebacks by default and redact configured credentials from failure and collection reports. Keep output capture on when testing connections. Start the disposable database and wait for health before invoking its suite. Avoid printing resolved Compose configuration, environment values or raw database driver diagnostics. Phase 02 tests and the auth-browser stack use dedicated test database credentials. Phase 01 migration uses the separate test administrator while the existing connectivity check uses the scoped main application role. [Local database rotation](../SECURITY.md#postgresql-credential-rotation)
+
 ## Phase 01 commands
 
 Run the [local stack](DEPLOYMENT.md) first. From the repository root in PowerShell:
@@ -147,6 +151,58 @@ The owner reported completing the Phase 04 manual checks on 2026-12-27 WIB. The 
 3. Upload a copy in the same event. Verify the duplicate count and the original photo's album and visibility. Confirm that an unsupported file or ZIP receives clear feedback.
 4. Share a ready photo with participants. Sign in as an invited CLIENT, open `/client/events`, select the published event, then **Lihat foto album**. Confirm only shared photos appear. Hide a photo or revoke its invitation and reload to verify that access ends.
 5. Repeat from a narrow viewport and with the keyboard. Observe any retry action after a recoverable failure. Keep filenames, photo contents, invitation tokens and session details out of the report.
+
+## Phase 05A isolated runtime walkthrough
+
+The test build uses `http://localhost:3102/admin/events` and `http://localhost:3102/client/events`. Runtime provider registration is empty. The browser fixture supplies disposable logins and synthetic uploads. The main PIJAR service at port 3100 keeps its previously accepted build.
+
+Run from the repository root in PowerShell. Start the main Redis and MinIO services through the existing local startup first if they are down.
+
+```powershell
+docker build --target runtime -t pijar-phase05a-api:local -f services/api/Dockerfile .
+docker build -t pijar-phase05a-web:local apps/web
+docker compose --profile test build phase02-tests
+docker compose --profile test up -d --no-build --wait postgres-auth-test
+docker compose --profile test run --rm --no-deps -T phase02-tests sh -ec 'POSTGRES_USER="$PIJAR_TEST_POSTGRES_USER" POSTGRES_PASSWORD="$PIJAR_TEST_POSTGRES_PASSWORD" alembic upgrade head'
+$env:PIJAR_TEST_PYTHON_IMAGE = 'pijar-phase05a-api:local'
+$env:PIJAR_TEST_WEB_IMAGE = 'pijar-phase05a-web:local'
+docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser up -d --no-build --wait auth-browser-web auth-browser-api auth-browser-worker
+$env:PIJAR_WEB_TEST_URL = 'http://localhost:3102'
+$env:PIJAR_AUTH_BROWSER_URL = 'http://localhost:3102'
+$env:PIJAR_TEST_GOOGLE_UNCONFIGURED = '1'
+Push-Location apps/web
+npm.cmd test -- catalog.spec.ts --headed
+Pop-Location
+```
+
+1. In the Admin event fixture, open the album photo controls after the synthetic upload completes.
+2. Expand **Status indexing** using Tab and Enter. Check the explicit unavailable-model message, the empty job history and the absence of an enqueue action.
+3. In the participant event fixture, confirm only shared photos appear. Check that no indexing status control is offered to the participant.
+4. Observe invitation revocation and confirm the participant loses access. Keep all session details and invitation values out of the report.
+
+Run `docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser stop auth-browser-web auth-browser-api auth-browser-worker postgres-auth-test` when finished. This walkthrough uses no live Google sign-in and performs no actual face inference. See [Phase 05A automated evidence](../VALIDATION.md#phase-05a--model-agnostic-infrastructure).
+
+## Phase 07 Drive import verification
+
+Use disposable PostgreSQL for the backend suite. `integration/test_phase07.py` injects a fake Google HTTP transport with real PostgreSQL, private MinIO storage, and the shared photo worker. Playwright's Drive spec uses browser HTTP fixtures to verify selection and progress, with real isolated PIJAR sessions. Keep those results separate from any Google account or Picker walkthrough.
+
+The catalog spec uses an unconfigured Drive backend to verify typing and pasting into the link field with Preview disabled. The browser fixture in the Drive spec verifies hover, a failed request, recovery and the pending state during an actual browser request before checking import progress.
+
+```powershell
+docker compose --profile test up -d --no-build --wait postgres-auth-test
+docker compose --profile test build phase02-tests
+docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q --tb=line -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py integration/test_phase05a.py integration/test_phase07.py
+```
+
+### Live Google Drive walkthrough
+
+1. Sign in as a PIJAR organizer and open a dedicated test event under `http://localhost:3100/admin/events`. In its album, expand **Unggah dan kelola foto** and check all three **Jenis unggahan** choices. Select **Import melalui link Google Drive**. If disabled, verify the on-screen instructions and apply the [Cloud configuration](GOOGLE_INTEGRATION.md#phase-07-google-cloud-setup). The separate `http://localhost:3100/admin/import/drive` workspace can also select an event and album.
+2. In **Tautan publik**, preview an authorized public test image and then a folder with multiple images. Use a folder or resource-key link if available. Check that available thumbnails open in an enlarged view. Try **Pilih semua foto** and **Batalkan semua** and check the count and total. Choose only a subset, confirm authority to import, and start the job. Open **Riwayat import**, then check the photo and its thumbnail in the destination album. Confirm its default visibility is private.
+3. Import the same photo again to verify deduplication. Preview a file with an unsupported format, a restricted download, and an invalid link. Verify helpful feedback. Revoke permission on an unused test file between preview and processing and observe the denied item status.
+4. Connect a Drive test account and use Picker to select an explicitly permitted private file. Check authorized import and test a folder with children that were not explicitly granted. Disconnect Drive and verify that new authorized access requires reconnecting. Where available, record status during a transient failure or quota backoff and an eligible retry.
+5. Sign in with a Client and an Admin from another organization. Verify neither can access the first organizer's import state or album. Recheck the Google sign-in flow and direct photo/ZIP upload. Share test passes, unexpected messages and approximate times without tokens, resource keys, personal photos, or full callback URLs.
+
+The mock suite covers rate limiting deterministically. A live test does not need to exhaust a Google quota.
 
 ## AI evaluation
 Record artifact hash/version, dataset split and number of identities/pairs, threshold, quality rules and failures. Precision=TP/(TP+FP), Recall=TP/(TP+FN), F1=2PR/(P+R), FMR=false accepts/impostor attempts, FNMR=false rejects/genuine attempts. Define denominators and unknown/no-face handling; include ranking recall@K and error cases. Measure actual p50/p95 end-to-end search including query preprocessing, not just DB time. No simulated numbers as actual performance.

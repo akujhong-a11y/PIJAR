@@ -11,3 +11,6 @@ Proposed baseline, pending owner review. Record status, date, context, decision,
 - [ADR-008 Web OIDC, sessions and permission scope](0008-web-oidc-sessions.md)
 - [ADR-009 Tenant-scoped event access](0009-event-access.md)
 - [ADR-010 Private photo ingestion and preview](0010-private-photo-ingestion.md)
+- [ADR-011 Model-agnostic face indexing infrastructure](0011-model-agnostic-indexing.md)
+- [ADR-012 Dependency-based implementation order](0012-roadmap-dependency-order.md)
+- [ADR-013 Google Drive as a photo ingestion source](0013-google-drive-import.md)

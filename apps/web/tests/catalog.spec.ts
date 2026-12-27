@@ -9,7 +9,7 @@ async function checkCatalogLayout(
   name: string,
   testInfo: TestInfo,
 ) {
-  for (const width of [320, 768, 1440]) {
+  for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -114,6 +114,53 @@ test("organizer processes private photos and participant access follows explicit
     ).toBeVisible();
 
     await admin.getByText("Unggah dan kelola foto", { exact: true }).click();
+    const uploadSource = admin.getByRole("combobox", {
+      name: "Jenis unggahan",
+    });
+    await expect(uploadSource.locator("option")).toHaveText([
+      "Foto JPEG atau PNG",
+      "Arsip ZIP",
+      "Import melalui link Google Drive",
+    ]);
+    await uploadSource.selectOption("zip");
+    await expect(admin.getByLabel("File ZIP", { exact: true })).toHaveAttribute(
+      "accept",
+      ".zip,application/zip",
+    );
+    await uploadSource.selectOption("drive");
+    await expect(
+      admin.getByText("Konfigurasi Google Drive", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      admin.getByText("GOOGLE_DRIVE_API_KEY", { exact: true }),
+    ).toBeVisible();
+    const driveLink = admin.getByLabel("Tautan file atau folder Google Drive");
+    await expect(driveLink).toBeEditable();
+    await driveLink.pressSequentially("https://drive.google.com/");
+    await admin
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"]);
+    await admin.evaluate(() =>
+      navigator.clipboard.writeText("drive/folders/fixture"),
+    );
+    await driveLink.press("ControlOrMeta+v");
+    await expect(driveLink).toHaveValue(
+      "https://drive.google.com/drive/folders/fixture",
+    );
+    const previewButton = admin.getByRole("button", {
+      name: "Tinjau daftar foto",
+    });
+    await expect(previewButton).toBeDisabled();
+    await previewButton.hover();
+    await expect(previewButton).toHaveAttribute("aria-busy", "false");
+    await expect(previewButton).toHaveCSS("cursor", "not-allowed");
+    await admin
+      .locator("li[id^='album-']")
+      .filter({ has: admin.getByRole("heading", { name: "Pembukaan resmi" }) })
+      .screenshot({
+        path: testInfo.outputPath("admin-album-google-drive.png"),
+      });
+    await uploadSource.selectOption("images");
     const input = admin.getByLabel("File foto", { exact: true });
     await input.setInputFiles({
       name: "synthetic.png",
@@ -139,6 +186,14 @@ test("organizer processes private photos and participant access follows explicit
       admin.getByText("Foto · Selesai", { exact: true }),
     ).toBeVisible({ timeout: 35_000 });
     const managedThumbnail = admin.getByRole("img", { name: "Foto acara" });
+    await admin.getByText("Status indexing", { exact: true }).focus();
+    await admin.keyboard.press("Enter");
+    await expect(
+      admin.getByRole("status").filter({ hasText: "Indexing belum aktif" }),
+    ).toBeVisible();
+    await expect(
+      admin.getByRole("button", { name: "Antrekan indexing" }),
+    ).toHaveCount(0);
     await expect
       .poll(() =>
         managedThumbnail.evaluate(
@@ -168,6 +223,17 @@ test("organizer processes private photos and participant access follows explicit
       )
       .toBe(true);
     const invite = await source.inputValue();
+    await admin.getByRole("button", { name: "Salin tautan" }).click();
+    await expect(admin.getByText("Tautan disalin.")).toBeVisible();
+    await expect
+      .poll(() =>
+        admin.evaluate(
+          async (expected) =>
+            (await navigator.clipboard.readText()) === expected,
+          invite,
+        ),
+      )
+      .toBe(true);
     const client = await clientContext.newPage();
     await client.goto(invite);
     await client
@@ -187,6 +253,18 @@ test("organizer processes private photos and participant access follows explicit
       },
     ]);
     await client.goto("/invite");
+    await client.evaluate(() => {
+      window.location.hash = "undangan-tidak-valid";
+    });
+    await expect(client).toHaveURL("/invite");
+    await client.getByRole("button", { name: "Terima undangan" }).click();
+    await expect(client.getByRole("main").getByRole("alert")).toHaveText(
+      "Buka kembali tautan undangan asli di tab ini.",
+    );
+    await client.evaluate((fragment) => {
+      window.location.hash = fragment;
+    }, new URL(invite).hash);
+    await expect(client.getByRole("main").getByRole("alert")).toHaveCount(0);
     await client.getByRole("button", { name: "Terima undangan" }).click();
     await client.getByRole("link", { name: "Buka acara" }).click();
     await expect(
@@ -203,15 +281,38 @@ test("organizer processes private photos and participant access follows explicit
     await expect(
       client.getByText("Belum ada foto yang dapat dilihat."),
     ).toBeVisible();
-    await admin
-      .getByRole("button", { name: "Bagikan ke peserta", exact: true })
-      .click();
-    await expect(admin.getByText("Dibagikan ke peserta")).toBeVisible();
+    let releasePhotoRefresh: () => void = () => {};
+    let photoRefreshRequested = false;
+    const photoRefresh = new Promise<void>((resolve) => {
+      releasePhotoRefresh = resolve;
+    });
+    const holdPhotoList = async (route: import("@playwright/test").Route) => {
+      photoRefreshRequested = true;
+      await photoRefresh;
+      await route.continue().catch(() => {});
+    };
+    const photoListPath = "**/api/photos/albums/*/photos?**";
+    await admin.route(photoListPath, holdPhotoList);
+    try {
+      await admin
+        .getByRole("button", { name: "Bagikan ke peserta", exact: true })
+        .click();
+      await expect.poll(() => photoRefreshRequested).toBe(true);
+      await expect(
+        admin.getByRole("button", { name: "Sembunyikan", exact: true }),
+      ).toBeEnabled();
+      await expect(admin.getByText("Dibagikan ke peserta")).toBeVisible();
+    } finally {
+      releasePhotoRefresh();
+    }
     await client.reload();
     await client.getByText("Lihat foto album", { exact: true }).click();
     const participantThumbnail = client.getByRole("img", {
       name: "Foto acara",
     });
+    await expect(
+      client.getByText("Status indexing", { exact: true }),
+    ).toHaveCount(0);
     await expect
       .poll(() =>
         participantThumbnail.evaluate(

@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased — Phase 07 Google Drive integration
+
+- Added a scoped organizer workflow for Drive links and Picker, with preview, partial selection, per-file progress, retry and import history.
+- Added separate Drive OAuth with session-bound state, PKCE and encrypted per-organization grants. The Drive worker applies bounded reads and reuses the private photo pipeline and event-scoped deduplication.
+- Added disposable PostgreSQL and Drive HTTP fixture coverage. Live Google Drive verification remains a separate acceptance step.
+- Added Google Drive as a third source directly in Admin album uploads. The album reuses the Phase 07 preview and status UI and shows setup instructions when the required credentials are missing.
+- Kept the Drive link editable before setup, distinguished disabled controls from active requests, and bounded Drive requests and Picker waits.
+- Added private before-import Drive thumbnails, an enlarged photo dialog, and paginated review with bulk selection, a live count and total size, loading placeholders and a fallback.
+- Completed the local Drive environment template and generated the missing Fernet key locally. Rotated exposed local PostgreSQL, Redis, MinIO and S3 credentials. The separate Google sign-in secret still needs rotation in Google Cloud.
+
+## Unreleased — Dependency-based roadmap adjustment
+
+- Preserved all 18 canonical phases and their acceptance criteria. Recorded which work can advance while artifact approval remains blocked and recommended Phase 07 Drive Integration as the next scope for explicit approval.
+
+## Unreleased — Phase 05B alternative model resolution
+
+- Compared Intel OMZ, NXP/fal and Qualcomm alternatives using published artifact metadata and separate checkpoint and training-data evidence. Recorded the conditional Intel CPU path and the official licensed fallback. Phase 05B remains blocked.
+
+## Unreleased — Phase 05B artifact gate
+
+- Reused Phase 05A automated evidence and recorded the pending owner walkthrough, exact checkpoint rights and artifact approval. Main Docker readiness passed. Phase 05B remains blocked before model download and integration.
+
+## Unreleased — Phase 05A model-agnostic infrastructure
+
+- Added detector and embedder contracts, an approval-gated artifact validator, versioned PostgreSQL jobs and variable-dimension pgvector storage.
+- Added consent, independent review, expiration, withdrawal and scoped deletion. Admin albums display real job status and model availability.
+- Verified infrastructure with generated photos and providers on disposable PostgreSQL and isolated Docker images. Phase 05 remains open pending commercial rights and approval for actual artifacts.
+
+## Unreleased — Phase 05 model and runtime review
+
+- Rotated the exposed local PostgreSQL administrator credential, separated test credentials, and added safe pytest traceback defaults and report redaction.
+- Clarified commercial clearance, exact checkpoint provenance and CPU-first technical fit for SCRFD-1G and SFace.
+
+- Verified Phase 04 checkpoint `a294016`, reviewed published model license and provenance records, and ran CPU and CUDA resource probes without trained weights.
+- Recorded candidate metadata and approval gaps. Indexing remains blocked until pretrained artifacts are cleared and approved.
+- Recorded the Phase 05 final acceptance audit as **BLOCKED**. Verified the unchanged approved Phase 04 runtime and documented the indexing criteria that remain untested.
+
 ## Unreleased — Phase 04 Photo Upload Pipeline
 
 - Added scoped JPEG/PNG and ZIP upload, private original storage, metadata, thumbnails and event-wide deduplication.

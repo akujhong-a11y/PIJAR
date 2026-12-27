@@ -23,7 +23,7 @@ async function forward(request: NextRequest, context: Context) {
 
   const input = request.nextUrl.searchParams;
   const query = new URLSearchParams();
-  for (const name of ["scope", "org_id", "after", "limit"]) {
+  for (const name of ["scope", "org_id", "album_id", "after", "limit"]) {
     const value = input.get(name);
     if (value !== null) query.set(name, value);
   }

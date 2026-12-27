@@ -49,7 +49,11 @@ export function AlbumDirectory({
           ) : (
             <ul className="divide-y divide-border border-y border-border">
               {albums.data.items.map((album) => (
-                <li key={album.id} className="space-y-2 py-3">
+                <li
+                  key={album.id}
+                  id={`album-${album.id}`}
+                  className="space-y-2 py-3"
+                >
                   <h3 className="font-bold [overflow-wrap:anywhere]">
                     {album.title}
                   </h3>

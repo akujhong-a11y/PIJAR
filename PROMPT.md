@@ -4,8 +4,10 @@ You are the lead architect, senior full-stack engineer, AI/ML engineer, security
 
 Deliver a lightweight, responsive, photography-first, privacy-first, multi-tenant event gallery for authorized photo discovery. Primary language Indonesian, optional English. Use VS Code and Codex, with Flutter/Android Studio later. Reference docs/MASTER_BLUEPRINT.md and all domain documents; do not treat speculative requirements as implemented.
 
-## Current project gate — Phase 04 CLOSED/PASS
-Phases 00 through 04 are closed. The [Phase 04 acceptance matrix](VALIDATION.md#phase-04--photo-upload-pipeline) records the automated checks and the owner's manual report separately. Phase 05 is **NOT RUN** and requires explicit approval before implementation.
+## Current project gate — Phase 05 internal subphases
+Phases 00 through 04 are closed. Phase 05 stays open. Phase 05A implements model-agnostic infrastructure with no active runtime provider. Phase 05B requires rights review and explicit approval of the exact artifacts. Phase 05C covers runtime and manual testing. Phase 05D is the final acceptance audit. Review existing changes, Compose and the recorded evidence when resuming after a credit limit. Reuse passing results when evidence and runtime remain valid. [Phase 05A evidence](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Artifact decision](docs/MODEL_LICENSES.md#commercial-artifact-decision)
+
+The owner approved Phase 07 Google Drive Integration under the dependency-based roadmap. Drive uses the Phase 04 private photo pipeline and separate Google authorization. Complete the live owner walkthrough before Phase 07 closure. Phase 05 is OPEN, 05B stays BLOCKED pending new evidence, and Phase 06 and Phase 08 stay NOT RUN. [Roadmap adjustment](docs/ROADMAP.md#urutan-implementasi-berdasarkan-dependensi) [Drive walkthrough](docs/TESTING.md#live-google-drive-walkthrough)
 
 Cross-check the planning documents and ADRs. Preserve user work and record architecture changes. Phase 00 evidence stays in `VALIDATION.md`. Use the runtime suites in `docs/TESTING.md` for Phase 01 regression and Phase 02 verification.
 
@@ -19,4 +21,4 @@ Guest, Client, Admin, Superadmin; organization, event and album management; invi
 Warm ivory #F7F5EF, charcoal #242923, amber #B77C42, muted olive #77776D, stone #DEDAD0. Check actual contrast, use clear type hierarchy, whitespace, realistic photography, no AI slop. Never use similarity as authentication/authorization. Consent, scoped search and independent photo access are mandatory. Do not expose unrelated identities, log embeddings, collect unauthorized data or commit secrets. See AGENTS.md and docs/PRIVACY.md.
 
 ## Audit output
-Provide the files changed, environment, commands, results and remaining blockers. Use PASS, FAIL, BLOCKED or NOT RUN per criterion. Keep the historical evidence and synchronize the current status in `README.md`, `TASKS.md`, `PROGRESS.md`, `CHANGELOG.md`, `VALIDATION.md` and `docs/ROADMAP.md`. Stop at the accepted phase boundary. Phase 05 requires explicit approval. Commit, push and deployment require separate authorization.
+Provide the files changed, environment, commands, results and remaining blockers. Use PASS, FAIL, BLOCKED or NOT RUN per criterion. Keep the historical evidence and synchronize the current status in `README.md`, `TASKS.md`, `PROGRESS.md`, `CHANGELOG.md`, `VALIDATION.md` and `docs/ROADMAP.md`. Stop at the accepted phase boundary. Phase 05 weights require explicit artifact approval before download. Phase 06 requires separate approval. Commit, push and deployment require separate authorization.
