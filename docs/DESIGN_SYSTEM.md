@@ -76,3 +76,12 @@ Admin and Superadmin share an ivory shell, role label, breadcrumb and account me
 The console arranges the Admin workflow in task order. The event list has page-scoped filters and a clearly separated creation area. Detail gives album and invitation sections priority and places event settings and deletion after them. Album thumbnails open in a native dialog using the same authorized thumbnail; an enlarged view never requests the original. Upload and import controls sit next to their reasons, limits, permission and feedback. Native confirmation dialogs put the cancel action first and return focus when dismissed.
 
 Superadmin shows API readiness and the current platform permissions. Directory and management actions require their own supported workspace contracts. [Scope decision](adr/0015-phase-08d-admin-workspace-boundary.md)
+
+
+## Phase 08E — Client photography portal
+
+Acara saya uses the shared horizontal account navigation, an editorial Fraunces heading and a compact list of authorized event titles. Each event pairs its real description with an album selector and a gallery of shared thumbnails. Use ivory surfaces and thin dividers, without a decorative cover or operational metrics on the Client page.
+
+The responsive grid has two columns at narrow widths and grows to five on wide screens. A reserved 4:3 frame keeps loading stable. The gallery lazy-loads thumbnails. One native dialog displays the selected thumbnail with contained sizing. Arrow keys and horizontal swipes change photos on the loaded page. Escape and the explicit close control return focus. The dialog releases its temporary image URL on close or navigation.
+
+Photo actions are labeled separately. The page shows ZIP preparation progress and clear save links for ready parts. Native browser download controls handle transfer progress. The workspace uses the existing colors, type scale, focus indicators and reduced-motion policy. [Participant flow](UI_UX_GUIDELINES.md#client-in-phase-08e)

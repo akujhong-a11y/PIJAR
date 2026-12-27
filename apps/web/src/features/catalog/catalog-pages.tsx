@@ -1,11 +1,11 @@
-import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
-import { AccountMenu } from "@/features/auth/account-menu";
+import { ClientWorkspace } from "@/features/auth/client-workspace";
 import { SessionExpiry } from "@/features/auth/session-expiry";
 import { WorkspaceShell } from "@/features/auth/workspace-shell";
+import { ClientEventDetail } from "@/features/client/client-event-detail";
+import { ClientShell } from "@/features/client/client-shell";
 import { portalProfile } from "@/services/auth-client";
 import { CatalogProvider } from "./catalog-controls";
-import { textLink } from "./catalog-style";
 import { EventDetails } from "./event-details";
 import { EventDirectory } from "./event-directory";
 
@@ -63,32 +63,25 @@ export async function CatalogPage({
     );
   }
 
+  if (id) {
+    return (
+      <ClientShell profile={profile} detail>
+        <SessionExpiry expiresAt={profile.expires_at} />
+        <CatalogProvider>
+          <ClientEventDetail
+            key={profile.id}
+            eventId={id}
+            participantId={profile.id}
+            hasDirectory={profile.portals.includes("client")}
+          />
+        </CatalogProvider>
+      </ClientShell>
+    );
+  }
   return (
-    <div className="shell space-y-5 py-4 pb-12 sm:py-7">
+    <>
       <SessionExpiry expiresAt={profile.expires_at} />
-      <div className="workspace-topbar py-1.5">
-        <nav
-          aria-label="Navigasi acara peserta"
-          className="flex flex-wrap gap-x-4"
-        >
-          {profile.portals.includes("client") && (
-            <Link href="/client" className={textLink}>
-              Area peserta
-            </Link>
-          )}
-        </nav>
-        <AccountMenu name={profile.display_name} />
-      </div>
-      <CatalogProvider>
-        {id ? (
-          <EventDetails eventId={id} admin={false} />
-        ) : (
-          <>
-            <h1 className="text-3xl tracking-tight font-display">Acara saya</h1>
-            <EventDirectory />
-          </>
-        )}
-      </CatalogProvider>
-    </div>
+      <ClientWorkspace profile={profile} />
+    </>
   );
 }

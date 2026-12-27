@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { Alert } from "@/components/feedback";
@@ -15,6 +16,7 @@ const storageKey = "pijar:pending-invitation";
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
 
 export function InvitationEntry({ guest }: { guest: boolean }) {
+  const router = useRouter();
   const token = useRef("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -78,12 +80,13 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
         /* unavailable in this tab */
       }
       setEventId(result.id);
+      router.replace(`/client/events/${result.id}`);
     } catch (failure) {
       if (token.current === submittedToken) {
         setError(
           failure instanceof CatalogError &&
             failure.code === "invitation_unavailable"
-            ? "Undangan tidak berlaku, sudah kedaluwarsa, atau jatah penggunaannya habis. Minta tautan baru kepada penyelenggara."
+            ? "Undangan ini tidak dapat digunakan. Tautannya mungkin kedaluwarsa, sudah dicabut, atau mencapai batas penggunaan. Minta tautan baru kepada penyelenggara."
             : catalogMessage(failure),
         );
       }
@@ -96,7 +99,7 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
     return (
       <div className="space-y-3">
         <Alert tone="success" role="status">
-          Undangan diterima.
+          Akses tersedia. Membuka acara…
         </Alert>
         <Button asChild>
           <Link href={`/client/events/${eventId}`}>Buka acara</Link>
@@ -107,7 +110,8 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
     return (
       <div className="space-y-3">
         <p className="text-sm text-support">
-          Masuk di tab ini agar Anda dapat kembali ke undangan setelah masuk.
+          Masuk dengan akun Google di tab ini. Anda akan kembali ke undangan
+          untuk membuka dokumentasi.
         </p>
         <Button asChild>
           <Link href="/login?next=/invite" prefetch={false}>

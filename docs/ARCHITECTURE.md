@@ -60,6 +60,8 @@ Next.js forwards Drive requests using the existing session. The API owns OAuth s
 ## Job flow
 Upload creates batch and job with idempotency key → staging private storage → validate and store originals → generate derivatives/dedup scoped to event → index consent-eligible faces → publish ready rows transactionally → report counts and errors. States: queued, running, succeeded, partial, failed, cancelled. Retrying must not duplicate records; stale work is reconciled. Separate fast search workload from long indexing queue; request timeouts and cancellation.
 
+Phase 08E adds a separate PostgreSQL download manifest. The web proxy and FastAPI recheck the participant grant and same-album photo revisions before delivering any original or prepared archive. Celery processes one queued ZIP at a time with a temporary disk spool and sweeps expired archive objects. Original and archive responses stream through the authenticated API from the private bucket. [ADR 0016](adr/0016-phase-08e-client-gallery-and-download-gate.md)
+
 ## Operational design
 Health endpoints distinguish process liveness/dependency readiness. Structured logs contain request/job identifiers, status and durations only, never secrets or biometric payloads. Metrics on jobs, latency, DB, storage. CPU inference baseline, horizontal workers if validated. Backups include relational DB and objects with deletion reconciliation, recovery tested before production.
 

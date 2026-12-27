@@ -49,3 +49,8 @@ When a development login secret is exposed, open its existing Web application cl
 ### Coordinated local storage and queue rotation
 
 Check the queues and stop API and worker writes. Rotate both database roles and the separate test credentials. Verify password rejection over the Compose network, where PostgreSQL requires SCRAM. Preserve both PostgreSQL volumes and the MinIO volume during container recreation. Redis is transient in this stack. Capture outstanding keys with their expiration deadlines before recreation and verify their restoration. Rotate the MinIO root password, provision a replacement least-privilege S3 application identity with the existing bucket policy, and disable the old identity once the new one can read the existing objects. Verify fresh authentication and rejection of each previous credential. Keep secret values out of command arguments and logs. [PostgreSQL password prompt](https://www.postgresql.org/docs/17/app-psql.html) [Redis security](https://redis.io/docs/latest/operate/oss_and_stack/management/security/) [MinIO root credentials](https://github.com/minio/minio/blob/master/docs/config/README.md)
+
+
+## Phase 08E original photos and ZIP
+
+Original permission defaults to off. Current participant access and the revision of each photo's grant are checked before an original or ZIP is delivered. The Admin controls require an exact origin and active organization membership. The worker reaps expired ZIPs in the private bucket. Authorization checks run on every HEAD and GET file request. A saved copy remains with its recipient. Audit entries store scoped IDs and outcomes rather than contents, filenames, metadata or invitation credentials. [Download boundary](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md)

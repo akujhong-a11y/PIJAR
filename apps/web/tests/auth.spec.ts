@@ -192,7 +192,7 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
   );
 
   for (const [role, allowed, denied, title] of [
-    ["client", "/client", "/admin", "Area peserta"],
+    ["client", "/client", "/admin", "Acara saya"],
     ["admin", "/admin", "/superadmin", "Area penyelenggara"],
     ["superadmin", "/superadmin", "/admin", "Ringkasan platform"],
   ]) {
@@ -318,27 +318,18 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
         ).toHaveCount(0);
       } else {
         await expect(sidebar).toHaveCount(0);
-        await expect(
-          workspace.getByRole("img", { name: /kursi rotan/ }),
-        ).toBeVisible();
         const clientNav = workspace.getByRole("navigation", {
           name: "Navigasi peserta",
         });
-        const homeLink = clientNav.getByRole("link", { name: "Beranda" });
-        const accessLink = clientNav.getByRole("link", { name: "Akses saya" });
+        const homeLink = clientNav.getByRole("link", { name: "Acara saya" });
         await page.setViewportSize({ width: 320, height: 850 });
-        expect((await homeLink.boundingBox())?.y).toBe(
-          (await accessLink.boundingBox())?.y,
-        );
-        await accessLink.focus();
+        await expect(homeLink).toHaveAttribute("aria-current", "page");
+        await homeLink.focus();
         await page.keyboard.press("Enter");
-        await expect(page).toHaveURL(/\/client#akses-saya$/);
-        await expect(
-          workspace.getByRole("region", { name: "Akses saya" }),
-        ).toBeFocused();
+        await expect(page).toHaveURL(/\/client\/events$/);
         await expect(
           workspace.getByRole("heading", {
-            name: "Dokumentasi acara belum tersedia",
+            name: "Belum ada acara yang dapat dibuka",
           }),
         ).toBeVisible();
         await page.goto("/superadmin");

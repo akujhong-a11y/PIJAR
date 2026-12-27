@@ -1,5 +1,7 @@
 # PIJAR — Master Functional Audit
 
+The Phase 08E follow-up separates selection cleanup, individual ZIP cancellation and confirmed album-wide cancellation. A submitted selection resets after API acceptance. The current owner can recover the album's authorized ZIPs after refresh. Creation accepts a replay key that preserves the accepted archives after a lost response. The approved ADR 0016 addendum defines the scope. [Lifecycle validation](../VALIDATION.md#phase-08e-final-download-lifecycle-hotfix)
+
 2026-12-27 WIB · Windows, Docker Desktop, PowerShell · Audit dimulai dari `a294016` dan dilanjutkan dari checkpoint pengguna `57b5299`. Acuannya adalah [Master Blueprint](MASTER_BLUEPRINT.md), [roadmap](ROADMAP.md), [prosedur pengujian](TESTING.md), dan [validasi sebelumnya](../VALIDATION.md). Playwright memakai Chrome. Skenario destruktif dibatasi pada data sintetis dan database uji.
 
 ## Functional surface inventory
@@ -11,7 +13,7 @@
 | SUPERADMIN `/superadmin` | Administrative summary, sidebar, access and health, account/profile menu, logout. User status and memberships are integration-tested on the versioned API. |
 | ADMIN `/admin`, `/admin/events`, `/admin/events/[id]` | Organization jump links, catalog filters/pagination, empty state, create/edit/status/delete event, album pagination/CRUD, issue/copy/QR/revoke invitations, direct upload mode/consent/visibility, upload progress and retry, gallery sharing, indexing status and conditional actions. |
 | ADMIN `/admin/import/drive` and inline album import | Destination, connect/reconnect/disconnect, source selection, file/folder link, Picker, preview, lightbox, clear/review cancellation, page, count/size, consent, import, history, item progress and retry. |
-| CLIENT `/client`, `/client/events`, `/client/events/[id]`, `/invite` | Participant catalog and pagination, event albums and authorized thumbnails, invite guest login/redeem, access denial, account profile and logout. |
+| CLIENT `/client`, `/client/events`, `/client/events/[id]`, `/invite` | Authorized participant catalog and pagination, album switching, thumbnail viewer, invite guest login/redeem, access denial, account profile, logout, permission-based original and ZIP downloads. [08E evidence](../VALIDATION.md#phase-08e--client-gallery-and-original-downloads) |
 | Shared behaviors | Authenticated brand goes to effective role. Disabled states preserve authorization boundaries. Destructive event, album and invitation actions use explicit confirmation controls. |
 
 ### API and worker inventory

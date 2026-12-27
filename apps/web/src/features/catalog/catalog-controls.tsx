@@ -205,14 +205,16 @@ export function PageControls({
   cursor,
   next,
   disabled = false,
+  label = "Halaman daftar",
 }: {
   cursor: ReturnType<typeof useCursor>;
   next: string | null;
   disabled?: boolean;
+  label?: string;
 }) {
   if (!cursor.after && !next) return null;
   return (
-    <nav aria-label="Halaman daftar" className="flex flex-wrap gap-2 pt-3">
+    <nav aria-label={label} className="flex flex-wrap gap-2 pt-3">
       {cursor.after && (
         <Button
           variant="secondary"

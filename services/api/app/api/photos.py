@@ -295,6 +295,9 @@ def visibility(
     get_event(db, principal, photo.event_id, "managed", lock=True)
     db.refresh(photo)
     photo.participant_visible = body.participant_visible
+    if not body.participant_visible and photo.participant_downloadable:
+        photo.download_revision += 1
+        photo.participant_downloadable = False
     record(db, request, principal, "photo.visibility_changed", photo.org_id, photo.id)
     db.commit()
     return ManagedPhotoView.model_validate(photo)

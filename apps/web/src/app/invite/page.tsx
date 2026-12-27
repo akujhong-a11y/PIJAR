@@ -10,7 +10,7 @@ export default async function InvitePage() {
   return (
     <PublicState
       title="Undangan acara"
-      description="Gunakan tautan dari penyelenggara untuk meminta akses ke album acara."
+      description="Terima undangan dari penyelenggara untuk melihat foto yang dibagikan dalam acara."
     >
       <InvitationEntry guest={showSignIn} />
     </PublicState>

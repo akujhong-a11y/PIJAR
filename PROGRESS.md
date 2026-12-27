@@ -1,12 +1,26 @@
 # PIJAR Progress
 
-Date 2026-12-28 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 is **CLOSED/PASS** at `dd3ebcf`. Phase 04 is **CLOSED/PASS** at `a294016`. Phase 05A is **PASS**, 05B is **BLOCKED**, and Phase 05 stays **OPEN**. Phase 05C, 05D and 06 are **NOT RUN**. Phase 07 is **CLOSED/PASS**. Phase 08A–08D are **PASS**. Phase 08E–08F, canonical Phase 08 acceptance and Phases 09–17 are **NOT RUN**. [Phase 05A evidence](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Phase 07 closure](VALIDATION.md#phase-07--final-acceptance-and-closure)
+Date 2026-12-28 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 is **CLOSED/PASS** at `dd3ebcf`. Phase 04 is **CLOSED/PASS** at `a294016`. Phase 05A is **PASS**, 05B is **BLOCKED**, and Phase 05 stays **OPEN**. Phase 05C, 05D and 06 are **NOT RUN**. Phase 07 is **CLOSED/PASS**. Phase 08A–08D are **PASS**. Phase 08E implementation and automated acceptance are **PASS**. Phase 08F, canonical Phase 08 acceptance and Phases 09–17 are **NOT RUN**. [Phase 05A evidence](VALIDATION.md#phase-05a--model-agnostic-infrastructure) [Phase 07 closure](VALIDATION.md#phase-07--final-acceptance-and-closure)
+
+## Phase 08E Client gallery and original downloads
+
+The owner approved the Client presentation plus the additive `0007_participant_downloads` migration and API. Continued from the accepted `abf5d69` checkpoint. Client home and events now list authorized events. Invitation acceptance opens the event. Album galleries and the viewer use session-bound thumbnails. Admin can separately grant and revoke original downloads individually or by selection after the EXIF/GPS confirmation. The worker handles private ZIP requests, parts, progress, retries and expiry.
+
+Disposable migration rollback preserved photos. Backend regression passed 55 cases, including two Client accounts in separate organizations, byte fidelity, split ZIP, expiry, retry and post-creation revocation. All 19 isolated Playwright cases passed across the suite and catalog retest. Screenshots are in `D:\pijar-artifacts\phase08e`. Phase 00 and Phase 01 regressed successfully. Main runtime is at `0007_participant_downloads` and all six services are healthy. Live Google and physical-device tests remain **NOT RUN**. [Evidence](VALIDATION.md#phase-08e--client-gallery-and-original-downloads) · [ADR](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md) · [Manual checklist](docs/TESTING.md#manual-checklist-for-08e)
+
+### Phase 08E hotfix — Reset ZIP on cancel all
+
+The owner approved the ADR 0016 addendum on 2026-12-28 WIB. **Batalkan semua** now clears selection and requests owner- and album-scoped ZIP cancellation using the existing database schema. The server rejects subsequent requests for cancelled ZIPs, keeps audit entries and reaps only temporary archives. The hotfix is **PASS** for automated acceptance. The backend passed 56 tests, Phase 01 passed 26, and Playwright passed 19 isolated scenarios and two main-runtime smoke tests. The updated stack is healthy at `http://localhost:3100`. Accounts, memberships, events, albums, photos and active original-download permission counts were unchanged. The post-hotfix live walkthrough remains **NOT RUN**. Phase 08F remains **NOT RUN**. [Contract](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md#addendum--reset-zip-downloads-on-cancel-all) · [Validation](VALIDATION.md#phase-08e-hotfix--reset-zip-on-cancel-all)
+
+### Phase 08E final download lifecycle hotfix
+
+The final 08E lifecycle follow-up is **PASS** in automated acceptance and active at `http://localhost:3100`. The owner approved individual cancellation, authenticated ZIP-list recovery and idempotent creation. Those operations reuse the existing database schema. The final backend passed 58 tests and the isolated browser passed 19. Live Google sign-in and a physical-device walkthrough remain **NOT RUN**. Phase 08F remains **NOT RUN**. [Decision](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md#addendum--independent-zip-lifecycle) · [Final validation](VALIDATION.md#phase-08e-final-download-lifecycle-hotfix)
 
 ## Phase 08D Admin and Superadmin workspaces
 
 Started from `512fa9b` with Phase 08C accepted and a healthy Compose baseline. Replaced per-page chrome with a common workspace shell, added a scoped Admin overview, and reorganized event, album, upload, import and invitation actions. Superadmin retains the live API status and assigned permissions. Modal confirmations and enlarged previews use the existing endpoints. Verified 52 backend and four Phase 01 cases, 19 unique isolated browser cases across the initial and targeted runs, and two local auth smoke checks. The local web image is `bcf5d7c7e5f2` and all six main services are healthy. [Validation and file list](VALIDATION.md#phase-08d--admin-and-superadmin-workspaces) · [Manual checklist](docs/TESTING.md#manual-checklist-for-08d)
 
-Suggested checkpoint after review is `feat(web): redesign PIJAR Admin and Superadmin workspaces`. Phase 08E awaits explicit approval. The first proposed Client work is clarifying access to an invited event and the albums already shared for it.
+The owner recorded the 08D checkpoint as `abf5d69`. The owner then approved Phase 08E separately.
 
 ## Phase 08C public and authentication redesign
 

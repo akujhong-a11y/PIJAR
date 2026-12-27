@@ -62,6 +62,24 @@ The Admin uploads to an existing scoped album. Uploads return HTTP 202 and Postg
 
 Lists use the existing UUID cursor envelope. Uploads cap request size at 40 MiB, each JPEG/PNG at 10 MiB, and ZIP at 32 MiB. The worker enforces up to 50 ZIP entries, 80 MiB expanded bytes, 100:1 compression ratio per file and 20 megapixels per image. Batch states are `receiving`, `queued`, `running`, `succeeded`, `partial` and `failed`. Retriable processing failures allow up to three attempts with a six-hour window after a recoverable failure. A terminal input failure needs a new upload. Next.js proxies the method/path allowlist under `/api/photos`. Protected responses use `no-store`. Object keys and original files are private. See [ingestion design](adr/0010-private-photo-ingestion.md).
 
+## Implemented in Phase 08E
+
+Routes below are relative to `/api/v1`. Next.js forwards the same paths from `/api/photos`. Mutations require the configured web origin and an active session. The photo list adds `can_download` without granting access to any original. Hiding a photo using the existing visibility endpoint also revokes its original permission.
+
+| Method and route | Contract |
+|---|---|
+| `PATCH /albums/{id}/download-permissions` | Organization ADMIN supplies up to 100 `photo_ids`, Boolean `enabled` and, before granting, `acknowledge_metadata: true`. Photos must be ready and in this album. Granting requires participant visibility. Mixed or out-of-scope updates fail without partial changes. |
+| `POST /albums/{id}/downloads` | Participant supplies `mode` of `original`, `selection` or `album`. The first two expect `photo_ids`. Album mode resolves eligible photos on the server. Returns 202 and an ordered array of one original record or ZIP parts. ZIP creation accepts an optional UUID `Idempotency-Key` scoped to the owner and album. For one hour, a matching replay returns existing authorized parts. A conflicting selection returns 409. A matching replay with no remaining parts returns 410 without creating new jobs. |
+| `GET /albums/{id}/downloads` | Returns `{items, next}` for the signed-in owner's live ZIPs in the authorized album, newest first. Rechecks the grant and every photo's permission revision. Accepts `limit` (1–24) and the returned `after` cursor. A filtered page can be empty while still providing a cursor. |
+| `POST /albums/{id}/downloads/cancel` | No request body. In the participant album scope, cancels unexpired ZIP jobs owned by the signed-in account, including older jobs for this album. Returns 204, including repeated requests with no applicable jobs. Applies to queued, running, ready and failed ZIPs. An exact web origin is required. |
+| `POST /downloads/{id}/cancel` | No request body. Cancels one ZIP belonging to the signed-in owner in its authorized album. Returns 204, including a repeat while the cancelled record still exists. An expired job returns 410. Unknown jobs, foreign jobs and original-file requests return 404. An exact web origin is required. |
+| `GET /downloads/{id}` | Owner reads `queued`, `running`, `ready` or `failed` with progress, total, retry eligibility and expiry. Checks the current manifest. |
+| `POST /downloads/{id}/retry` | Requeues a failed, eligible ZIP within its lifetime, with up to three worker attempts. |
+| `HEAD /downloads/{id}/file` | Checks owner, current permission, readiness and storage availability before browser transfer. |
+| `GET /downloads/{id}/file` | Rechecks session, ownership, event grant and photo permission revisions. Streams the authorized file as a private attachment with no storage redirect. Uses `no-store`. |
+
+Expired jobs return 410 until cleanup. A cancelled ZIP returns 410 with `download_cancelled` from status, retry and file requests until cleanup, then 404. HEAD returns the same HTTP status without a body. Access failures return 404 for signed-in users without the current grant. ZIPs split at the configured limits, with up to 12 parts per request. The UI requests smaller selections when an album exceeds the request envelope, and offers single originals outside the ZIP limit. See [ADR 0016](adr/0016-phase-08e-client-gallery-and-download-gate.md).
+
 ## Implemented in Phase 05A
 
 All routes below are relative to `/api/v1/indexing`. A managed scope requires an active organization ADMIN membership for the photo's organization. The participant scope requires a current grant to the published event and a shared photo. Cookie writes require the exact web origin. Protected responses use `no-store`.
@@ -105,7 +123,6 @@ Future business endpoints use `/api/v1` and JSON UTF-8. Authenticated web sessio
 | POST /search/face | Submit own photo/consent within event | Active scoped client grant, including a separate grant for admins and superadmins |
 | GET /search/{id}/results | Candidate results | Active session owner with valid consent, client grant and per-photo permission |
 | GET /photos/{id} | Photo metadata and preview authorization | Photo permission |
-| GET /photos/{id}/download | Short-lived authorized download | Photo download grant |
 | GET/POST /favorites | List/add favorite | Scoped client |
 | DELETE /favorites/{id} | Remove own favorite | Owner |
 | GET /admin/analytics | Actual tenant metrics | Admin |

@@ -30,6 +30,7 @@ export const photoSchema = z.object({
   mime: z.string(),
   created_at: z.string(),
   participant_visible: z.boolean().optional(),
+  can_download: z.boolean().optional(),
 });
 
 export type Batch = z.infer<typeof batchSchema>;
@@ -54,6 +55,23 @@ const messages: Record<string, string> = {
   retry_expired: "Masa percobaan ulang telah habis.",
   unsafe_archive: "ZIP ditolak karena isi atau batas keamanannya tidak sesuai.",
   invalid_image: "Sebagian atau seluruh gambar tidak dapat dibaca.",
+  download_empty: "Belum ada foto asli yang diizinkan untuk diunduh.",
+  download_split_selection:
+    "Album melebihi batas satu permintaan. Pilih beberapa foto per halaman, siapkan ZIP, lalu lanjutkan ke halaman berikutnya.",
+  download_file_too_large:
+    "Ada foto yang melebihi batas ZIP. Unduh foto tersebut satuan atau buat pilihan yang lebih kecil.",
+  download_expired: "Tautan unduhan sudah kedaluwarsa. Siapkan unduhan baru.",
+  download_cancelled: "Arsip ZIP sudah dibatalkan. Siapkan unduhan baru.",
+  download_key_conflict:
+    "Permintaan ZIP ini sudah tercatat. Coba siapkan kembali.",
+  download_replay_unavailable:
+    "Permintaan sebelumnya sudah tidak memiliki ZIP aktif. Coba siapkan kembali.",
+  download_busy:
+    "Antrean unduhan sedang penuh. Coba lagi setelah beberapa saat.",
+  download_storage: "Penyimpanan foto belum tersedia. Coba lagi.",
+  rate_limited: "Terlalu banyak permintaan. Tunggu sebentar dan coba lagi.",
+  download_permission_confirmation:
+    "Bagikan semua foto pilihan dan konfirmasi izin atas metadata asli.",
 };
 
 export function photoMessage(error: unknown): string {
@@ -69,6 +87,82 @@ export function photoMessage(error: unknown): string {
   return "Layanan foto tidak tersedia. Coba kembali.";
 }
 
+export const downloadSchema = z.object({
+  id: z.uuid(),
+  mode: z.enum(["original", "zip"]),
+  status: z.enum(["queued", "running", "ready", "failed"]),
+  total: z.number(),
+  progress: z.number(),
+  can_retry: z.boolean(),
+  error_code: z.string().nullable(),
+  expires_at: z.iso.datetime({ offset: true }),
+});
+export type PhotoDownload = z.infer<typeof downloadSchema>;
+
+export function cancelAlbumDownloads(albumId: string) {
+  return photoRequest(`albums/${albumId}/downloads/cancel`, z.null(), {
+    method: "POST",
+  });
+}
+
+export function cancelPhotoDownload(downloadId: string) {
+  return photoRequest(`downloads/${downloadId}/cancel`, z.null(), {
+    method: "POST",
+  });
+}
+
+export function listAlbumDownloads(
+  albumId: string,
+  after: string | null,
+  signal: AbortSignal,
+) {
+  const query = after ? `?after=${encodeURIComponent(after)}` : "";
+  return photoRequest(
+    `albums/${albumId}/downloads${query}`,
+    z.object({
+      items: z.array(downloadSchema),
+      next: z.string().nullable(),
+    }),
+    { signal },
+  );
+}
+
+export function createPhotoDownload(
+  albumId: string,
+  mode: "original" | "selection" | "album",
+  ids: string[] = [],
+  key?: string,
+) {
+  return photoRequest(`albums/${albumId}/downloads`, z.array(downloadSchema), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(key ? { "Idempotency-Key": key } : {}),
+    },
+    body: JSON.stringify({ mode, photo_ids: ids }),
+  });
+}
+
+export function setPhotoDownloadPermission(
+  albumId: string,
+  ids: string[],
+  enabled: boolean,
+) {
+  return photoRequest(
+    `albums/${albumId}/download-permissions`,
+    z.object({ updated: z.number() }),
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        photo_ids: ids,
+        enabled,
+        acknowledge_metadata: enabled,
+      }),
+    },
+  );
+}
+
 export const batchPending = (batch: Batch) =>
   batch.status === "queued" ||
   batch.status === "running" ||
@@ -79,12 +173,13 @@ export async function photoRequest<T>(
   schema: z.ZodType<T>,
   init?: RequestInit,
 ) {
+  const timeout = AbortSignal.timeout(
+    init?.body instanceof FormData ? 95_000 : 16_000,
+  );
   const response = await fetch("/api/photos/" + path, {
     cache: "no-store",
     ...init,
-    signal: AbortSignal.timeout(
-      init?.body instanceof FormData ? 95_000 : 16_000,
-    ),
+    signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
   });
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {

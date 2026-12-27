@@ -41,3 +41,16 @@ The published public routes are `/`, `/status`, `/login`, `/invite`, and `/acces
 | `/superadmin` | Review API readiness and platform permissions. Navigate to service status and the account menu. |
 
 Use the account menu for profile and sign-out. Show the active Admin route and Superadmin section. Mobile navigation places the same authorized destinations before the primary content. Drive copy distinguishes clearing selection, leaving preview and a submitted import. Technical setup remains in [the developer guide](GOOGLE_INTEGRATION.md#phase-07-google-cloud-setup). Client presentation remains outside this scope. [Workspace boundary](adr/0015-phase-08d-admin-workspace-boundary.md)
+
+
+## Client in Phase 08E
+
+| Page | Actions and states |
+| --- | --- |
+| `/client` and `/client/events` | Browse only events the account can open. Empty state explains how to use an invitation. Directory scans use cursor navigation and provide loading, error and retry states. |
+| `/client/events/[id]` | Return to all events, choose an album and browse authorized photos. The viewer supports click, touch, arrows and Escape. Empty album, missing thumbnail and changed access each have recovery copy. Available originals can be saved from a tile or from the viewer. The selection toolbar resets after ZIP acceptance. Use **Kosongkan pilihan** to clear only the current checkboxes. The separate download list can recover current ZIPs after refresh, save ready parts, cancel an individual ZIP or confirm cancellation of all ZIPs in the album. |
+| `/invite` | Sign in with Google in the same tab when needed. Accept the invitation with the active account. Success or already-existing access opens the event. Invalid, expired, exhausted or revoked links show recovery copy without disclosing backend details. |
+| `/profile` | Shared account menu opens the existing profile. Session and portal access remain server-driven. Exit only through the intentional **Keluar** action. |
+| `/login`, `/access-denied`, not-found | Shared sign-in and recovery pages. The application handles an unavailable event or album without revealing its metadata. |
+
+The organizer configures original permission in **Unggah dan kelola foto** during album review. The EXIF warning precedes confirmation. Client shows shared images and only the available download actions. Downloaded files retain their originals. Participant navigation omits administrative destinations. [ADR 0016](adr/0016-phase-08e-client-gallery-and-download-gate.md)

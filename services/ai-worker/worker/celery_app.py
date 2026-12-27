@@ -9,6 +9,7 @@ from app.core.database import make_engine
 from app.indexing.worker import run_indexing
 from app.services.drive_google import GoogleDrive
 from app.services.drive_jobs import run_drive_import
+from app.services.photo_downloads import run_downloads
 from app.services.photo_jobs import run_ingestion
 from app.services.storage import ObjectStorage
 
@@ -48,6 +49,11 @@ celery_app.conf.update(
         },
         "drain-google-drive": {
             "task": "pijar.drive.drain",
+            "schedule": 5,
+            "options": {"expires": 8},
+        },
+        "drain-photo-downloads": {
+            "task": "pijar.downloads.drain",
             "schedule": 5,
             "options": {"expires": 8},
         },
@@ -106,5 +112,19 @@ def drain_drive() -> None:
         logger.error("Drive import interrupted: %s", type(exc).__name__)
     finally:
         provider.close()
+        storage.close()
+        engine.dispose()
+
+
+@celery_app.task(name="pijar.downloads.drain", ignore_result=True, soft_time_limit=155, time_limit=165)
+def drain_downloads() -> None:
+    config = Settings()
+    engine = make_engine(config)
+    storage = ObjectStorage(config)
+    try:
+        run_downloads(engine, storage, config.app_env)
+    except Exception as exc:
+        logger.error("Photo download tick interrupted: %s", type(exc).__name__)
+    finally:
         storage.close()
         engine.dispose()

@@ -258,3 +258,23 @@ Record artifact hash/version, dataset split and number of identities/pairs, thre
 
 ## Evidence template
 Phase / date / environment / commit / command / expected / actual / status / evidence path / blocker / next action. Status PASS, FAIL, NOT RUN, BLOCKED or PARTIAL. PASS only actual verification. Known noncritical deviations need approval; critical unresolved issues block release. See ROADMAP.md for each specific phase gate.
+
+
+## Manual checklist for 08E
+
+Use only synthetic photos or originals with documented permission. On a physical phone, use a PIJAR environment accessible from the device with appropriate OAuth/cookie configuration. The main development origin `http://localhost:3100` points to the machine running PIJAR.
+
+1. In the Admin event workspace, prepare two published events and separate invitations for Client A and Client B. Create albums with one private photo and at least two shared photos. Keep download permission off initially.
+2. Open an invitation as a guest. Finish Google sign-in in the same tab using the designated account. Accept the invitation and confirm PIJAR opens that event. Reopen a valid invitation with existing access. Check the recovery message for a malformed, expired or revoked link.
+3. Open **Acara saya**, switch albums and open a thumbnail. On desktop use arrows, Tab and Escape, then check that focus returns to the opener. On a phone swipe left/right, use the visible arrows and close the viewer. Check that reloading preserves the session.
+4. Confirm that shared photos can be previewed before original download is enabled and that private photos remain absent. Visit the other account's event and album URLs with both accounts. Check the denied state for privileged portals.
+5. Grant download for one shared photo in the Admin album. Read the EXIF/GPS notice, then confirm. Try the bulk control for additional shared photos. From the Client tile and viewer, save an original and compare it with the source file including dimensions and metadata as appropriate.
+6. Select two photos and prepare a ZIP. Confirm that acceptance clears the selection. Select another combination while the first ZIP is listed. Use **Pilih semua** and **Kosongkan pilihan** and verify that previously prepared ZIPs remain available. Check queued/running/ready states and confirm that the archive contains only eligible originals. For a multi-part album, save each part separately. For a request over the total part count, use smaller page selections. If preparation fails, confirm that the current selection remains available.
+7. Revoke permission while the Client still has a ready file link. The next original or ZIP request must fail. Check that thumbnails still appear until visibility is revoked or the participant grant is withdrawn. Confirm that signing out makes subsequent private requests unavailable.
+8. Check saving from desktop and mobile, the browser download progress/manager, an unavailable thumbnail, and the expired-download message. Never include private photos, OAuth fragments or cookies in issue screenshots.
+
+For the ZIP reset hotfix, start a ZIP and open **Batalkan semua ZIP** while it is queued or ready. Close the confirmation and verify that the ZIP remains available, then confirm cancellation. Repeat with zero selected photos and another ZIP created in the same album. Confirm the zero count, disabled **Siapkan ZIP**, removal of the cancelled save action, denial of the old delivery link and continued access to permitted single originals. Start a new ZIP without reloading. With the network unavailable, confirm the error remains actionable and successful cancellation is shown only after the server confirms a retry.
+
+For the independent ZIP lifecycle, prepare ZIPs for all nine photos, a selection of three and one photo. Verify the contents of each file. Look for independent ready and cancel actions. Cancel a single job and confirm that the other ZIPs remain available. Refresh, then sign out and sign back in to confirm the same account can recover its remaining ZIPs. Double-click preparation, then separately simulate a lost creation response and retry. Each preparation intent should produce a single accepted set of parts.
+
+The isolated regression covers disposable PostgreSQL with two Client grants, private MinIO, mock external Google endpoints where applicable, and a real Celery worker for browser ZIP tests. Record live Google and physical-device cases separately. [Validation](../VALIDATION.md#phase-08e--client-gallery-and-original-downloads)

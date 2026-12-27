@@ -32,18 +32,22 @@ def active_access(now: datetime):
 
 def scoped_events(principal: Principal, scope: ReadScope):
     managed = Event.org_id.in_(managed_organizations(principal))
-    participant = (Event.status == "published") & select(GalleryAccess.event_id).join(
-        EventInvitation, EventInvitation.id == GalleryAccess.invitation_id
-    ).where(
-        GalleryAccess.org_id == Event.org_id,
-        GalleryAccess.event_id == Event.id,
-        GalleryAccess.user_id == principal.user.id,
-        *active_access(now_utc()),
-    ).exists()
+    participant = participant_event_access(principal.user.id)
     access = managed if scope == "managed" else participant if scope == "participant" else or_(managed, participant)
     return select(Event).join(Organization, Organization.id == Event.org_id).where(
         Organization.status == "active", access
     )
+
+
+def participant_event_access(user_id: UUID):
+    return (Event.status == "published") & select(GalleryAccess.event_id).join(
+        EventInvitation, EventInvitation.id == GalleryAccess.invitation_id
+    ).where(
+        GalleryAccess.org_id == Event.org_id,
+        GalleryAccess.event_id == Event.id,
+        GalleryAccess.user_id == user_id,
+        *active_access(now_utc()),
+    ).exists()
 
 
 def missing() -> AuthError:

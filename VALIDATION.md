@@ -517,3 +517,112 @@ All code paths below are relative to `apps/web/`.
 - Documentation: root `README.md`, `PROMPT.md`, `TASKS.md`, `PROGRESS.md`, `CHANGELOG.md`, `VALIDATION.md`; `docs/DESIGN_SYSTEM.md`, `docs/GOOGLE_INTEGRATION.md`, `docs/PHASE08_IMPLEMENTATION_PLAN.md`, `docs/ROADMAP.md`, `docs/TESTING.md`, `docs/UI_UX_GUIDELINES.md`, `docs/adr/README.md`, `docs/adr/0015-phase-08d-admin-workspace-boundary.md`.
 
 Recommended checkpoint is `feat(web): redesign PIJAR Admin and Superadmin workspaces`. Phases 00–04 and 07 remain **CLOSED/PASS**; Phase 05A **PASS**, 05B **BLOCKED**, 05 **OPEN**, 06 **NOT RUN**, and 08A–08D **PASS**. Phase 08E and canonical Phase 08 acceptance are **NOT RUN**.
+
+
+## Phase 08E — Client gallery and original downloads
+
+2026-12-28 WIB. **Implementation and automated acceptance PASS.** Windows PowerShell, Docker Engine 29.10.2, Compose 5.8.1, Chrome and a single Playwright worker. Baseline `abf5d69` was clean and 08D was accepted. The owner approved the presentation, migration and download contract in [ADR 0016](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md). The auth-browser profile used port 3102 with synthetic users and private synthetic photos. Main runtime verification used port 3100 and read-only database counts. No real photos or account credentials were used in the test evidence.
+
+| Criterion | Status | Evidence |
+| --- | --- | --- |
+| Database and rollback | PASS | Disposable PostgreSQL downgrade to `0006_drive_import` and reupgrade preserved a preexisting photo ID, checksum and object reference. Existing and new photos start with download permission off. |
+| Participant and tenant isolation | PASS | Actual database-backed sessions for two different Clients in two organizations, each with its own published event and invitation grant. Each listing contains only its own event. Cross-event and cross-album reads fail. Client access to Admin and Superadmin APIs fails, anonymous delivery fails, and a private thumbnail is excluded. |
+| Per-photo and bulk original permissions | PASS | Scoped API allows Admin grant/revoke, rejects mixed-album IDs, foreign tenant, Client writes and invalid origin, and requires acknowledgment and participant visibility. Audit metadata records the revocation. |
+| Original fidelity and authenticated delivery | PASS | Authorized original returned the exact source bytes. Verified attachment headers, no-store, denied anonymous and foreign-owner requests, and authenticated HEAD. |
+| ZIP selection, whole album and resource limits | PASS | Configured two-photo cap split the test album into two parts. ZIP contents matched originals byte-for-byte. Unit cases checked entry and ZIP header limits. Real API and MinIO used with synthetic fixture photos. |
+| ZIP retry, expiry and revocation | PASS | An unavailable object produced a failed job. Restoring it and retrying completed the archive. Revocation blocked prepared ZIP and original requests, including after a photo was re-granted. Invite revocation before preparation failed the queued job. Expiry denied delivery and worker cleanup removed the object and job. |
+| Browser portal, viewer and download | PASS | All 19 isolated cases passed across the full first run and the corrected catalog retest. The catalog used real PIJAR API, storage and Celery. Verified invitation redirect, individual and bulk Admin grants, EXIF/GPS notice, keyboard and touch navigation, two originals, selected ZIP, all-album ZIP, clear selection and revocation after packaging. |
+| Responsive layout and accessibility | PASS | Reflow and automated Axe WCAG A/AA checks at 320, 360, 390, 768, 1024, 1440 and 1920 px. Verified keyboard focus, Escape, arrow keys, an emulated touch swipe, contrast tokens and the suite's reduced-motion setting. |
+| Lint, typecheck, formatting and production build | PASS | Host ESLint, Next route type generation plus TypeScript, and Prettier. Docker production Next build passed and produced the running image. |
+| Phase 00 and Phase 01 | PASS | Phase 00 validator executed on `fdd7427` extracted with `git archive` (38 files, 53 placeholders, 18 phases). Regression command passed 26 Phase 01/backend cases. |
+| Auth, RBAC, catalog, upload, 05A and Drive | PASS | Full backend regression passed 55 tests. Google implementations use simulated provider responses in regression, and isolated browser sessions use fixtures. Phase 05B remains BLOCKED, Phase 05 OPEN and Phase 06 NOT RUN. |
+| Main runtime | PASS | `docker compose run --rm --no-deps -T migrate` advanced `0006_drive_import` to `0007_participant_downloads`. Recreated web (`a5af0cdec964d`), API and worker (`a257ce34b83a`). All six services stayed healthy after stopping the isolated test stack. Four accounts, one membership, one event, one album and nine photos were unchanged. All existing originals had download permission off. Web status and API readiness returned 200. Anonymous download returned 401. Google configuration reported enabled for `http://localhost:3100`. Both main-browser smoke tests passed. |
+| Git diff and credential scan | PASS | `git diff --check` exited 0. The scan compared 13 configured values and credential patterns against 286 Git-visible files and 750 sampled log lines, with zero matches. The environment file is ignored, and no new or changed private artifact types or template secrets were found. |
+| Live Google and physical-device manual testing | NOT RUN | The live Google login/Drive flows and browser save behavior on a physical device require the manual walkthrough. Existing acceptance evidence for previous phases remains in place. |
+| Canonical Phase 08, AI search and 08F | NOT RUN | Canonical result flows depend on Phase 06. 08F requires separate approval. |
+
+### Commands
+
+- `npm.cmd run format`, `npm.cmd run lint`, `npm.cmd run typecheck` in `apps/web`. `docker compose build web` runs the production `npm run build` in the image. `docker compose config --quiet` validates startup configuration.
+- `docker compose --profile test run --rm --no-deps -T phase01-tests`.
+- `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q --tb=line -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py integration/test_phase05a.py integration/test_phase07.py integration/test_phase08e.py`.
+- `docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser up -d --wait --force-recreate --no-deps auth-browser-api auth-browser-worker auth-browser-web`. With `PIJAR_WEB_TEST_URL` and `PIJAR_AUTH_BROWSER_URL` set to `http://localhost:3102`, and `PIJAR_TEST_GOOGLE_UNCONFIGURED=1`, run `npm.cmd test -- --workers 1`. Affected suite rerun with `npm.cmd test -- tests/catalog.spec.ts --workers 1`.
+- With `PIJAR_WEB_TEST_URL=http://localhost:3100`, ran `npm.cmd test -- tests/auth.spec.ts tests/foundation.spec.ts --grep 'guest access redirects|actual backend readiness' --workers 1`. Both main-browser smoke cases passed.
+- `docker compose up -d --no-deps --wait api worker web`, `docker compose ps`, read-only `psql` on aggregate database counts and HTTP status probes. `git -c core.safecrlf=false diff --check` and an in-memory credential comparison over Git-visible files and recent API, web and worker logs.
+
+### Changes
+
+- Client presentation in `apps/web/src/features/client/` (`client-shell.tsx`, `client-event-list.tsx`, `client-event-detail.tsx`, `client-gallery.tsx`, `client-photo-viewer.tsx`, `client-downloads.tsx`). Existing participant/auth entry, catalog page assembly, invitation entry, and cursor controls were updated. The public invitation entry is `apps/web/src/app/invite/page.tsx`.
+- Admin permission controls and typed photo/download response handling are in `apps/web/src/features/photos/photo-album.tsx` and `photo-http.ts`. The protected proxy is `apps/web/src/app/api/photos/[...segments]/route.ts`.
+- API and worker are in `services/api/app/api/downloads.py`, `services/api/app/services/photo_downloads.py` and `services/ai-worker/worker/celery_app.py`. Updated the existing photo endpoint, ORM and schemas, catalog scope helper, settings, storage and HTTP registration. Migration is `services/api/alembic/versions/0007_participant_downloads.py`. Limits are reflected in `compose.yaml` and `.env.example`.
+- Browser evidence extends `apps/web/tests/auth.spec.ts` and `catalog.spec.ts`. Added `tests/integration/test_phase08e.py` and `services/api/tests/test_photo_downloads.py`.
+- Documentation: `README.md`, `PROMPT.md`, `TASKS.md`, `PROGRESS.md`, `CHANGELOG.md`, `SECURITY.md`, `VALIDATION.md`, `docs/ROADMAP.md`, `docs/API_SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/DESIGN_SYSTEM.md`, `docs/UI_UX_GUIDELINES.md`, `docs/FUNCTIONAL_AUDIT.md`, `docs/PHASE08_IMPLEMENTATION_PLAN.md`, `docs/PRIVACY.md`, `docs/THREAT_MODEL.md`, `docs/TESTING.md` and the ADR index and ADR 0016.
+- The first API run found missing PostgreSQL application-role grants for new permission columns and jobs. The migration now grants scoped writes consistent with existing migration patterns. Re-ran the affected suite and all backend regressions.
+- The first two browser attempts revealed test timing and locator errors. The corrected test waits for both shared photos before bulk actions and scopes save links to the intended ZIP section. The final catalog retest passed on the same production build.
+
+### Screenshots and remaining verification
+
+- `D:\pijar-artifacts\phase08e\before` contains eight 390 px and 1440 px baseline captures of Client home, event, photo preview and invitation from Phase 08C/08D.
+- `D:\pijar-artifacts\phase08e\after` contains 14 captures at those desktop/mobile widths from the fixture browser. They show Client home, event, populated event list, gallery, photo viewer, invitation and downloads.
+- Browser controls report native transfer status. Device-specific save behavior and live Google flows await a walkthrough. Current request history is shown while the Client album view remains open. The server enforces the job's lifetime and authorization independently.
+
+Suggested checkpoint is `feat(client): redesign PIJAR gallery and add authorized downloads`. Phase 08F remains gated on approval. Keep the canonical acceptance criteria and Phase 06 dependency on result navigation.
+
+[Manual checklist](docs/TESTING.md#manual-checklist-for-08e) · [Client pages and behavior](docs/UI_UX_GUIDELINES.md#client-in-phase-08e)
+
+## Phase 08E hotfix — Reset ZIP on cancel all
+
+2026-12-28 WIB. **Hotfix implementation and automated acceptance PASS.** The owner reported the ZIP reset behavior during manual testing and explicitly approved the addendum to ADR 0016. Source and OpenAPI review confirmed that the old handler cleared selection only and the API had no cancellation operation. The new endpoint reuses the `0007_participant_downloads` schema.
+
+| Area | Status | Evidence |
+| --- | --- | --- |
+| API and worker | PASS | Full backend unit and integration regression passed 56 tests. The hotfix cases used real PostgreSQL and MinIO with synthetic data. They cancelled queued, running and ready ZIPs, tested repeat cancellation, held a worker during an archive write, checked denial and cleanup, and created a new ZIP. |
+| Scope and audit | PASS | Original bytes, existing permissions, other owners' ZIPs and ZIPs for other albums remained accessible by their grants. Anonymous, foreign-album and wrong-origin operations were rejected. Cancelled job audit records remained after cleanup. |
+| Playwright hotfix and regressions | PASS | One targeted catalog scenario and 18 regression scenarios passed in the isolated Docker stack. Verified zero selection, disabled ZIP preparation, older hidden ZIPs, a simulated network interruption, pending preparation and server confirmation, rejection of old links and a new ZIP without reload. Original download links remained available. |
+| Foundation and Phase 01 regression | PASS | Phase 00 validator passed on archived `fdd7427`. The Phase 01 test service passed 26 cases. |
+| Formatting, lint, typecheck and production build | PASS | Prettier, ESLint and Next/TypeScript checks passed. The production web image built successfully. |
+| Main rollout, Docker and Git checks | PASS | Activated the tested web image `f7779075fe76` and API/worker image `ba29186430d9`. All six services were healthy and two smoke tests passed on port 3100. Web status and API readiness returned 200. The new OpenAPI route was present and an anonymous POST through Next.js returned 401. The installed revision remained `0007_participant_downloads`. Before and after deployment the counts were four users, one membership, one event, one album, nine photos and nine allowed originals. Compose configuration and `git diff --check` passed. |
+| Post-hotfix live walkthrough | NOT RUN | The authenticated cancel flow ran in the isolated browser with synthetic photos and fixtures. The prior user report identified the issue before the hotfix. |
+
+The browser separates the network-failure simulation from real cancellation calls to the API. Successful cancellation is announced only after the 204 response. The backend race test held the worker at the archive write, cancelled the album, released the worker and confirmed that the resulting private object was removed. The separate expiry sweep retained the audit events.
+
+### Commands
+
+- `docker compose --profile test build api phase02-tests` and `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q --tb=line -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py integration/test_phase05a.py integration/test_phase07.py integration/test_phase08e.py`.
+- `docker compose --profile test run --rm --no-deps -T phase01-tests`. For Phase 00, extracted `git archive fdd7427` and ran `python scripts/validate_foundation.py`.
+- From `apps/web`, ran `npm.cmd run format`, `npm.cmd run lint`, and `npm.cmd run typecheck`. The production Next.js build ran through `docker compose build web`.
+- With `PIJAR_WEB_TEST_URL` and `PIJAR_AUTH_BROWSER_URL` set to `http://localhost:3102` and `PIJAR_TEST_GOOGLE_UNCONFIGURED=1`, ran `npm.cmd test -- tests/catalog.spec.ts --workers 1` and `npm.cmd test -- --grep-invert 'organizer processes private photos' --workers 1`.
+- Activated the runtime with `docker compose up -d --no-deps --wait --wait-timeout 120 api worker web` after checking for running jobs. With `PIJAR_WEB_TEST_URL=http://localhost:3100`, ran `npm.cmd test -- tests/auth.spec.ts tests/foundation.spec.ts --grep 'guest access redirects|actual backend readiness' --workers 1`. Verified read-only aggregate counts, the installed revision, Compose health and the API/proxy endpoints.
+
+[Manual checklist](docs/TESTING.md#manual-checklist-for-08e)
+
+
+## Phase 08E final download lifecycle hotfix
+
+2026-12-28 WIB. **PASS for automated hotfix acceptance.** The existing gallery kept checkboxes selected after admission and combined clearing the selection with cancelling all ZIPs. ZIP cards lived only in the mounted view and the API offered album-wide cancellation only. The owner explicitly approved the individual cancellation endpoint, the account-scoped ZIP list, and optional creation idempotency. The new behavior uses the existing PostgreSQL schema.
+
+| Requested scenarios | Status | Evidence |
+| --- | --- | --- |
+| 1–9 · selection and independent archives | PASS | Real PostgreSQL and MinIO integration queued independently selected ZIPs of 9, 3 and 1 JPEG/PNG originals before draining and compared every archived file to its original. The browser verified single and multiple selection, select all, clearing and re-enabled checkboxes after admission. |
+| 10–13 · individual ZIP cancellation | PASS | API integration cancelled individual queued, running and ready ZIPs and verified that another account's ZIP and the owner's single original were still available. |
+| 14–19 · album cancellation, reset, old links, new ZIP, originals and revocation | PASS | Final browser checks covered selection-only clearing, dismissing and confirming bulk cancellation, zero selection, legacy ZIP links, preparing a new ZIP, original delivery and rejection after Admin revocation. |
+| 20 · foreign job access | PASS | Another owner sharing the same album could neither cancel nor inspect the participant's job. A foreign administrator could not list the album's ZIPs. |
+| 21–23 · refresh, login and restart recovery | PASS | The account retrieved the same ZIP under a new authenticated fixture session after logout. The isolated browser restarted API and Celery, verified that the archive stayed available and recovered allowed ZIPs after refresh. Live Google sign-in was not executed. |
+| 24 · cancellation versus worker completion | PASS | The API integration held an individual archive write, cancelled that ZIP and released the worker. The cancelled object was removed and the job could not be delivered. Album-wide race coverage also passed. |
+| 25–26 · API failure, retry and double submit | PASS | The browser interrupted a real 202 response before delivery to the UI and confirmed that retry recovered the same job ID. Checkboxes remained selected after the interruption and a simulated double click sent one request. The API also rejected a conflicting selection and replay after cancellation and cleanup. |
+| 27–30 · responsive, Drive, uploads and prior regressions | PASS | All 19 isolated Playwright cases passed on final application images, including seven viewports, Axe, keyboard use, gallery controls, and the Drive fixture. Final backend tests covered actual JPEG, PNG and ZIP ingestion, auth, RBAC, catalog, 05A and Drive. Phase 00 validation and 26 Phase 01 tests passed. |
+| Main Docker runtime and scope | PASS | Six services healthy. Two Playwright smoke tests passed on `localhost:3100`. Web status and API readiness returned 200. The new routes and idempotency header appeared in OpenAPI. Anonymous requests to the list and individual cancel routes returned 401 through Next.js. The main revision remained `0007_participant_downloads`. Read-only counts before and after matched for users, memberships, events, albums, photos and allowed originals (4, 1, 1, 1, 9 and 9). |
+| Live Google and physical-device walkthrough | NOT RUN | Fixture accounts, the isolated producer/worker, responsive browser viewports and real local services provided automated evidence. |
+
+The final backend regression passed 58 tests with the isolated browser worker stopped. The initial TypeScript run rejected the browser test's generic element type. The test now verifies that it resolved an HTML button before simulating a double click. Typecheck, lint, formatting and the production build passed on the new API and web sources. The local security scan checked 286 Git-visible files against 13 configured values and credential patterns, with zero matches. `.env` remains ignored.
+
+The final Playwright screenshots use synthetic photos and are at `D:\pijar-artifacts\phase08e\lifecycle\final\client-zip-lifecycle-1440.png` and `client-zip-lifecycle-390.png`.
+
+### Commands and files
+
+- `docker compose --profile test build api phase02-tests` and `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q --tb=line -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py integration/test_phase05a.py integration/test_phase07.py integration/test_phase08e.py`. `docker compose --profile test run --rm --no-deps -T phase01-tests` covers Phase 01. The Phase 00 validator ran with `python scripts/validate_foundation.py` on an extraction of `git archive fdd7427`.
+- From `apps/web`, ran `npm.cmd run lint`, `npm.cmd run typecheck` and `npm.cmd run format`. `docker compose build web` executed the production Next.js build. With the isolated web and auth browser URLs set to `http://localhost:3102` and the Google unconfigured fixture flag enabled, ran `npm.cmd test -- tests/catalog.spec.ts --workers 1` and `npm.cmd test -- --grep-invert 'organizer processes private photos' --workers 1`.
+- Activated local images with `docker compose up -d --no-deps --wait --wait-timeout 120 api worker web`. The web image is `e26c7214515e` and the API/worker image is `73f7240702b2`. Compose structure and Git diff checks passed. With `PIJAR_WEB_TEST_URL=http://localhost:3100`, ran `npm.cmd test -- tests/auth.spec.ts tests/foundation.spec.ts --grep 'guest access redirects|actual backend readiness' --workers 1`.
+- Backend changes are in `services/api/app/api/downloads.py` and `services/api/app/schemas/photos.py`. The frontend uses `apps/web/src/features/client/client-gallery.tsx`, `client-downloads.tsx`, `client-event-detail.tsx`, the catalog page, the photo HTTP client and the protected Next.js photo proxy. Regression coverage is in `tests/integration/test_phase08e.py` and `apps/web/tests/catalog.spec.ts`.
+
+[Approved ADR 0016 addendum](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md#addendum--independent-zip-lifecycle)

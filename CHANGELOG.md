@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Phase 08E Client gallery and original downloads
+
+- Separated clearing the current selection, cancelling an individual ZIP and confirmed album-wide ZIP cancellation. Accepted ZIP requests reset the selection. Rejected requests preserve it. Added owner-scoped ZIP recovery across sessions and idempotent retry after a lost creation response. Verified the lifecycle and activated the final build locally.
+
+- Added owner- and album-scoped ZIP cancellation to **Batalkan semua** with confirmation feedback, rejection of previous delivery links, race-safe worker transitions and cleanup of temporary archives. Original photo downloads remain available by permission. The hotfix passed backend and browser regression and is active on the local stack.
+
+- Replaced the participant overview with the authorized **Acara saya** directory, event album navigation and a private, keyboard- and touch-friendly thumbnail viewer. Successful invitation redemption opens the authorized event.
+- Added default-off permission for originals, organizer controls for individual and page selections, and an EXIF/GPS warning before granting access.
+- Added session-bound original delivery and expiring ZIP parts with progress, bounded worker processing, retry and permission rechecks at delivery. Revoking a photo also invalidates an archive prepared under its prior permission.
+- Verified migration, isolation, file fidelity, browser delivery, seven responsive widths and the local runtime. Phase 08E implementation and automated acceptance **PASS**.
+
 ## Unreleased — Phase 08D Admin and Superadmin workspaces
 
 - Unified the authorized workspace navigation, breadcrumb, role and account controls. Added a bounded Admin overview from real catalog, photo and import responses and clarified Superadmin health and permission presentation.

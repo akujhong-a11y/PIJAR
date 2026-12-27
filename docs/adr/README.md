@@ -16,3 +16,4 @@ Proposed baseline, pending owner review. Record status, date, context, decision,
 - [ADR-013 Google Drive as a photo ingestion source](0013-google-drive-import.md)
 - [ADR-014 Public and authentication work before workspace redesign](0014-phase-08c-public-and-auth-order.md)
 - [ADR-015 Admin and Superadmin workspace boundary](0015-phase-08d-admin-workspace-boundary.md)
+- [ADR-016 Private Client gallery and original downloads](0016-phase-08e-client-gallery-and-download-gate.md)

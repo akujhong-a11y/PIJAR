@@ -58,6 +58,8 @@ class Settings(DatabaseSettings, QueueSettings):
     google_drive_project_number: str = ""
     auth_session_seconds: int = Field(default=28_800, ge=60, le=86_400)
     auth_rate_limit: int = Field(default=30, ge=1, le=1000)
+    download_zip_max_photos: int = Field(default=100, ge=1, le=1000)
+    download_zip_max_bytes: int = Field(default=256 * 1024 * 1024, ge=1, le=512 * 1024 * 1024)
 
     @property
     def google_enabled(self) -> bool:

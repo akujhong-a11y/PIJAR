@@ -9,6 +9,7 @@ from redis.retry import Retry
 
 from app.api.auth import router as auth
 from app.api.catalog import router as catalog
+from app.api.downloads import router as downloads
 from app.api.drive import router as drive
 from app.api.health import api_v1, health
 from app.api.indexing import router as indexing
@@ -76,6 +77,7 @@ def create_app(
     app.include_router(auth)
     app.include_router(catalog)
     app.include_router(photos)
+    app.include_router(downloads)
     app.include_router(indexing)
     app.include_router(drive)
     return app

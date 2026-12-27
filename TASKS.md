@@ -119,7 +119,21 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [x] Verify 08C regression, responsive behavior, accessibility checks and local runtime. Distinguish automated and fixture results from live Google testing. [Evidence](VALIDATION.md#phase-08c--public-and-authentication-redesign)
 - [x] Record explicit approval for the Admin and Superadmin scope in 08D, with Client redesign deferred. [ADR 0015](docs/adr/0015-phase-08d-admin-workspace-boundary.md)
 - [x] Deliver and validate the 08D workspace shell, scoped overview and event-to-album, photo, invitation and import workflows. [Evidence](VALIDATION.md#phase-08d--admin-and-superadmin-workspaces)
-- [ ] Obtain explicit approval before implementing the Client presentation in Phase 08E.
+- [x] Obtain explicit owner approval for the Client presentation and the original-download migration and API. [ADR 0016](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md)
+
+### Phase 08E — Client gallery and originals
+
+- [x] Deliver the authorized event directory, invitation continuation and responsive album viewer on the existing participant routes.
+- [x] Add default-off individual and batch permissions, EXIF/GPS confirmation, original delivery and bounded private ZIP jobs.
+- [x] Verify disposable migration rollback and reapplication, byte fidelity, two independent participants in two organizations, retry and revocation after preparation.
+- [x] Verify browser, responsive and accessibility checks, update the local runtime and capture before/after desktop and mobile screenshots.
+- [x] Obtain explicit approval for the album ZIP cancellation endpoint. [ADR 0016 addendum](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md#addendum--reset-zip-downloads-on-cancel-all)
+- [x] Implement and verify the **Batalkan semua** reset, including backend cancellation, worker coordination, storage cleanup and isolation. Activate the verified build on the local stack. [Hotfix evidence](VALIDATION.md#phase-08e-hotfix--reset-zip-on-cancel-all)
+- [x] Verify independent ZIP selections, **Kosongkan pilihan** and confirmation for **Batalkan semua ZIP**.
+- [x] Obtain explicit approval for the individual cancellation, job-list recovery and idempotent creation API addendum. [Decision](docs/adr/0016-phase-08e-client-gallery-and-download-gate.md#addendum--independent-zip-lifecycle)
+- [x] Verify individual cancellation, account-scoped recovery, durable creation replay, security and regressions. Activate the verified lifecycle build at `localhost:3100`. [Lifecycle evidence](VALIDATION.md#phase-08e-final-download-lifecycle-hotfix)
+- [ ] Record live Google and physical-device manual walkthroughs separately. [Manual checklist](docs/TESTING.md#manual-checklist-for-08e)
+- [ ] Start Phase 08F only after explicit approval. Canonical Phase 08 acceptance still requires the Phase 06 result contract.
 - [ ] Implement approved scope: Galeri hasil, detail, favorites, preview dan download.
 - [ ] Verify: Playwright pada desktop/mobile, keyboard, expiry link, pencabutan akses setelah penerbitan link, akses foto terlarang, empty/loading/error.
 - [ ] Record evidence, acceptance status and explicit next-phase approval.
