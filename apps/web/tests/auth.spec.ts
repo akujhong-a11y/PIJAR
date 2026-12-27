@@ -2,13 +2,59 @@ import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
-const accessibilityTags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
+const accessibilityTags = [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa",
+];
+const viewportWidths = [320, 390, 768, 1024, 1440];
+
+async function checkLayout(page: Page, testInfo: TestInfo, screen: string) {
+  for (const width of viewportWidths) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      `${screen} overflow at ${width}px`,
+    ).toBeLessThanOrEqual(width);
+    expect(
+      (await new AxeBuilder({ page }).withTags(accessibilityTags).analyze())
+        .violations,
+      `${screen} accessibility at ${width}px`,
+    ).toEqual([]);
+    if (width === 390 || width === 1440) {
+      await page.screenshot({
+        path: testInfo.outputPath(`${screen}-${width}.png`),
+        fullPage: true,
+      });
+    }
+  }
+}
 
 test("guest access redirects to the login page with an internal return path", async ({
   page,
 }) => {
+  await page.goto("/");
+  const guestLogo = page.getByRole("link", { name: "PIJAR, beranda" });
+  const signIn = page
+    .getByRole("navigation", { name: "Navigasi utama" })
+    .getByRole("link", { name: "Masuk", exact: true });
+  await expect(guestLogo).toHaveAttribute("href", "/");
+  await expect(signIn).toBeVisible();
+  await page.context().addCookies([
+    {
+      url: new URL(page.url()).origin,
+      name: "pijar_session",
+      value: randomBytes(32).toString("base64url"),
+      httpOnly: true,
+    },
+  ]);
+  await page.reload();
+  await expect(guestLogo).toHaveAttribute("href", "/");
+  await expect(signIn).toBeVisible();
   for (const portal of ["profile", "client", "admin", "superadmin"]) {
     await page.goto(`/${portal}`);
     await expect(page).toHaveURL(
@@ -20,13 +66,14 @@ test("guest access redirects to the login page with an internal return path", as
     await expect(
       page.getByText(/Sesi Anda mungkin telah berakhir/),
     ).toBeVisible();
+    await expect(page.locator('input[name="next"]')).toHaveValue(`/${portal}`);
   }
 });
 
 test("login and access denied are responsive and keyboard accessible", async ({
   page,
   request,
-}) => {
+}, testInfo) => {
   await page.setViewportSize({ width: 320, height: 850 });
   await page.goto("/login");
   await expect(
@@ -34,6 +81,10 @@ test("login and access denied are responsive and keyboard accessible", async ({
   ).toBeVisible();
   const button = page.getByRole("button", { name: "Lanjutkan dengan Google" });
   await expect(button).toBeVisible();
+  await expect(page.locator('input[name="next"]')).toHaveCount(0);
+  await page.goto("/login?next=https://example.test");
+  await expect(page.locator('input[name="next"]')).toHaveCount(0);
+  await page.goto("/login");
   if (process.env.PIJAR_TEST_GOOGLE_UNCONFIGURED === "1") {
     await expect(button).toBeDisabled();
     await expect(page.getByText(/belum dikonfigurasi/)).toBeVisible();
@@ -63,18 +114,34 @@ test("login and access denied are responsive and keyboard accessible", async ({
       page.getByRole("region", { name: "Masuk ke PIJAR" }).getByRole("alert"),
     ).toContainText("Mulai lagi di tab ini");
     await page.goto("/login");
+    // Exercise the pending UI without submitting to the external provider.
+    await page.locator("main form").evaluate((form) => {
+      form.addEventListener("submit", (event) => event.preventDefault(), {
+        once: true,
+      });
+    });
+    await button.click();
+    const pending = page.getByRole("button", {
+      name: "Menghubungkan ke Google…",
+    });
+    await expect(pending).toBeDisabled();
+    await expect(pending).toHaveAttribute("aria-busy", "true");
+    await page.goto("/login");
   }
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(320);
   await page.keyboard.press("Tab");
-  await expect(
-    page.getByRole("link", { name: "Lompat ke konten" }),
-  ).toBeFocused();
+  const skip = page.getByRole("link", { name: "Lompat ke konten" });
+  await expect(skip).toBeFocused();
   expect(
-    (await new AxeBuilder({ page }).withTags(accessibilityTags).analyze())
-      .violations,
-  ).toEqual([]);
+    await skip.evaluate((node) => node.getBoundingClientRect().bottom),
+  ).toBeLessThanOrEqual(
+    await page
+      .getByRole("banner")
+      .evaluate((node) => node.getBoundingClientRect().top),
+  );
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  await page.getByRole("main").blur();
+  await checkLayout(page, testInfo, "login");
   await page.goto("/access-denied");
   await expect(
     page.getByRole("heading", { name: "Akses ditolak" }),
@@ -82,15 +149,13 @@ test("login and access denied are responsive and keyboard accessible", async ({
   await expect(
     page.getByRole("link", { name: "Kembali ke beranda" }),
   ).toBeVisible();
-  expect(
-    (await new AxeBuilder({ page }).withTags(accessibilityTags).analyze())
-      .violations,
-  ).toEqual([]);
+  await checkLayout(page, testInfo, "access-denied");
 });
 
 test("isolated cookie sessions enforce portal roles and logout in the browser", async ({
   browser,
-}) => {
+}, testInfo) => {
+  test.setTimeout(120_000);
   const fixtureUrl = process.env.PIJAR_AUTH_BROWSER_URL;
   if (!fixtureUrl)
     return test.skip(true, "Requires the isolated auth-browser Docker profile");
@@ -125,7 +190,7 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
   for (const [role, allowed, denied, title] of [
     ["client", "/client", "/admin", "Area peserta"],
     ["admin", "/admin", "/superadmin", "Area penyelenggara"],
-    ["superadmin", "/superadmin", "/admin", "Area superadmin"],
+    ["superadmin", "/superadmin", "/admin", "Ringkasan platform"],
   ]) {
     const context = await browser.newContext({ baseURL: fixtureUrl });
     try {
@@ -141,32 +206,151 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
       const page = await context.newPage();
       await page.setViewportSize({ width: 320, height: 850 });
       await page.goto(allowed);
+      const mainNav = page.getByRole("navigation", { name: "Navigasi utama" });
+      const signIn = mainNav.getByRole("link", { name: "Masuk", exact: true });
+      const logo = page.getByRole("link", { name: "PIJAR, portal akun" });
+      await expect(logo).toHaveAttribute("href", allowed);
+      await expect(signIn).toHaveCount(0);
+      await mainNav.getByRole("link", { name: "Status layanan" }).click();
+      await expect(page).toHaveURL(/\/status$/);
+      await expect(signIn).toHaveCount(0);
+      await logo.click();
+      await expect(page).toHaveURL(new URL(allowed, fixtureUrl).href);
+      await page.reload();
+      await expect(logo).toHaveAttribute("href", allowed);
+      await expect(signIn).toHaveCount(0);
+      await page.goto("/");
+      await expect(logo).toHaveAttribute("href", allowed);
+      await expect(signIn).toHaveCount(0);
+      await expect(
+        page.getByRole("link", { name: "Buka portal akun" }),
+      ).toHaveAttribute("href", allowed);
+      await expect(
+        page.getByRole("link", { name: "Masuk ke PIJAR" }),
+      ).toHaveCount(0);
+      await logo.click();
+      await expect(page).toHaveURL(new URL(allowed, fixtureUrl).href);
+      expect(
+        (await context.cookies(fixtureUrl)).some(
+          ({ name, value }) =>
+            name === "pijar_session" && value === fixture[role],
+        ),
+      ).toBe(true);
       await expect(page.getByRole("heading", { name: title })).toBeVisible();
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBeLessThanOrEqual(320);
-      expect(
-        (await new AxeBuilder({ page }).withTags(accessibilityTags).analyze())
-          .violations,
-      ).toEqual([]);
+      await checkLayout(page, testInfo, role);
+      const workspace = page.getByRole("main");
+      const sidebar = workspace.getByRole("complementary");
+      const titleHeading = workspace.getByRole("heading", { name: title });
+      if (role !== "client") {
+        const desktopSidebar = await sidebar.boundingBox();
+        const desktopHeading = await titleHeading.boundingBox();
+        expect(desktopSidebar!.x + desktopSidebar!.width).toBeLessThan(
+          desktopHeading!.x,
+        );
+        await page.setViewportSize({ width: 320, height: 850 });
+        const mobileSidebar = await sidebar.boundingBox();
+        const mobileHeading = await titleHeading.boundingBox();
+        expect(mobileSidebar!.y + mobileSidebar!.height).toBeLessThan(
+          mobileHeading!.y,
+        );
+      }
+      await expect(
+        workspace.getByText("Role global", { exact: true }),
+      ).toHaveCount(0);
       if (role === "superadmin") {
+        const status = workspace.getByRole("region", { name: "Status sistem" });
         await expect(
-          page.getByRole("region", { name: "Izin sistem" }),
-        ).toContainText("platform:accounts:manage");
+          status.getByText("API terhubung", { exact: true }),
+        ).toBeVisible();
+        await expect(
+          status.getByRole("link", { name: "Buka status layanan" }),
+        ).toHaveAttribute("href", "/status");
+        const grants = workspace.getByRole("region", {
+          name: "Hak akses platform",
+        });
+        await expect(grants).toContainText("Mengelola status akun");
+        await expect(
+          grants.getByText("platform:accounts:manage", { exact: true }),
+        ).toHaveCount(0);
+        const permissionsLink = sidebar
+          .getByRole("navigation", { name: "Navigasi superadmin" })
+          .getByRole("link", { name: "Hak akses" });
+        await permissionsLink.focus();
+        await page.keyboard.press("Enter");
+        await expect(page).toHaveURL(/\/superadmin#izin-sistem$/);
+        await expect(grants).toBeFocused();
       } else if (role === "admin") {
+        const organizations = workspace.getByRole("region", {
+          name: "Organisasi yang Anda kelola",
+        });
+        await expect(organizations).toContainText(
+          "Fixture Browser Organization",
+        );
+        await expect(organizations).toContainText("Aktif");
         await expect(
-          page.getByRole("region", { name: "Organisasi yang Anda kelola" }),
-        ).toContainText("Fixture Browser Organization");
+          workspace.getByText("Fixture Disabled Membership"),
+        ).toHaveCount(0);
+        const organizationLink = sidebar
+          .getByRole("navigation", { name: "Navigasi penyelenggara" })
+          .getByRole("link", {
+            name: "Fixture Browser Organization",
+            exact: true,
+          });
+        await organizationLink.focus();
+        await page.keyboard.press("Enter");
+        await expect(page).toHaveURL(/\/admin#organisasi-[\da-f-]+$/);
+        await expect(organizations.getByRole("listitem").first()).toBeFocused();
+        await page.goto("/client");
+        await expect(workspace.getByRole("complementary")).toHaveCount(0);
+        await expect(
+          workspace.getByText("Fixture Browser Organization"),
+        ).toHaveCount(0);
+        await expect(
+          workspace.getByRole("link", { name: /ADMIN/ }),
+        ).toHaveCount(0);
       } else {
+        await expect(sidebar).toHaveCount(0);
         await expect(
-          page.getByRole("region", { name: "Akses saya" }),
+          workspace.getByRole("img", { name: /kursi rotan/ }),
+        ).toBeVisible();
+        const clientNav = workspace.getByRole("navigation", {
+          name: "Navigasi peserta",
+        });
+        const homeLink = clientNav.getByRole("link", { name: "Beranda" });
+        const accessLink = clientNav.getByRole("link", { name: "Akses saya" });
+        await page.setViewportSize({ width: 320, height: 850 });
+        expect((await homeLink.boundingBox())?.y).toBe(
+          (await accessLink.boundingBox())?.y,
+        );
+        await accessLink.focus();
+        await page.keyboard.press("Enter");
+        await expect(page).toHaveURL(/\/client#akses-saya$/);
+        await expect(
+          workspace.getByRole("region", { name: "Akses saya" }),
+        ).toBeFocused();
+        await expect(
+          workspace.getByRole("heading", {
+            name: "Dokumentasi acara belum tersedia",
+          }),
         ).toBeVisible();
         await page.goto("/superadmin");
         await expect(page).toHaveURL(/\/access-denied$/);
       }
       await page.goto(denied);
       await expect(page).toHaveURL(/\/access-denied$/);
-      await page.goto("/profile");
+      await expect(logo).toHaveAttribute("href", allowed);
+      await expect(signIn).toHaveCount(0);
+      await logo.click();
+      const workspaceMenu = workspace.getByText("Menu akun", { exact: true });
+      await workspaceMenu.focus();
+      await page.keyboard.press("Enter");
+      await expect(
+        workspace.getByRole("button", { name: "Keluar" }),
+      ).toBeVisible();
+      await workspace
+        .getByRole("link", { name: "Profil saya", exact: true })
+        .click();
+      await expect(page).toHaveURL(/\/profile$/);
       await expect(
         page.getByRole("heading", { name: "Profil saya" }),
       ).toBeVisible();
@@ -180,6 +364,7 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
         }),
       ).toBeVisible();
       await expect(account.getByText("Hak akses aktif")).toBeVisible();
+      await checkLayout(page, testInfo, `profile-${role}`);
       const adminLink = account.getByRole("link", {
         name: "ADMIN · Area penyelenggara organisasi",
       });
@@ -207,13 +392,6 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
         await expect(
           account.getByRole("link", { name: /^SUPERADMIN/ }),
         ).toHaveCount(0);
-        await expect(
-          page.evaluate(() => document.documentElement.scrollWidth),
-        ).resolves.toBeLessThanOrEqual(320);
-        expect(
-          (await new AxeBuilder({ page }).withTags(accessibilityTags).analyze())
-            .violations,
-        ).toEqual([]);
       } else {
         await expect(adminLink).toHaveCount(0);
       }
@@ -222,6 +400,15 @@ test("isolated cookie sessions enforce portal roles and logout in the browser", 
       await page.keyboard.press("Enter");
       await page.getByRole("button", { name: "Keluar" }).click();
       await expect(page).toHaveURL(/\/login\?notice=logout$/);
+      await expect(
+        page.getByRole("link", { name: "PIJAR, beranda" }),
+      ).toHaveAttribute("href", "/");
+      await expect(signIn).toBeVisible();
+      expect(
+        (await context.cookies(fixtureUrl)).some(
+          ({ name }) => name === "pijar_session",
+        ),
+      ).toBe(false);
       await page.goto(allowed);
       await expect(page).toHaveURL(/\/login\?notice=session/);
     } finally {

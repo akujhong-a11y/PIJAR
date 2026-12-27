@@ -6,7 +6,7 @@ import { Aperture } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SignInLink } from "@/features/auth/sign-in-link";
+import { accountNavigation } from "@/services/auth-client";
 
 export const metadata: Metadata = {
   title: {
@@ -17,7 +17,13 @@ export const metadata: Metadata = {
     "Fondasi PIJAR, platform dokumentasi acara dengan akses terkontrol.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const { home, showSignIn } = await accountNavigation();
+
   return (
     <html lang="id">
       <body className="flex min-h-screen flex-col">
@@ -25,8 +31,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Lompat ke konten
         </a>
         <header className="border-b border-border">
-          <div className="shell flex min-h-19 items-center justify-between gap-4">
-            <Link href="/" className="brand" aria-label="PIJAR, beranda">
+          <div className="shell flex min-h-16 items-center justify-between gap-3 md:min-h-18 md:gap-4">
+            <Link
+              href={home}
+              prefetch={false}
+              className="brand"
+              aria-label={
+                home === "/" ? "PIJAR, beranda" : "PIJAR, portal akun"
+              }
+            >
               <Aperture
                 size={25}
                 strokeWidth={1.55}
@@ -37,7 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Link>
             <nav
               aria-label="Navigasi utama"
-              className="flex items-center gap-4"
+              className="flex items-center gap-3 md:gap-5"
             >
               <Link
                 href="/status"
@@ -45,7 +58,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               >
                 Status layanan
               </Link>
-              <SignInLink />
+              {showSignIn && (
+                <Link
+                  href="/login"
+                  className="inline-flex min-h-11 items-center text-sm font-bold underline-offset-4 hover:underline"
+                >
+                  Masuk
+                </Link>
+              )}
             </nav>
           </div>
         </header>

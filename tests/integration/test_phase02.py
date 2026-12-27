@@ -1,7 +1,7 @@
 """Controlled Google protocol fixtures against an isolated real PostgreSQL and Redis."""
 
 from contextlib import asynccontextmanager
-from datetime import timedelta
+from datetime import datetime, timedelta
 from os import environ
 from pathlib import Path
 from secrets import token_hex, token_urlsafe
@@ -23,9 +23,10 @@ from app.core.config import DatabaseSettings, Settings
 from app.core.database import make_engine
 from app.main import create_app
 from app.manage import bootstrap_superadmin, create_organization
-from app.models.identity import AuditLog, OrganizationMember, User, WebSession
+from app.models.identity import AuditLog, Organization, OrganizationMember, User, WebSession
 from app.security.google_oidc import AUTHORIZE, TOKEN, GoogleOIDC
 from app.security.web_session import now_utc, token_digest
+from app.services.membership import set_membership
 
 pytestmark = [pytest.mark.anyio, pytest.mark.skipif(
     environ.get("POSTGRES_HOST") != "postgres-auth-test", reason="Use the isolated phase02-tests service"
@@ -118,7 +119,8 @@ async def auth_client(signing_key, *, secure=False, rate=30):
 
 
 async def begin(client, destination="/profile"):
-    result = await client.get("/api/v1/auth/google", params={"next": destination})
+    params = {"next": destination} if destination is not None else None
+    result = await client.get("/api/v1/auth/google", params=params)
     assert result.status_code == 303
     locator = urlsplit(result.headers["location"])
     assert f"{locator.scheme}://{locator.netloc}{locator.path}" == AUTHORIZE
@@ -141,10 +143,10 @@ async def callback(client, fixture, fields, subject, *, email=None, overrides=No
     return await client.get("/api/v1/auth/google/callback", params={"state": fields["state"][0], "code": "fixture-code"})
 
 
-async def login(client, fixture, subject, destination="/profile"):
+async def login(client, fixture, subject, destination="/profile", *, expected_destination=None):
     fields, _ = await begin(client, destination)
     result = await callback(client, fixture, fields, subject)
-    assert result.headers["location"] == destination
+    assert result.headers["location"] == (expected_destination or destination)
     profile = await client.get("/api/v1/auth/me")
     assert profile.status_code == 200, profile.text
     return profile.json()
@@ -164,7 +166,7 @@ async def test_valid_oidc_session_rotation_cookie_and_logout(database_admin, sig
         invalid = await client.get("/api/v1/auth/google/callback", params={"state": "wrong", "code": "fixture-code"})
         assert invalid.headers["location"] == "/login?error=restart" and not fixture.exchange
         response = await callback(client, fixture, fields, subject)
-        assert response.headers["location"] == "/profile"
+        assert response.headers["location"] == "/client"
         cookies = response.headers.get_list("set-cookie")
         assert any(cookie.startswith("__Host-pijar_session=") and "HttpOnly" in cookie and "Secure" in cookie for cookie in cookies)
         verifier = fixture.exchange[0]["code_verifier"][0]
@@ -187,6 +189,88 @@ async def test_valid_oidc_session_rotation_cookie_and_logout(database_admin, sig
         response = await client.post("/api/v1/auth/logout", headers={"Origin": fixture.settings.web_base_url})
         assert response.status_code == 204 and "Max-Age=0" in response.headers["set-cookie"]
         assert (await client.get("/api/v1/auth/me")).status_code == 401
+
+
+async def check_login_redirects_by_current_grants(signing_key, owner_sub, admin_sub, client_sub, org_id):
+    async with auth_client(signing_key) as (browser, provider):
+        assert (await browser.get("/api/v1/auth/navigation")).status_code == 401
+        client = await login(browser, provider, client_sub, None, expected_destination="/client")
+        client_session = browser.cookies.get("pijar_session")
+        assert (await browser.get("/api/v1/auth/navigation")).json() == {"home": "/client"}
+
+        await login(browser, provider, owner_sub, None, expected_destination="/superadmin")
+        assert (await browser.get("/api/v1/auth/navigation")).json() == {"home": "/superadmin"}
+        assert (await browser.get("/api/v1/auth/me", headers={
+            "Cookie": f"pijar_session={client_session}"
+        })).status_code == 401
+        await login(browser, provider, owner_sub, "/admin")
+        owner_session = browser.cookies.get("pijar_session")
+
+        await login(browser, provider, admin_sub, None, expected_destination="/admin")
+        navigation = await browser.get("/api/v1/auth/navigation")
+        assert navigation.json() == {"home": "/admin"}
+        assert "set-cookie" not in navigation.headers
+        assert (await browser.get("/api/v1/auth/me", headers={
+            "Cookie": f"pijar_session={owner_session}"
+        })).status_code == 401
+        assert (await browser.get("/api/v1/auth/portals/superadmin")).status_code == 403
+        await login(browser, provider, admin_sub, "/superadmin", expected_destination="/admin")
+        await login(browser, provider, admin_sub, "/client")
+        await login(browser, provider, admin_sub, "/status", expected_destination="/admin")
+
+        assert (await login(browser, provider, client_sub, "/admin", expected_destination="/client"))["id"] == client["id"]
+        for portal in ("admin", "superadmin"):
+            assert (await browser.get(f"/api/v1/auth/portals/{portal}")).status_code == 403
+        assert (await browser.get(f"/api/v1/auth/organizations/{org_id}")).status_code == 403
+        assert (await browser.post("/api/v1/auth/logout", headers={
+            "Origin": provider.settings.web_base_url
+        })).status_code == 204
+        assert (await browser.get("/api/v1/auth/portals/client")).status_code == 401
+        assert (await browser.get("/api/v1/auth/navigation")).status_code == 401
+        assert (await login(browser, provider, client_sub, None, expected_destination="/client"))["id"] == client["id"]
+
+
+
+@pytest.mark.parametrize(
+    ("issued_offset", "expiry_offset", "not_before_offset", "destination"),
+    [
+        (0, 300, None, "/profile"),
+        (5, 300, None, "/login?error=google"),
+        (0, 0, None, "/login?error=google"),
+        (-10, 300, 5, "/login?error=google"),
+    ],
+    ids=["subsecond-iat-skew", "future-iat", "expires-during-retry", "future-nbf"],
+)
+async def test_clock_retry_revalidates_google_token(
+    database_admin, signing_key, monkeypatch, issued_offset, expiry_offset, not_before_offset, destination
+):
+    reference_second = int(now_utc().timestamp())
+    verification_time = reference_second - 0.238
+    waits = []
+
+    class VerificationClock:
+        @staticmethod
+        def now(tz=None):
+            return datetime.fromtimestamp(verification_time, tz)
+
+    def advance_clock(seconds):
+        nonlocal verification_time
+        waits.append(seconds)
+        verification_time += seconds
+
+    monkeypatch.setattr(jwt.api_jwt, "datetime", VerificationClock)
+    monkeypatch.setattr("app.security.google_oidc.sleep", advance_clock)
+
+    async with auth_client(signing_key) as (client, fixture):
+        fields, _ = await begin(client)
+        overrides = {"iat": reference_second + issued_offset, "exp": reference_second + expiry_offset}
+        if not_before_offset is not None:
+            overrides["nbf"] = reference_second + not_before_offset
+        result = await callback(client, fixture, fields, f"clock-{token_hex(6)}", overrides=overrides)
+        assert result.headers["location"] == destination
+        assert waits == [1] and len(fixture.exchange) == 1
+        expected_status = 200 if destination == "/profile" else 401
+        assert (await client.get("/api/v1/auth/me")).status_code == expected_status
 
 
 async def test_google_exchange_failure_has_safe_audit_reason(database_admin, signing_key):
@@ -255,6 +339,7 @@ async def test_role_matrix_and_two_tenants(database_admin, signing_key):
                 bootstrap_superadmin(db, admin_id)
             org_a = create_organization(db, f"test-a-{token_hex(4)}", "Fixture organization A")
             org_b = create_organization(db, f"test-b-{token_hex(4)}", "Fixture organization B")
+            set_membership(db, org_b, owner_id, "ADMIN", "active")
         assert (await owner.get("/api/v1/auth/me")).status_code == 401
         assert (await login(owner, owner_oidc, owner_sub))["role"] == "SUPERADMIN"
         owner_portal = await owner.get("/api/v1/auth/portals/superadmin")
@@ -281,10 +366,19 @@ async def test_role_matrix_and_two_tenants(database_admin, signing_key):
         assert (await other.get(f"/api/v1/auth/organizations/{org_a}")).status_code == 403
         assert (await other.get(f"/api/v1/auth/organizations/{org_b}")).status_code == 200
         assert (await owner.get(f"/api/v1/auth/organizations/{org_a}")).status_code == 403
+        await check_login_redirects_by_current_grants(signing_key, owner_sub, admin_sub, other_sub, org_a)
         assert (await admin.put(member_a, headers=owner_origin, json={"role": "ADMIN", "status": "active"})).status_code == 403
-        assert (await owner.put(member_a, headers=owner_origin, json={"role": "CLIENT", "status": "disabled"})).status_code == 204
+        assert (await owner.put(member_a, headers=owner_origin, json={"role": "ADMIN", "status": "disabled"})).status_code == 204
         assert (await admin.get("/api/v1/auth/portals/admin")).status_code == 403
         assert (await admin.get(f"/api/v1/auth/organizations/{org_a}")).status_code == 403
+        await login(admin, admin_oidc, admin_sub, "/admin", expected_destination="/client")
+        assert (await owner.put(member_a, headers=owner_origin, json={"role": "CLIENT", "status": "disabled"})).status_code == 204
+        with Session(database_admin) as db, db.begin():
+            set_membership(db, org_b, admin_id, "ADMIN", "active")
+            db.get(Organization, org_b).status = "disabled"
+        await login(admin, admin_oidc, admin_sub, "/admin", expected_destination="/client")
+        assert (await admin.get("/api/v1/auth/portals/admin")).status_code == 403
+        assert (await admin.get("/api/v1/auth/navigation")).json() == {"home": "/client"}
         path = f"/api/v1/auth/accounts/{admin_id}/status"
         assert (await owner.patch(path, headers=owner_origin, json={"status": "disabled"})).status_code == 204
         assert (await admin.get("/api/v1/auth/me")).status_code == 401
@@ -300,7 +394,7 @@ async def test_role_matrix_and_two_tenants(database_admin, signing_key):
         with Session(database_admin) as db:
             events = set(db.scalars(select(AuditLog.action)).all())
             assert {"access.denied", "login.success", "login.failure", "role.assigned", "role.changed",
-                    "account.status_changed", "session.revoked"}.issubset(events)
+                    "membership.status_changed", "account.status_changed", "session.revoked"}.issubset(events)
 
 
 async def test_rate_limit_and_database_constraints(database_admin, signing_key):

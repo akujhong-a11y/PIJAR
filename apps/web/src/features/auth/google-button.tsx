@@ -1,15 +1,17 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
 
 export function GoogleButton({
   endpoint,
   destination,
+  describedBy,
 }: {
   endpoint?: string;
-  destination: string;
+  destination?: string;
+  describedBy?: string;
 }) {
   const [pending, setPending] = useState(false);
   useEffect(() => {
@@ -24,10 +26,29 @@ export function GoogleButton({
       method="get"
       onSubmit={() => setPending(true)}
     >
-      <input name="next" value={destination} type="hidden" />
-      <Button type="submit" disabled={!endpoint || pending} aria-busy={pending}>
-        {pending ? "Menghubungkan ke Google…" : "Lanjutkan dengan Google"}
-        <ArrowUpRight size={16} aria-hidden />
+      {destination && <input name="next" value={destination} type="hidden" />}
+      <Button
+        type="submit"
+        className="google-action min-h-12 w-full sm:w-auto"
+        disabled={!endpoint || pending}
+        aria-busy={pending}
+        aria-describedby={describedBy}
+      >
+        {pending ? (
+          <>
+            <LoaderCircle
+              size={17}
+              aria-hidden
+              className="shrink-0 motion-safe:animate-spin"
+            />
+            Menghubungkan ke Google…
+          </>
+        ) : (
+          <>
+            Lanjutkan dengan Google
+            <ArrowUpRight size={16} aria-hidden className="shrink-0" />
+          </>
+        )}
       </Button>
       {pending && (
         <p role="status" className="sr-only">

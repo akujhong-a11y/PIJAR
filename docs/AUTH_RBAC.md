@@ -20,7 +20,13 @@ Organization reads are scoped by current account ID, active membership and activ
 
 The account page shows `role` as **Role global** and uses server-authorized `portals` for **Hak akses aktif**. Each returned organization shows its own role and **Aktif** membership status. The API includes only active memberships in active organizations. An account with a global CLIENT role and an active ADMIN membership therefore sees organizer access under **Hak akses aktif** and ADMIN under that organization's **Role organisasi**. FastAPI checks the requested portal and organization on each protected request.
 
-The authenticated account menu submits logout through the origin-checked POST endpoint. The superadmin workspace lists the actual account-level `permissions` returned by the API. Organization grants remain scoped to their own membership, with the organizer workspace showing active ADMIN memberships.
+The authenticated account menu submits logout through the origin-checked POST endpoint. The superadmin dashboard translates relevant account-level `permissions` from the API into readable task labels. The organization workspace links only to active ADMIN memberships returned for the account. Personal details and additional authorized portals are available through `/profile`.
+
+The single `/login` page redirects after successful Google sign-in. The API loads the new account's global and organization grants using the same rules as the protected portal endpoints. With no usable return path, the API selects `/superadmin`, `/admin`, then `/client`, in that order. An organizer must have an active ADMIN membership in an active organization. An exact `next` for one of the portal paths or `/profile` is used only if the new account can open it. Portal authorization is checked again on the resulting request.
+
+The web navbar checks the session through `GET /api/v1/auth/navigation` when the browser presents a PIJAR cookie. A valid session gets the same default portal as the Google callback. Guests see the home link and **Masuk**. The logo is a GET navigation, while the account menu submits logout through the origin-checked POST endpoint.
+
+The [Phase 02I closure audit](../VALIDATION.md#phase-02i--closure-audit) records the verified role matrix, tenant boundaries and the owner-reported live walkthrough. Primary local database checks use a read-only transaction and report role and membership results without exposing provider subjects, session digests or account email addresses.
 
 ### Local operator bootstrap
 

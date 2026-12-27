@@ -9,6 +9,8 @@
 *.keystore
 *credentials*.json
 *client_secret*.json
+.pgpass
+pgpass.conf
 # JS / Python / Flutter
 node_modules/
 .next/
@@ -51,6 +53,9 @@ backups/
 *.safetensors
 *.zip
 *.sql.gz
+*.dump
+*.pgdump
+*.backup
 # personal image files (allowlist curated assets only after review)
 *.jpg
 *.jpeg

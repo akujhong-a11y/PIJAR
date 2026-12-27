@@ -25,8 +25,10 @@ export type Profile = z.infer<typeof profileContract>;
 
 const returnPaths = ["/profile", "/client", "/admin", "/superadmin"];
 
-export function safeDestination(value: string | string[] | undefined): string {
+export function safeDestination(
+  value: string | string[] | undefined,
+): string | undefined {
   return typeof value === "string" && returnPaths.includes(value)
     ? value
-    : "/profile";
+    : undefined;
 }

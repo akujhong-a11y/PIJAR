@@ -1,4 +1,6 @@
+import { CircleAlert, Info } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { GoogleButton } from "@/features/auth/google-button";
 import { safeDestination } from "@/lib/auth-contract";
 import { googleLoginConfig } from "@/services/auth-client";
@@ -21,7 +23,7 @@ export default async function LoginPage({
     query.error === "restart"
       ? "Sesi masuk sudah berakhir atau tidak cocok. Mulai lagi di tab ini dan pilih akun Google yang ingin digunakan."
       : query.error === "google"
-        ? "Google belum dapat menyelesaikan proses masuk. Coba lagi dan pilih akun yang ingin digunakan."
+        ? "Google belum dapat menyelesaikan proses masuk. Mulai percobaan baru dan pilih akun Anda."
         : query.error === "rate"
           ? "Terlalu banyak percobaan. Coba lagi sebentar."
           : query.error === "unavailable"
@@ -33,13 +35,19 @@ export default async function LoginPage({
       : query.notice === "session"
         ? "Masuk untuk melanjutkan. Sesi Anda mungkin telah berakhir."
         : null;
+  const unavailable = endpoint
+    ? null
+    : config
+      ? "Google Sign-In belum dikonfigurasi di lingkungan ini."
+      : "Pemeriksaan layanan masuk sedang tidak tersedia.";
+  const feedback = unavailable ?? error;
 
   return (
-    <section className="shell hero" aria-labelledby="login-title">
-      <div className="min-w-0 space-y-5 border-t-2 border-primary bg-surface px-5 py-8 sm:px-9 sm:py-10">
+    <section className="shell login-layout" aria-labelledby="login-title">
+      <div className="min-w-0 space-y-5 border-t-2 border-primary pt-6 md:space-y-6 md:pt-8">
         <h1
           id="login-title"
-          className="font-display text-5xl tracking-tight md:text-7xl"
+          className="font-display text-[clamp(2.85rem,5.4vw,5.4rem)] leading-[0.99] tracking-[-0.045em] text-balance"
         >
           Masuk ke PIJAR
         </h1>
@@ -48,34 +56,50 @@ export default async function LoginPage({
           Anda.
         </p>
         {notice && (
-          <p role="status" className="text-support">
+          <p
+            role="status"
+            className="flex max-w-sm items-start gap-2 border-l-2 border-border pl-3 text-sm text-support"
+          >
+            <Info size={16} aria-hidden className="mt-1 shrink-0" />
             {notice}
           </p>
         )}
-        {error && (
-          <p role="alert" className="font-bold text-accent-ink">
-            {error}
+        {feedback && (
+          <p
+            id="login-feedback"
+            role={error && !unavailable ? "alert" : "status"}
+            className="flex max-w-sm items-start gap-2.5 border-l-2 border-accent bg-paper px-3.5 py-3 text-sm font-bold text-accent-ink"
+          >
+            <CircleAlert size={17} aria-hidden className="mt-0.5 shrink-0" />
+            {feedback}
           </p>
         )}
         <GoogleButton
           endpoint={endpoint}
           destination={safeDestination(query.next)}
+          describedBy={feedback ? "login-feedback" : undefined}
         />
-        {!endpoint && (
-          <p className="text-sm text-support">
-            {config
-              ? "Google Sign-In belum dikonfigurasi di lingkungan ini."
-              : "Pemeriksaan layanan masuk sedang tidak tersedia."}
-          </p>
+        {(!config || query.error === "unavailable") && (
+          <Link
+            href="/status"
+            className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4"
+          >
+            Periksa status layanan
+          </Link>
         )}
       </div>
-      <figure className="photo-frame hidden min-[54rem]:block">
-        <Image
-          src="/pijar-event.webp"
-          alt="Meja acara di taman"
-          fill
-          sizes="(min-width: 864px) 52vw, 90vw"
-        />
+      <figure>
+        <div className="photo-frame login-photo">
+          <Image
+            src="/pijar-event.webp"
+            alt="Meja acara sebelum tamu tiba di taman"
+            fill
+            sizes="(min-width: 1280px) 560px, (min-width: 864px) 49vw, 91vw"
+          />
+        </div>
+        <figcaption className="mt-2 border-t border-border pt-2 text-sm text-support">
+          Ilustrasi suasana acara
+        </figcaption>
       </figure>
     </section>
   );

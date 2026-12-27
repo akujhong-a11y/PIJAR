@@ -11,3 +11,11 @@ CLIENT and SUPERADMIN are account-level roles. ADMIN is scoped to an active orga
 Public pages retain the Phase 01 design. Portal rendering requires a backend grant. Phase 02 adds no event or photo authorization grants, and live Google testing requires the owner's OAuth web client configuration. See [RBAC](../AUTH_RBAC.md) and [Google setup](../GOOGLE_INTEGRATION.md).
 
 The web login uses the configured public origin for its form action. Alternate-host starts return to that origin before the flow cookie is issued. When the callback has no matching flow, the web UI asks the user to start a new attempt. Failure audits use fixed reason categories, while the browser displays concise recovery instructions.
+
+After verified login, FastAPI selects the initial portal using the same account and active-organization grants as protected requests. An authorized, allowlisted return path takes precedence. Otherwise the portal order is superadmin, admin, then client. The web proxy forwards only known internal destinations.
+
+The request-specific navbar uses a read-only authenticated API response with the default portal from the same selector. A document request with no PIJAR cookie can render guest navigation without contacting the API.
+
+### Phase 02H portal layout decision
+
+Each authorized portal renders its own workspace after the existing FastAPI permission check. The platform console shows readable labels for the current platform grants and reuses the existing API readiness check. The organizer workspace uses the active ADMIN grants returned for that account. The participant workspace has horizontal navigation and an editorial empty state. `/profile` remains the place for personal information and account-level details. The shared account menu and authenticated brand link retain their existing session behavior. Future portal links remain in the page inventory until their routes are implemented and authorized.

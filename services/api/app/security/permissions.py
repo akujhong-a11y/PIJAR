@@ -50,15 +50,7 @@ def scoped_memberships(user_id: UUID):
     ).order_by(Organization.name, Organization.id)
 
 
-def current_principal(request: Request, db: DB) -> Principal:
-    token = get_cookie(request, "session")
-    entry = find_session(db, token) if token else None
-    if entry is None:
-        if request.url.path in {"/api/v1/auth/portals/admin", "/api/v1/auth/portals/superadmin"} or request.method in {"PUT", "PATCH"}:
-            audit(db, "access.denied", "denied", reason="unauthenticated", request_id=request.state.request_id)
-            db.commit()
-        raise AuthError(401, "unauthenticated", "Sign in to continue")
-    session, user = entry
+def load_principal(db: Session, session: WebSession, user: User) -> Principal:
     memberships = db.execute(scoped_memberships(user.id)).all()
     roles = {user.role_code, *(role for _, role in memberships)}
     permissions: dict[str, set[str]] = defaultdict(set)
@@ -68,6 +60,17 @@ def current_principal(request: Request, db: DB) -> Principal:
     return Principal(session, user, frozenset(permissions[user.role_code]), {
         org.id: Grant(org, role, frozenset(permissions[role])) for org, role in memberships
     })
+
+
+def current_principal(request: Request, db: DB) -> Principal:
+    token = get_cookie(request, "session")
+    entry = find_session(db, token) if token else None
+    if entry is None:
+        if request.url.path in {"/api/v1/auth/portals/admin", "/api/v1/auth/portals/superadmin"} or request.method in {"PUT", "PATCH"}:
+            audit(db, "access.denied", "denied", reason="unauthenticated", request_id=request.state.request_id)
+            db.commit()
+        raise AuthError(401, "unauthenticated", "Sign in to continue")
+    return load_principal(db, *entry)
 
 
 Current = Annotated[Principal, Depends(current_principal)]

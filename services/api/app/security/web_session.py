@@ -47,7 +47,8 @@ def find_session(db: Session, token: str) -> tuple[WebSession, User] | None:
     return (row[0], row[1]) if row else None
 
 
-def create_session(db: Session, user: User, previous: str | None, seconds: int, request_id: str | None = None) -> str:
+def create_session(db: Session, user: User, previous: str | None, seconds: int,
+                   request_id: str | None = None) -> tuple[str, WebSession]:
     now = now_utc()
     if previous:
         rotated = db.execute(update(WebSession).where(
@@ -56,6 +57,7 @@ def create_session(db: Session, user: User, previous: str | None, seconds: int, 
         if rotated.rowcount:
             audit(db, "session.revoked", "success", actor_id=user.id, reason="login_rotation", request_id=request_id)
     token = token_urlsafe(32)
-    db.add(WebSession(user_id=user.id, token_digest=token_digest(token), created_at=now,
-                      expires_at=now + timedelta(seconds=seconds)))
-    return token
+    session = WebSession(user_id=user.id, token_digest=token_digest(token), created_at=now,
+                         expires_at=now + timedelta(seconds=seconds))
+    db.add(session)
+    return token, session

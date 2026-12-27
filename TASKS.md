@@ -26,13 +26,40 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [x] Verify controlled OAuth callbacks, expiry and revocation, CSRF, the role matrix, two-tenant isolation, browsers and Phase 01 regression.
 - [x] Record Phase 02 acceptance status and live OAuth evidence.
 - [x] Verify linked-account Google sign-in and the authorized local SUPERADMIN bootstrap, including grants and audit events.
-- [ ] Verify SUPERADMIN portal access after a live logout and Google re-login.
+- [x] Record owner-reported SUPERADMIN portal access and corroborate live logout and Google re-login in the primary audit log.
 - [x] Verify local ADMIN membership provisioning, organization-scoped grants, audit events and account isolation.
 - [x] Verify the provisioned ADMIN can open `/admin` and is denied `/superadmin` after a live Google sign-in.
 - [x] Distinguish global role, active portal access, organization role and membership status in the profile. Verify the display and portal access with isolated regression tests.
 - [x] Verify the local OAuth origin and callback, improve flow recovery, and give the participant, organizer, and superadmin portals distinct layouts with shared account navigation.
 - [x] Re-run the Phase 02 acceptance suites, Phase 01 regression and credential checks after the authentication and interface refinements.
-- [ ] Verify the requested live CLIENT account and confirm both privileged portals deny access.
+- [x] Reproduce and correct the subsecond Google ID token issuance-time rejection in the local API.
+- [x] Confirm a fresh live Google sign-in for the organizer with the corrected verifier.
+- [x] Select the post-login portal from current RBAC grants and honor only authorized internal return paths.
+- [x] Render session-aware logo navigation and verify session persistence across page changes, refresh, and intentional logout.
+- [x] Verify the designated live CLIENT account in the primary database and record the owner's manual role checks. Verify both privileged-portal denials in the isolated browser regression.
+
+### Phase 02H — UI/UX refinement
+
+- [x] Obtain explicit Phase 02H approval and record the owner's report that the preceding authenticated navigation and all-role manual checks were complete.
+- [x] Refine the public pages, login states, profile, account navigation, and each role workspace using the existing design system and assets.
+- [x] Verify lint, typecheck, formatting and the production web build.
+- [x] Verify the five viewports, keyboard navigation, accessibility, and authentication, redirect, RBAC and navigation regressions on the isolated stack.
+- [x] Record Phase 02H acceptance as PASS, the saved validation evidence, and the separate manual Google walkthrough in `PROGRESS.md`.
+
+#### Role-based dashboard refinement
+
+- [x] Render separate platform, organization, and participant layouts from the existing server-authorized portal response.
+- [x] Move personal details to the profile and document the future navigation destinations.
+- [x] Verify the distinct layouts, keyboard access, responsive views and session regressions on the isolated stack. Capture all three portals at 390 px and 1440 px.
+- [x] Synchronize the authorized local web runtime at `http://localhost:3100`, verify service readiness and preserve Google OAuth configuration. Match all six role screenshots on the identical web image in the isolated stack.
+
+### Phase 02I — Final acceptance audit
+
+- [x] Obtain explicit approval for the final acceptance audit and review the implementation against the Master Blueprint and Phase 02 architecture.
+- [x] Run Phase 00 and Phase 01 regressions, current builds, lint, typecheck, formatting, and disposable PostgreSQL authentication and RBAC suites.
+- [x] Run the isolated browser and accessibility checks, including the sign-in button's configured and unconfigured states.
+- [x] Verify the local Google configuration and the registered SUPERADMIN and ADMIN organization grants using read-only checks.
+- [x] Record the owner's 21/21 live report, corroborate the three accounts with read-only evidence and close Phase 02 as PASS against the full [22-criterion matrix](VALIDATION.md#phase-02i--closure-audit).
 
 ## Phase 03 — Event & Album Management
 - [ ] Obtain explicit owner approval to begin Phase 03 after Phase 02 acceptance.

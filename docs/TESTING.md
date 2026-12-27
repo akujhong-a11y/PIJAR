@@ -68,6 +68,10 @@ Run the Phase 02 backend suite before the isolated browser services to initializ
 
 For the local live acceptance gate, match the authorized account and organization grants against read-only PostgreSQL results. For the owner, record the portal before and after logout and Google re-login. For the designated client, record the client portal and both privileged-portal denials. Correlate with `login.success`, `logout`, and `access.denied` in the audit table. Record outcomes and timestamps without copying session cookies, authorization codes or callback URLs containing query strings.
 
+For an acceptance audit on an existing local stack, use `docker compose start` to resume its current containers when needed. Build test images and run the suites against the disposable databases. Use `PIJAR_WEB_TEST_URL` and `PIJAR_AUTH_BROWSER_URL` set to `http://localhost:3102` to test the current web image with the isolated API. Use `PIJAR_TEST_GOOGLE_UNCONFIGURED=1` for the disabled-button case on that stack. Synthetic configuration for the enabled-button case belongs only on the isolated API. For Phase 00 regression, run the structural validator on an archive of checkpoint `fdd7427`. The starter-only checks flag runtime files on a later working tree by design.
+
+The [Phase 02 closure audit](../VALIDATION.md#phase-02i--closure-audit) records the five responsive widths, screenshot comparisons, live role evidence and automated regression results. The [progress record](../PROGRESS.md#phase-02i-closure-audit) contains the commands used.
+
 ## AI evaluation
 Record artifact hash/version, dataset split and number of identities/pairs, threshold, quality rules and failures. Precision=TP/(TP+FP), Recall=TP/(TP+FN), F1=2PR/(P+R), FMR=false accepts/impostor attempts, FNMR=false rejects/genuine attempts. Define denominators and unknown/no-face handling; include ranking recall@K and error cases. Measure actual p50/p95 end-to-end search including query preprocessing, not just DB time. No simulated numbers as actual performance.
 

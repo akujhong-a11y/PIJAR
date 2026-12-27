@@ -10,6 +10,26 @@
 - Clarified account profiles by displaying global role, active portal access, organization role and membership status separately. The updated browser regression covers active and disabled memberships, portal denial and mobile accessibility.
 - Bound Google sign-in to the configured public origin, enabled explicit account selection, and added clearer OAuth restart messages and fixed audit reasons. Refined the login, access-denied and authenticated pages, with distinct role workspaces and an account menu.
 - Re-ran the acceptance suites on 2026-12-27 WIB. The build, 8 Playwright tests, 14 backend tests, 7 Phase 01 regression tests and credential audit passed. Phase 02 remains PARTIAL pending the requested live CLIENT and SUPERADMIN checks.
+- Fixed a reproduced Google sign-in rejection caused by a subsecond ID token issuance-time lead. The verifier retries once after a short wait with the same claim checks and a single authorization code exchange.
+- Added post-login redirects based on current account and organization grants. Valid return paths are honored only when the authenticated account can open them.
+- Made the navbar session-aware. The logo uses the current authorized portal for signed-in users, and the **Masuk** link appears for guests.
+
+### Phase 02H UI/UX refinement
+
+- Refined the landing and sign-in layouts with the existing editorial photograph, session-aware actions, and clearer pending, disabled, and error states.
+- Added section navigation for the superadmin and organizer workspaces, clarified membership and account details, and kept the participant workspace focused on participant access.
+- Moved the focused skip link above the header so it cannot cover the page heading on a narrow screen.
+- Closed Phase 02H with acceptance PASS on the production build, five viewport checks, 10 browser tests, one targeted sign-in presentation test, and 18 backend regressions. The manual walkthrough with real Google accounts on the refined UI remains NOT RUN.
+- Added a SUPERADMIN console with API readiness and readable platform access, an ADMIN workspace centered on active organization memberships, and a CLIENT home with horizontal navigation and an editorial empty state.
+- Reused the account menu and kept personal account information on the profile. Documented planned destinations in the page inventory.
+- Verified the dashboard layouts in five viewports. The build, 10 browser tests, one synthetic sign-in test and 18 backend regression tests passed. Saved six role screenshots at mobile and desktop widths.
+
+### Phase 02I final acceptance audit
+
+- Re-ran the Phase 00 starter checkpoint validator and the Phase 01 and Phase 02 suites. Verified current web builds, portal behavior and responsive accessibility on the isolated browser stack.
+- Added Git ignore coverage for PostgreSQL password files and common database dump files. Rechecked the working tree, reachable Git history and local runtime for sensitive data.
+- Correlated live Google audit entries for the organizer and owner. The preceding audit left acceptance blocked pending the remaining account walkthrough evidence.
+- Closed Phase 02 as PASS on 2026-12-27 WIB with 22/22 audit criteria. Recorded 21/21 owner-reported manual checks separately from the automated suites and Google fixtures. Confirmed the designated campus Google-linked CLIENT in the main database and matched all six approved dashboard screenshots. Phase 03 awaits explicit approval.
 
 ## Unreleased — Phase 01 core infrastructure (2026-12-26)
 

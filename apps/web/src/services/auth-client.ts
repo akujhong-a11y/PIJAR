@@ -1,7 +1,12 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { z } from "zod";
-import { profileContract, type Portal } from "@/lib/auth-contract";
+import {
+  profileContract,
+  safeDestination,
+  type Portal,
+} from "@/lib/auth-contract";
 
 const cookieNames = new Set([
   "pijar_session",
@@ -46,6 +51,23 @@ export async function googleLoginConfig() {
     return null;
   }
 }
+
+export const accountNavigation = cache(async function accountNavigation() {
+  const guest = { home: "/", showSignIn: true };
+  const cookie = pijarCookies((await headers()).get("cookie"));
+  if (!cookie) return guest;
+
+  const response = await fetchAuth("navigation", { headers: { cookie } }).catch(
+    () => null,
+  );
+  if (response?.status === 401) return guest;
+
+  const payload = response?.ok ? await response.json().catch(() => null) : null;
+  const result = z.object({ home: z.string() }).safeParse(payload);
+  const path = result.success ? result.data.home : undefined;
+  const home = path === "/access-denied" ? path : safeDestination(path);
+  return { home: home ?? "/", showSignIn: false };
+});
 
 export async function portalProfile(portal?: Portal) {
   const requestHeaders = await headers();

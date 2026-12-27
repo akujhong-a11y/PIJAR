@@ -16,9 +16,10 @@ FastAPI assigns `X-Request-ID`. Errors use `{"error":{"code":"...","message":"..
 | Method and endpoint under `/api/v1/auth` | Purpose |
 |---|---|
 | `GET /config` | Returns `google_enabled` and the public `web_origin` configured for browser sign-in. |
-| `GET /google` | Starts Google authorization. Returns 303 or 503 when the provider is unconfigured. The requested return path is allowlisted. |
-| `GET /google/callback` | Consumes the browser-bound login transaction, validates the provider response, sets the web session cookie and returns a 303 redirect. |
+| `GET /google` | Starts Google authorization. Returns 303 or 503 when the provider is unconfigured. The optional `next` is restricted to `/profile`, `/client`, `/admin`, or `/superadmin`. |
+| `GET /google/callback` | Consumes the browser-bound login transaction, validates the provider response, sets the web session cookie and returns 303. An allowed `next` is honored if the authenticated account can open it. The default is the first authorized portal in the order `/superadmin`, `/admin`, `/client`, then `/profile` if permitted. |
 | `GET /me` | Returns own account fields, session expiry, account-level `permissions`, available portals and active organization grants. |
+| `GET /navigation` | Uses the current web session to return `home`, the default authorized destination from the same selector as the Google callback. Returns 401 when the session is absent or invalid. |
 | `GET /portals/{client,admin,superadmin}` | Checks the portal permission on the server, then returns the profile. |
 | `GET /organizations/{org_id}` | Requires an active membership and organization read permission. |
 | `POST /logout` and `POST /sessions/revoke` | Revoke the current session or all sessions for the account. Return 204 and clear the browser cookie. |

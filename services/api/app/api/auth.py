@@ -15,7 +15,7 @@ from app.schemas.auth import AccountUpdate, MembershipUpdate, OrganizationGrant,
 from app.schemas.health import ErrorResponse
 from app.security.auth_errors import AuthError
 from app.security.google_oidc import InvalidIdentity
-from app.security.permissions import Current, DB, Grant, deny, require_platform
+from app.security.permissions import Current, DB, Grant, Principal, deny, load_principal, require_platform
 from app.security.web_session import create_session, get_cookie, now_utc, remove_cookie, set_cookie, token_digest
 from app.services.auth_audit import audit
 from app.services.identity import LoginRejected, resolve_google_account
@@ -32,7 +32,7 @@ FLOW_SECONDS = 600
 class Flow(BaseModel):
     nonce: str
     verifier: str
-    destination: str
+    destination: str | None = None
 
 
 def require_origin(request: Request) -> None:
@@ -69,7 +69,7 @@ def auth_config(request: Request) -> dict[str, str | bool]:
 
 
 @router.get("/google", response_class=RedirectResponse, status_code=303)
-def google_start(request: Request, db: DB, next: str = "/profile") -> RedirectResponse:
+def google_start(request: Request, db: DB, next: str | None = None) -> RedirectResponse:
     check_login_rate(request, db, "start")
     provider = request.app.state.oidc
     if provider is None:
@@ -77,11 +77,22 @@ def google_start(request: Request, db: DB, next: str = "/profile") -> RedirectRe
         raise AuthError(503, "google_unavailable", "Google sign-in is unavailable")
     state = token_urlsafe(32)
     flow = Flow(nonce=token_urlsafe(32), verifier=token_urlsafe(48),
-                destination=next if next in DESTINATIONS else "/profile")
+                destination=next if next in DESTINATIONS else None)
     request.app.state.redis.set(f"pijar:auth:flow:{token_digest(state)}", flow.model_dump_json(), ex=FLOW_SECONDS)
     response = RedirectResponse(provider.authorization_url(state, flow.nonce, flow.verifier), status_code=303)
     set_cookie(response, request.app.state.settings, "flow", state, FLOW_SECONDS)
     return response
+
+
+def login_destination(principal: Principal, requested: str | None = None) -> str:
+    destinations = [
+        f"/{portal}" for portal in ("superadmin", "admin", "client") if principal.can_open(portal)
+    ]
+    if "profile:read" in principal.permissions:
+        destinations.append("/profile")
+    if requested is not None and requested in destinations:
+        return requested
+    return destinations[0] if destinations else "/access-denied"
 
 
 @router.get("/google/callback", response_class=RedirectResponse, status_code=303)
@@ -122,7 +133,10 @@ def google_callback(request: Request, db: DB, state: str = "", code: str = "", e
         for attempt in range(2):
             try:
                 account = resolve_google_account(db, identity)
-                token = create_session(db, account, previous, settings.auth_session_seconds, request.state.request_id)
+                token, session = create_session(
+                    db, account, previous, settings.auth_session_seconds, request.state.request_id
+                )
+                destination = login_destination(load_principal(db, session, account), flow.destination)
                 audit(db, "login.success", "success", actor_id=account.id, request_id=request.state.request_id)
                 db.commit()
                 break
@@ -134,7 +148,6 @@ def google_callback(request: Request, db: DB, state: str = "", code: str = "", e
         db.rollback()
         return failed(str(rejection), clear_flow=True)
 
-    destination = flow.destination if flow.destination in DESTINATIONS else "/profile"
     response = RedirectResponse(destination, status_code=303)
     remove_cookie(response, settings, "flow")
     set_cookie(response, settings, "session", token, settings.auth_session_seconds)
@@ -160,6 +173,11 @@ def me(request: Request, db: DB, principal: Current) -> Profile:
     if "profile:read" not in principal.permissions:
         deny(request, db, principal, "profile:read")
     return profile(principal)
+
+
+@router.get("/navigation")
+def navigation(principal: Current) -> dict[str, str]:
+    return {"home": login_destination(principal)}
 
 
 @router.get("/portals/{portal}")

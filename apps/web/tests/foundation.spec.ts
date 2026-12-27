@@ -9,7 +9,7 @@ const accessibilityTags = [
   "wcag22aa",
 ];
 
-for (const width of [320, 390, 1440]) {
+for (const width of [320, 390, 768, 1024, 1440]) {
   test(`landing layout, components and accessibility at ${width}px`, async ({
     page,
   }, testInfo) => {
@@ -21,6 +21,9 @@ for (const width of [320, 390, 1440]) {
     await expect(
       page.getByRole("link", { name: "Lihat status layanan" }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Masuk ke PIJAR" }),
+    ).toHaveAttribute("href", "/login");
     const photo = page.getByRole("img", { name: /meja panjang/i });
     await expect(photo).toBeVisible();
     await expect
@@ -39,6 +42,7 @@ for (const width of [320, 390, 1440]) {
     expect(axe.violations).toEqual([]);
     await page.keyboard.press("Enter");
     await expect(page.getByRole("main")).toBeFocused();
+    await page.getByRole("main").blur();
     await page.screenshot({
       path: testInfo.outputPath("landing.png"),
       fullPage: true,

@@ -51,10 +51,10 @@ export async function GET(request: NextRequest, context: Context) {
       return localRedirect("/login?error=unavailable");
     const login = new URL("/login", config.web_origin);
     if (request.headers.get("host") !== login.host) {
-      login.searchParams.set("next", next);
+      if (next) login.searchParams.set("next", next);
       return localRedirect(login.href);
     }
-    query.set("next", next);
+    if (next) query.set("next", next);
   } else
     for (const key of ["state", "code", "error"]) {
       const value = input.get(key);
@@ -76,11 +76,12 @@ export async function GET(request: NextRequest, context: Context) {
       safeGoogleLocation(received) ?? "/login?error=unavailable",
       upstream,
     );
-  const destination =
-    received === "/login?error=google" || received === "/login?error=restart"
-      ? received
-      : safeDestination(received ?? undefined);
-  return localRedirect(destination, upstream);
+  if (received === "/login?error=google" || received === "/login?error=restart")
+    return localRedirect(received, upstream);
+  return localRedirect(
+    safeDestination(received ?? undefined) ?? "/access-denied",
+    upstream,
+  );
 }
 
 export async function POST(request: NextRequest, context: Context) {

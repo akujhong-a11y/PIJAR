@@ -4,12 +4,9 @@ import Link from "next/link";
 export default function AccessDeniedPage() {
   return (
     <section className="shell py-10 md:py-20" aria-labelledby="access-title">
-      <div className="mx-auto max-w-xl space-y-5 border-y border-border py-8">
+      <div className="mx-auto max-w-xl space-y-5 border-t-2 border-primary bg-paper p-5 sm:p-8 md:p-10">
         <LockKeyhole size={26} aria-hidden className="text-accent-ink" />
-        <h1
-          id="access-title"
-          className="font-display text-4xl tracking-tight md:text-6xl"
-        >
+        <h1 id="access-title" className="workspace-title">
           Akses ditolak
         </h1>
         <p className="max-w-md text-support">

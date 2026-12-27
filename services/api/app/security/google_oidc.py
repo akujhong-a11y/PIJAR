@@ -2,6 +2,7 @@ from base64 import urlsafe_b64encode
 from dataclasses import dataclass
 from hashlib import sha256
 from hmac import compare_digest
+from time import sleep
 from urllib.parse import urlencode
 
 import httpx
@@ -63,13 +64,21 @@ class GoogleOIDC:
             if not isinstance(token, str) or not 0 < len(token) <= 16384:
                 raise InvalidIdentity("provider_id_token_missing")
             key = self.keys.get_signing_key_from_jwt(token)
-            claims = jwt.decode(
-                token, key.key, algorithms=["RS256"], audience=self.settings.google_client_id,
-                issuer=ISSUERS, options={
+            validation = {
+                "algorithms": ["RS256"],
+                "audience": self.settings.google_client_id,
+                "issuer": ISSUERS,
+                "options": {
                     "require": ["sub", "iss", "aud", "exp", "iat", "nonce", "email", "email_verified"],
                     "strict_aud": True,
                 },
-            )
+            }
+            try:
+                claims = jwt.decode(token, key.key, **validation)
+            except jwt.ImmatureSignatureError:
+                # Wait for a small issuer clock lead without adding claim leeway.
+                sleep(1)
+                claims = jwt.decode(token, key.key, **validation)
         except httpx.HTTPStatusError as error:
             status = error.response.status_code
             reason = "provider_unavailable" if status >= 500 or status == 429 else "provider_exchange_rejected"

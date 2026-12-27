@@ -1,6 +1,153 @@
 # PIJAR Progress
 
-Date: 2026-12-27 (WIB). Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe` on `main`. Phase 02 remains **PARTIAL** pending the requested live CLIENT account check and the SUPERADMIN logout and re-login sequence. Phase 03–17 are **NOT RUN**.
+Date 2026-12-27 (WIB). Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe` on `main`. Phase 02 is **CLOSED/PASS** with 22 of 22 mandatory audit criteria met. Phase 03–17 are **NOT RUN**. Phase 03 is ready for separate owner approval.
+
+## Phase 02I closure audit
+
+The owner approved closure and reported 21/21 manual runtime checks on `http://localhost:3100` for the ZF owner, Akujhong organizer and designated campus participant. The owner reaffirmed the result during this audit. The preceding audit had blocked on live account evidence. The initial read in this audit also lacked the designated CLIENT. The final read-only check at 12:17 WIB confirmed the exact designated campus account, created and signed in through Google at 12:14:31 WIB, with active CLIENT and no ADMIN membership. The same query confirmed the owner's active SUPERADMIN and prior logout and Google re-login at 11:27:24 and 11:27:49 WIB. The organizer retained active global CLIENT and one ADMIN membership in Organisasi Uji A, with logout at 11:50:45 and Google re-login at 11:50:57 WIB. All three accounts had one Google link each. Live browser outcomes come from the owner. The database proves persistence, role grants and audited events. Codex direct Google OAuth completion was **NOT RUN**.
+
+Windows PowerShell, Node 24.14.1, Python 3.13.7, Docker Engine 29.10.2 and Docker Compose 5.8.1 were used. The work was based on `main` at `a09d479`. The main runtime retained Next.js build `KmkS68z_0oGCmUkv6KIpI`. The isolated web matched its Next.js build ID and compiled/public artifact fingerprint. The API source check matched all 23 artifacts. The main stack used migration `0002_identity_and_rbac` with pgvector 0.8.3. Read-only SQL verified roles and audit evidence. The API database identity had no SELECT or DELETE privilege on `audit_logs`.
+
+| Check | Actual command and result |
+| --- | --- |
+| Runtime and settings | `docker info --format '{{.ServerVersion}}'`, `docker compose version`, `docker compose --profile test config --quiet`, and `docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser config --quiet` **PASS**. Compose reported six healthy services. HTTP checks returned 200 for FastAPI `/health/ready`, web `/api/status`, and `/login`. The active callback remains `http://localhost:3100/api/auth/google/callback`. |
+| Static frontend | `npm.cmd run lint`, `npm.cmd run typecheck` and `npm.cmd run format` from `apps/web` **PASS**. |
+| Production build | `docker compose --profile test build web phase01-tests phase02-tests` **PASS** using the matching build cache. The primary containers were not recreated. |
+| Backend units | `..\..\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests` from `services/api` **PASS**. 3 tests in 9.39 s. |
+| Phase 01 runtime regression | `docker compose --profile test run --rm --no-deps -T phase01-tests` **PASS**. 7 tests in 5.91 s covering API readiness, PostgreSQL/pgvector, disposable migrations, real Redis/Celery execution and private MinIO storage. `python scripts/test_db_persistence.py` **PASS** for the synthetic row across the disposable container restart. |
+| Phase 02 backend fixtures | `docker compose --profile test run --rm --no-deps -T phase02-tests` **PASS**. 18 tests in 5.24 s covering the disposable migration cycle, signed OAuth fixtures, session controls, RBAC, tenant denial, CSRF and redirects. |
+| Browser regression | `npm.cmd test -- --output <audit-dir>/browser` from `apps/web` **PASS**. 10 tests in 56.7 s at the isolated origin `http://localhost:3102` with both test URL variables set and `PIJAR_TEST_GOOGLE_UNCONFIGURED=1`. Covered navigation, sessions, role boundary, keyboard, responsive and axe checks. The six dashboard screenshot hashes matched their accepted references. |
+| Configured sign-in presentation | `npm.cmd test -- tests/auth.spec.ts -g 'login and access denied' --output <audit-dir>/configured-login` **PASS**. One test in 9.8 s on the isolated API with synthetic OAuth configuration. Restored the default configuration and stopped the two browser test services. |
+| Phase 00 structural regression | `git archive --format=zip --output=<temp-zip> fdd7427`, `Expand-Archive`, and `python <snapshot>/scripts/validate_foundation.py` **PASS**. 38 required files, 53 placeholders and 18 consistent phase gates. This export was generated from the Git checkpoint. |
+| Git, credentials and assets | `git -c core.autocrlf=false diff --check` and `git -c core.autocrlf=false diff --cached --check` **PASS**. Staging was empty. The script checked seven configured values and sensitive-data patterns against 193 Git-visible paths, 187 reachable historical blobs, 518 log lines and six HTTP responses. Zero applicable matches. `git check-ignore --no-index` and the editorial WebP checksum matched the expected results. |
+
+The Playwright reports and captures are in the Windows temp directory `pijar-phase02-final-690fefe6`. The [acceptance matrix](VALIDATION.md#phase-02i--closure-audit) records all 22 mandatory criteria. There were no application changes for closure. The Git checkpoint is ready for manual review of the existing Phase 02 changes, including the five currently untracked dashboard and account components. No commit, push or automatic deployment was performed. Phase 03 requires explicit approval before work begins.
+
+## Phase 02I final acceptance audit
+
+Historical audit checkpoint before the owner supplied the 21/21 manual result. See the [closure audit](#phase-02i-closure-audit) for the final decision.
+
+The working tree was `main` at `a09d479` with an empty staging diff and the existing Phase 02 and 02H edits. The audit reviewed the approved Phase 02 scope against the Master Blueprint, ADR 0008, the API and migrations, and the browser permission boundary. The [acceptance matrix](VALIDATION.md#phase-02i--final-acceptance-audit) records individual results.
+
+| Command or check | Result |
+| --- | --- |
+| `git archive --format=zip --output=<temp-zip> fdd7427`, `Expand-Archive`, and `python <snapshot>/scripts/validate_foundation.py` | **PASS**. 38 required files, 53 placeholders and 18 phase gates. Running the starter validator directly on the active Phase 02 tree produced the expected **FAIL** for runtime files, dependencies and local artifacts. The original third-party starter ZIP was not part of this check. |
+| `docker compose --profile test config --quiet` and `docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser config --quiet` | **PASS**. Both configurations were checked without printing environment values. |
+| `docker compose --profile test build phase01-tests phase02-tests web` and `docker compose build api` | **PASS**. Test and web images available for the isolated audit. |
+| `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format`, and `npm.cmd run build` from `apps/web` | **PASS**. The host production build generated all app routes. |
+| `..\..\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests` from `services/api` | **PASS**. 3 tests in 67.80 s. |
+| `docker compose --profile test run --rm --no-deps -T phase02-tests` | **PASS**. 18 tests in 8.54 s. Includes signed Google callbacks, the disposable migration cycle, session checks, scoped organization access and role escalation prevention. |
+| `docker compose --profile test run --rm --no-deps -T phase01-tests` | **PASS**. 7 tests in 9.28 s. Includes the live local API, database, queue/worker, migration and private storage checks. |
+| `python scripts/test_db_persistence.py` | **PASS**. One synthetic row survived a restart of `postgres-test`. Its fixture table was removed by the script. |
+| `npm.cmd test -- --output <phase02i-browser-temp>` from `apps/web` | **PASS**. 10 tests in 1.7 min. Both browser URL variables targeted `http://localhost:3102`, with `PIJAR_TEST_GOOGLE_UNCONFIGURED=1`. Browser artifacts are under `pijar-phase02i-browser-a24b76c03e6842559a5deb2970e48f34` in the Windows temp directory. |
+| `npm.cmd test -- tests/auth.spec.ts -g 'login and access denied' --output <configured-browser-temp>` from `apps/web` | **PASS**. 1 test in 1.4 min. Used synthetic OAuth configuration on the isolated API at the same browser origin. The no-flow callback probe returned 303, and its synthetic query marker was absent from 35 isolated service log lines. The default test API configuration was restored and the two browser test services were stopped after the run. |
+| Credentials, history and asset checks | **PASS**. Scanned Git-visible paths, reachable historical blobs, local runtime logs and six local HTTP responses without printing secrets. Fixed missing ignore coverage for `.pgpass`, `pgpass.conf`, `*.dump`, `*.pgdump` and `*.backup`. Re-ran `git check-ignore --no-index` on synthetic paths. The editorial asset hash matches its provenance record. |
+
+Docker Desktop was offline at the start. After its engine became available, `docker compose --profile test start --wait --wait-timeout 120 postgres redis minio worker api web postgres-test postgres-auth-test` resumed the existing containers. The six main services reported healthy and their startup jobs exited 0. The original primary API and web IDs and images were confirmed after startup. The primary database reported migration `0002_identity_and_rbac` and pgvector `0.8.3`. Read-only `psql` checks confirmed the linked SUPERADMIN, the scoped ADMIN with global CLIENT, and privilege audit entries. The designated CLIENT was missing. The audit did not provision accounts or modify roles.
+
+The real Google activity summarized in `VALIDATION.md` came from read-only observations. Prior owner-reported browser tests are separate. The DB confirms the SUPERADMIN logout at 11:27:24 WIB and returning Google login at 11:27:49 WIB. The browser portal outcome for that sequence still needs confirmation. For the designated CLIENT, start at `http://localhost:3100/login` and record `/client` and both privileged-portal denials. Correlate with `login.success`, `logout`, and `access.denied` using approximate WIB timestamps. The audit found another active Google-linked CLIENT-only account. Using it in place of the designated account requires the owner's confirmation.
+
+For a manual Git checkpoint, review `git status --short --untracked-files=all` and `git diff --check`. The audit's only implementation change is repository ignore coverage. Phase 03 requires the live gate to close and explicit approval.
+
+## Phase 02H UI/UX refinement
+
+The owner approved Phase 02H and reported the preceding authenticated navigation and manual checks for all roles as complete. That report is baseline evidence supplied by the owner. This refinement uses the existing editorial image, typography and PIJAR colors, and confines implementation changes to the web frontend and tests.
+
+- The landing pairs the editorial image with a session-aware primary action. The sign-in page keeps its action ahead of the photograph on narrow screens and presents distinct pending, disabled and error states. The existing Google form destination and return-path checks are preserved.
+- The superadmin page has navigation to actual permissions and account details. The organizer page leads with active organizations and scoped ADMIN access. The participant page shows participant access and omits administrative links in that workspace. The profile keeps global role, authorized access and active memberships separate.
+- The visual pass found the keyboard skip link could overlap the sign-in heading on narrow screens. Its focused state now occupies a row before the header. The organizer's account rail also keeps long addresses together where possible and wraps them inside its own width.
+
+### Recovery and acceptance — 2026-12-27 WIB
+
+At resume, `main` pointed to `a09d479`. Git showed an empty index diff, 27 modified files and one existing deletion in the working tree, with no untracked files. The deletion of `sign-in-link.tsx` and the OAuth, backend RBAC and redirect changes belong to earlier Phase 02 work. Phase 02H reused those changes and did not modify the API, credentials, user database or grants.
+
+| State at resume | Finding |
+| --- | --- |
+| COMPLETED | Page and portal refinement, keyboard skip-link fix, and the frontend and backend checks with recorded results. |
+| IN PROGRESS | Reconcile validation evidence and close the Phase 02H documentation. |
+| NOT STARTED | A new walkthrough of the refined UI with real Google accounts. No Phase 02H implementation items were missing. |
+| NEEDS VERIFICATION | The final browser runs had lost their console session. The saved Playwright results confirmed both runs passed after the skip-link fix. |
+
+The checks ran on Windows with PowerShell, Linux Docker Compose, and Chrome on the isolated browser stack at `http://localhost:3102`. Frontend commands ran from `apps/web`. Docker commands ran from the repository root.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Lint, TypeScript and formatting | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format` | **PASS** after the final CSS and test changes. |
+| Production build | `docker compose --profile test build web phase02-tests`, then `docker compose build web` | **PASS**. The final build included the skip-link fix. |
+| Auth, redirect, session, RBAC and tenant isolation regression | `docker compose --profile test run --rm --no-deps phase02-tests` | **PASS**. 18 tests in 4.96 s using signed OAuth fixtures and `pijar_phase02_test`. |
+| Browser, responsive, keyboard and axe regression | `npm.cmd test -- --output <final-temp-dir>` with `PIJAR_WEB_TEST_URL` and `PIJAR_AUTH_BROWSER_URL` set to `http://localhost:3102` and `PIJAR_TEST_GOOGLE_UNCONFIGURED=1` | **PASS**. 10 tests. The saved result records zero failures and contains 21 screenshots. The landing, login, access-denied page, three portals and each role's profile were checked at 320, 390, 768, 1024 and 1440 px. Covered guest and authenticated navigation, role boundaries, default portal links, cookie continuity after navigation and refresh, and intentional logout. |
+| Configured sign-in presentation | `npm.cmd test -- tests/auth.spec.ts -g "login and access denied" --output <enabled-final-temp-dir>` at `http://localhost:3102` with `PIJAR_TEST_GOOGLE_UNCONFIGURED` unset and synthetic Google configuration only on the test API | **PASS**. One targeted test covered the active action, pending/disabled state and restart message. The browser intercepted the form submission locally. |
+| Fresh sign-in walkthrough on the refined UI with real Google accounts | Owner review at `http://localhost:3100/login` | **NOT RUN** in Phase 02H. The owner's earlier report covers the preceding navigation fix. The existing Phase 02 live acceptance checklist is tracked separately. |
+| Live local container status after resume | `docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser ps -a auth-browser-web auth-browser-api` | **BLOCKED**. The Docker Desktop Linux engine pipe was unavailable at resume. The isolated test services could not be inspected or stopped at that point. |
+
+**Phase 02H acceptance PASS** on the implementation and recorded tests. The final browser evidence was recovered from `pijar-phase02h-final-adc50875d4fa4679a551273cb7b13343` and `pijar-phase02h-enabled-final-d41a3c97a1bc4c63895108a858ee1a8e` in the Windows temp directory. The main stack was not redeployed for this refinement.
+
+For manual review, start Docker Desktop if needed. With the local PIJAR stack available, run `docker compose up -d --no-deps --no-build --wait web` to load the tested image. Open `http://localhost:3100/login` without `next` in a separate browser session for each role. Confirm the home route, account details, Admin's scoped membership, authenticated logo, refresh and intentional logout. Try the other privileged routes with the Admin and Client sessions, and Tab through the sign-in page and account menu on mobile. Resume Phase 02 final acceptance only when the owner requests it. Phase 03 requires explicit approval.
+
+If the isolated browser services are still running after Docker Desktop is available, stop them with `docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser stop auth-browser-web auth-browser-api`.
+
+### Role-based dashboard refinement — 2026-12-27 WIB
+
+The owner approved a second Phase 02H design pass. The old shared workspace displayed account details and permission codes across the portals. The new portal views sit behind the existing `portalProfile` server check. The SUPERADMIN console uses a desktop rail and a compact mobile menu. The overview shows a real API readiness result from the existing health client and human-readable labels for granted management permissions. The ADMIN workspace uses membership anchors and records from the backend's active ADMIN grants. The CLIENT view uses a horizontal menu, the existing PIJAR photograph and a participant access empty state. Account details and additional granted portals remain on `/profile`. The shared account menu submits the original protected logout POST.
+
+The browser review reduced the height of the mobile console navigation and tightened the organization workspace. The UI tests verify desktop sidebars beside the headings, mobile reflow above the headings, no sidebar in the CLIENT portal, keyboard focus at real section destinations, and access to the profile through the menu. The test also verifies that a dual-access organizer sees participant content in `/client` and that disabled organization memberships stay out of the organizer workspace. Future navigation is documented in [UI/UX guidelines](docs/UI_UX_GUIDELINES.md#portal-navigation).
+
+| Validation | Command and observed result |
+| --- | --- |
+| Lint, TypeScript and formatting | **PASS**. `npm.cmd run lint`, `npm.cmd run typecheck`, and `npm.cmd run format` from `apps/web`. |
+| Production image | **PASS**. `docker compose build web` built the final workspace bundle. |
+| Authentication, redirect, RBAC and tenant isolation | **PASS**. `docker compose --profile test run --rm --no-deps -T phase02-tests` passed 18 tests in 6.59 s against the disposable auth database. |
+| Browser navigation, layout and accessibility | **PASS**. `npm.cmd test -- --output <temp-folder>/browser` from `apps/web` passed 10 tests in 1.6 min. Both browser URLs targeted `http://localhost:3102` with `PIJAR_TEST_GOOGLE_UNCONFIGURED=1`. All role layouts and profiles passed horizontal overflow and axe checks at 320, 390, 768, 1024 and 1440 px. Keyboard, role-grant filtering, logo navigation, session continuity and logout passed. |
+| Configured login presentation | **PASS**. `npm.cmd test -- tests/auth.spec.ts -g 'login and access denied' --output <temp-folder>/configured-login` passed the targeted Playwright test with synthetic OAuth configuration on the isolated API. |
+| Live Google OAuth on the new dashboards | **NOT RUN**. The refinement was tested with isolated sessions. The live acceptance record is tracked under Phase 02I. |
+
+The six role screenshots at 390 px and 1440 px are in the local Windows temp directory `pijar-dashboards-b6c514ac`. They contain synthetic account and organization names. The primary web and API retained their original container and image IDs. Refinement acceptance is **PASS**. Phase 03 remains **NOT RUN**.
+
+### Phase 02H local runtime synchronization — 2026-12-27 WIB
+
+The owner authorized replacing the local web container. Docker Engine `29.10.2`, Docker Compose `v5.8.1`, and `docker compose config --quiet` passed. The primary web previously used image `8cfb2f7fc7f7` and Next.js build `wRZWkSZ9dgi0Yxlh0muSZ`. `docker compose build web` reused the matching source build cache. `docker compose up -d --no-deps --no-build --force-recreate --wait --wait-timeout 90 web` activated image `c47587b1fceb` and Next.js build `KmkS68z_0oGCmUkv6KIpI` on `http://localhost:3100`.
+
+All six main services reported healthy. The 23 Python and Alembic source files matched the running API, so the API did not need rebuilding. Container and image IDs for the API, worker, PostgreSQL, Redis, MinIO and startup jobs stayed the same. The `.env` checksum was unchanged. Google login stayed enabled at origin `http://localhost:3100` with callback `http://localhost:3100/api/auth/google/callback`.
+
+**PASS** for primary HTTP smoke checks. `/` and `/login` returned HTTP 200, the web served the updated dashboard stylesheet, and the Google form was enabled on the configured web origin. `/api/status` returned `connected`. FastAPI liveness and readiness on port 8100 returned HTTP 200. Each protected portal redirected an unauthenticated request to login. `/api/auth/google` returned HTTP 303 to Google's authorization endpoint with the expected callback and S256. The probe ended at the redirect. Live completion of the Google account chooser and callback remains **NOT RUN** for this synchronization.
+
+**PASS** for dashboard parity. The isolated web initially retained the prior image reference. Recreating only that test web container loaded the exact image running on port 3100. With both browser URL variables targeting `http://localhost:3102`, `npm.cmd test -- tests/auth.spec.ts -g 'isolated cookie sessions' --output <temp-dir>` passed in 29.1 s. The synthetic sessions used the disposable test database. The six portal PNGs at 390 and 1440 px matched the previous screenshots byte-for-byte. Current comparison evidence is in the Windows temp directory `pijar-runtime-sync-18f9b2d4`. The isolated browser services were stopped after comparison.
+
+Local runtime synchronization **PASS**. The updated site is ready for manual testing at `http://localhost:3100/login`.
+
+## Phase 02 critical Google sign-in incident
+
+The live audit recorded `provider_id_token_invalid` at 01:34:46 and 01:35:32 WIB on 2026-12-27. Between them, the active organizer account signed in at 01:34:56, rotated its prior session and logged out at 01:35:24. The failed requests were handled redirects and have no verified actor. They reached the provider response parsing or JWT key/claim verification branch before account lookup and session creation. Recent failure reasons do not identify a specific JWT check and cannot be attributed to a named account.
+
+The active API source hashes matched the staged Phase 02 OAuth, identity and session code. The deployed local settings reported Google enabled, the configured `http://localhost:3100` origin and the exact `/api/auth/google/callback` path. PostgreSQL still reported the active SUPERADMIN and an active ADMIN membership for the organizer. The supplied campus email was absent from the primary database at the initial read. The original source and index were used as the diagnostic baseline.
+
+Root cause confirmed at 01:41:40 WIB when the owner reproduced the failure. Temporary local diagnostics showed that PyJWT raised `ImmatureSignatureError` while validating `iat`. The Google ID token's issuance time was 0.238 seconds ahead of the API's clock at validation. The callback had already passed the browser flow checks and the Google exchange. The rejection occurred before session creation and account persistence. The diagnostic retained the original verification behavior and omitted credentials, tokens, callback inputs and identities.
+
+The OIDC verifier now retries validation once after one second only when PyJWT reports the token is not yet valid. Both attempts use the same strict signature, issuer, audience and time checks. The authorization code exchange still runs once. State, nonce, PKCE, session handling and RBAC retain their original checks.
+
+Baseline regression **PASS**. `docker compose --profile test run --rm --no-deps phase02-tests` passed 14 tests in 4.35 s before the patch. The new regression reproduces the measured offset and checks that future and expired tokens still fail, and that retry does not repeat the exchange.
+
+Fixed backend and browser regression **PASS**. `docker compose --profile test build api phase02-tests` built both images. `docker compose --profile test run --rm --no-deps phase02-tests` passed 18 tests in 4.34 s. The four added cases cover the observed subsecond `iat` lead, a longer `iat` lead, expiration during the wait, and a future `nbf`. From `apps/web`, `npm.cmd test -- tests/auth.spec.ts --output <unique-temp-dir>` passed 3 tests in 20.7 s with `PIJAR_AUTH_BROWSER_URL=http://localhost:3102`. `docker compose up -d --no-deps --no-build --wait --wait-timeout 50 api` loaded the patched verifier into the local API under its normal command. The temporary diagnostic override was removed.
+
+Live confirmation **PASS** for the organizer. PostgreSQL recorded Google sign-ins at 01:45:37 and 01:46:21 WIB on the corrected API. The owner confirmed that the account profile opened and displayed global CLIENT with ADMIN in the organization. The database still reported SUPERADMIN for the owner and an active ADMIN membership for the organizer. The final snapshot recorded a post-fix owner logout, with no subsequent owner re-login. The supplied campus email still had no matching account. These two live acceptance checks remain open. Final acceptance was not resumed.
+
+## Phase 02 role-based login redirect
+
+On 2026-12-27 WIB, the single `/login` page was updated to send an optional return path instead of forcing `/profile`. The successful callback loads the new session's current grants through the same permission logic as protected routes. The default order is `/superadmin`, `/admin`, then `/client`. Only an authorized, allowlisted `next` takes precedence. An inactive membership or organization cannot grant an admin redirect. The resulting portal request still enforces RBAC.
+
+Backend and build **PASS**. `docker compose --profile test build api web phase02-tests`, lint, TypeScript and formatting completed successfully. After correcting a test fixture that attempted to bootstrap a second owner and restoring the role-change audit assertion, `docker compose --profile test run --rm --no-deps phase02-tests` passed 18 tests in 5.45 s. The role matrix uses signed Google fixtures to check all three default destinations, allowed and disallowed return paths, account switching and old-session revocation, logout and returning login, guest denial, and active membership and organization scope. `docker compose up -d --no-deps --no-build --wait --wait-timeout 60 api web` activated the changes on the local stack.
+
+Browser regression **PASS**. With `PIJAR_AUTH_BROWSER_URL=http://localhost:3102`, `npm.cmd test -- tests/auth.spec.ts --output <unique-temp-dir>` passed three tests in 13.5 s. The login form omits a missing or external `next`, and preserves exact internal return paths for guest portal redirects. The isolated browser also verified role boundaries and logout.
+
+Live Google redirect verification is pending. At 01:57 WIB, the registered SUPERADMIN and organizer had their expected grants, with no post-rollout login event for either account. The requested campus address was still absent. Use a fresh visit to `http://localhost:3100/login` without `next` for each authorized account and record the resulting path. Correlate the reported paths with new `login.success` events. Phase 02 final acceptance remains suspended.
+
+## Phase 02 authenticated navigation
+
+The previous behavior was reproduced in the isolated browser stack. An organizer clicked the logo from `/admin`, landed at `/` and saw **Masuk**. The original session cookie remained valid and still opened `/profile`. The issue was the fixed logo destination and a sign-in link controlled by the current path.
+
+The server-rendered navbar now reads `GET /api/v1/auth/navigation` when a PIJAR cookie is present. FastAPI verifies the session and reuses the default portal selection from the successful Google callback. The logo opens the authorized workspace and hides **Masuk** for that session. Requests with no valid session use the guest navigation. Logo clicks, public navigation and refresh remain read-only. The account menu still submits logout through the protected POST route.
+
+**PASS** on 2026-12-27 WIB. `docker compose --profile test build api web phase02-tests`, frontend lint, typecheck and formatting passed. `docker compose --profile test run --rm --no-deps phase02-tests` passed 18 tests in 4.64 s. With `PIJAR_AUTH_BROWSER_URL=http://localhost:3102`, `npm.cmd test -- --output <unique-temp-dir>` passed 8 tests in 17.4 s. The isolated browser verified the guest link and invalid-cookie handling, actual logo paths for all three fixture roles, the same session after visiting public pages and refreshing, denied portal access, and cookie removal after intentional logout. `docker compose up -d --no-deps --no-build --wait --wait-timeout 60 api web` activated the fix locally. Runtime smoke checks returned 200 for the guest landing and 401 from the navigation API without a session.
 
 ## Phase 02 final acceptance audit
 

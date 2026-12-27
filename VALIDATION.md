@@ -50,3 +50,77 @@ Date: 2026-12-27 WIB. Local working tree on `main` at base `9834bbe`. Acceptance
 | Credential and asset exposure checks | PASS | Seven configured values were checked against 188 Git-visible files. Eleven public or unauthenticated HTTP responses and 60 minutes of API and web logs were scanned for applicable secrets and a synthetic callback marker. No matches were found. The only Git-visible image is the synthetic editorial asset documented in [apps/web/README.md](apps/web/README.md). |
 
 Exact commands, results and recovery steps are in the [Phase 02 progress record](PROGRESS.md).
+
+## Phase 02I — Final acceptance audit
+
+Historical checkpoint. The decision is superseded by the [closure audit](#phase-02i--closure-audit).
+
+Date 2026-12-27 WIB. Working tree on `main` at `a09d479`, Windows PowerShell, Node 24.14.1, Python 3.13.7, Docker Engine 29.10.2 and Docker Compose 5.8.1. This audit supersedes the acceptance status above. The Master Blueprint's web-first, backend permission and organization boundaries match the approved Phase 02 scope. Event and photo grants, Drive import and mobile sign-in remain assigned to later phases.
+
+| # | Acceptance criterion | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Live Google OAuth | BLOCKED | The configured API and PostgreSQL audit confirmed real organizer and owner sign-ins. The complete browser walkthrough for the named roles is still open. |
+| 2 | Account persistence | PASS | The live owner and organizer both have one Google link and recurring successful logins. The signed fixture preserves the same account ID on re-login and rejects a second subject with the same email. |
+| 3 | Global SUPERADMIN | PASS | Primary database shows the active linked SUPERADMIN, its role audit, and a live logout followed by a new Google login. The fixture opens `/superadmin` with explicit platform grants. Live browser confirmation of the portal is tracked under criterion 1. |
+| 4 | Organization ADMIN membership | PASS | Primary database shows global CLIENT and one active ADMIN grant in the specified active organization. Previous live evidence covers `/admin` and denial of `/superadmin`. The same scope is covered by current fixtures. |
+| 5 | Default CLIENT | BLOCKED | Current new-user fixtures open `/client` and reject `/admin` and `/superadmin`. The designated campus account is absent from the primary database, so its live portal walkthrough remains open. |
+| 6 | Tenant isolation | PASS | The disposable database tests grant two organizations to different accounts and deny cross-tenant UUID reads. Disabling a membership or organization removes the grant. |
+| 7 | Server-side RBAC | PASS | FastAPI checks current grants and recent authentication for sensitive writes. Fixture checks deny elevation, verify permissions and confirm restricted database grants. |
+| 8 | Role-based redirect | PASS | Signed callbacks exercise default `/superadmin`, `/admin` and `/client`, and verify that an allowed `next` still needs the account's current grants. |
+| 9 | Authenticated navigation | PASS | Playwright verifies the correct logo destination for three roles, guest navigation and hidden sign-in links for active sessions. |
+| 10 | Session persistence | PASS | Playwright retains the same test session after portal navigation, visiting public routes and refresh. |
+| 11 | Session expiration and revocation | PASS | The backend suite verifies expiry, rotation, all-session revocation, and revocation on elevation or account disable. |
+| 12 | Logout | PASS | The backend and browser tests verify intentional POST logout, cookie deletion, server revocation and the return to sign-in. Primary audit also records the owner's live logout at 11:27:24 WIB. |
+| 13 | CSRF protection | PASS | Cookie-authenticated writes require one exact configured `Origin`. The fixture rejects missing or foreign origins and accepts the authorized origin. |
+| 14 | OAuth state, nonce and PKCE | PASS | Signed fixtures verify state, replay denial, nonce, signature and identity claims, and the S256 challenge/verifier at code exchange. |
+| 15 | Open redirect protection | PASS | Backend and frontend enforce the exact internal destination allowlist. Browser and signed callback tests reject external targets. |
+| 16 | Unauthorized access handling | PASS | Guests go to login. API returns 401 for missing or invalid sessions and 403 for insufficient grants. Browser tests check the denial page. |
+| 17 | Audit logging | PASS | Current backend tests verify login, deny, privilege and revocation events. Primary read-only queries confirmed privilege and login entries for the owner and organizer. |
+| 18 | Responsive UI and accessibility | PASS | Playwright checks the public pages, login, access-denied page, role portals and profiles at 320, 390, 768, 1024 and 1440 px. Checks cover horizontal overflow, axe rules and keyboard focus/navigation. |
+| 19 | Phase 00 and Phase 01 regressions | PASS | Phase 00 validator passed on the exported `fdd7427` checkpoint. The current Phase 01 suite passed 7 tests and its disposable PostgreSQL restart check preserved the synthetic row. |
+| 20 | Credentials and sensitive data | PASS | Zero matches across 188 Git-visible paths, 187 historical blobs, 44 API/web log lines and six HTTP responses in the defined checks. `.env`, local PostgreSQL password files and common dump formats pass the ignore probes after the fix. The tracked editorial WebP matches its documented checksum. |
+
+### Evidence sources
+
+- **Automated** — Frontend lint, typecheck, formatting and production builds passed. The host backend suite passed 3 tests. Phase 01 tested actual PostgreSQL/pgvector, Redis, Celery, MinIO and the running API. The existing local services were started for the audit. The primary API and web container IDs and image IDs stayed the same.
+- **Fixtures** — Phase 02 Pytest passed 18 tests in 8.54 s, including disposable `pijar_phase02_test` migration upgrade, downgrade and upgrade. Playwright on the separate HTTP origin at port 3102 passed 10 tests in 1.7 min, plus one targeted test in 1.4 min with synthetic provider configuration. An isolated no-flow callback returned 303 and its synthetic query marker was absent from 35 isolated log lines. The signed and browser fixtures use synthetic identities.
+- **Live** — The primary DB recorded Google sign-in for ADMIN at 11:24:27 WIB. The SUPERADMIN signed in at 11:24:49, logged out at 11:27:24 and signed in again at 11:27:49 WIB. The final read-only snapshot at 11:30 WIB still showed the active global SUPERADMIN and scoped ADMIN, with the designated CLIENT absent. The owner previously reported manual tests for all roles after the authenticated-navigation fix. That owner-supplied report does not identify the designated campus account or confirm the browser result for this live SUPERADMIN sequence. Direct completion of a Google account chooser by Codex was **NOT RUN**.
+
+**Phase 02 acceptance BLOCKED** pending the full live role walkthrough. [PROGRESS.md](PROGRESS.md#phase-02i-final-acceptance-audit) records commands and follow-up. Phase 03 is **NOT RUN**.
+
+## Phase 02I — Closure audit
+
+2026-12-27 WIB. Base `a09d479` on `main` with the Phase 02 working tree. Primary Next.js build `KmkS68z_0oGCmUkv6KIpI` on `http://localhost:3100`. The isolated web and main web had identical build IDs and matching SHA-256 fingerprints for the compiled server, static bundle and public assets. The primary API matched all 23 Python and Alembic artifacts reviewed against source. The audit used the existing local runtime and the approved Phase 02 boundary in the [Master Blueprint](docs/MASTER_BLUEPRINT.md) and [Roadmap](docs/ROADMAP.md).
+
+| # | Mandatory criterion | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | Docker Engine and service readiness | PASS | Engine 29.10.2, Compose 5.8.1 and both Compose configurations verified. Web, API, PostgreSQL, Redis, Celery worker and MinIO were healthy. The web status showed connected and FastAPI readiness returned HTTP 200. |
+| 2 | Google OAuth configuration | PASS | Main API reported Google enabled, origin `http://localhost:3100` and callback `http://localhost:3100/api/auth/google/callback`. Login returned HTTP 200. |
+| 3 | Live Google OAuth | PASS | The owner reported 21/21 manual runtime checks with the three designated Google accounts on the current local build. Read-only audit entries corroborate successful Google login for all three accounts. Codex did not operate the provider chooser or complete the callback. |
+| 4 | Account persistence | PASS | All three designated accounts are active with one persisted Google link each. The designated campus account was present on the final read-only query. Signed fixtures verify stable account identity on repeat sign-in and deny an email collision. |
+| 5 | Global SUPERADMIN role | PASS | The primary database shows the owner as active global SUPERADMIN and records the privilege event. The owner reported live portal access and the fixture checks `/superadmin` and current platform grants. |
+| 6 | Organization ADMIN membership | PASS | The primary database shows global CLIENT and one active scoped ADMIN membership in Organisasi Uji A. The owner reported the live Admin check. Browser and API fixtures confirm Admin access and privileged-route denial. |
+| 7 | Default CLIENT access | PASS | The designated campus account is active with global CLIENT, one Google link and no ADMIN grant. The owner reported the live CLIENT check. Fixtures open `/client` and deny both privileged portals for the CLIENT role. |
+| 8 | Server-side RBAC | PASS | FastAPI checks current permissions and recent sign-in for sensitive writes. Fixtures verify denial of unauthorized role changes and the application's restricted database grants. |
+| 9 | Tenant isolation | PASS | The two-tenant fixtures deny cross-organization UUID access and remove organization privileges after membership or organization disable. |
+| 10 | Role-based redirect | PASS | Signed callbacks verify the default `/superadmin`, `/admin` and `/client` destinations and allowed internal `next` handling using runtime grants. |
+| 11 | Authenticated logo navigation | PASS | Playwright verifies the authorized home destination for each role, visitor navigation and the absence of a sign-in link in an authenticated navbar. |
+| 12 | Session persistence, expiration and revocation | PASS | The browser retains its session across navigation and refresh. Backend fixtures verify expiry, login rotation, explicit revocation and revocation on privilege change or account disable. |
+| 13 | Logout | PASS | Browser and backend checks verify intentional logout, cookie clearing, revocation and return to login. Primary audit also shows the owner and organizer logging out and signing in again. |
+| 14 | OAuth state, nonce and PKCE | PASS | Signed OAuth fixtures exercise one-time state and replay denial, nonce verification, provider signature and claims, and the S256 challenge and verifier in the code exchange. |
+| 15 | CSRF protection | PASS | The backend checks the exact configured origin for cookie-authenticated writes. Fixtures deny absent and foreign origins and allow the configured origin. |
+| 16 | Open redirect protection | PASS | Backend and web allow only exact internal destinations. Both layers reject external targets, and the callback also checks the account's actual grant. |
+| 17 | Unauthorized access handling | PASS | API and browser tests confirm guest rejection, login redirects for invalid or absent sessions, and denial pages for insufficient permissions. The owner's report covers live portal checks. |
+| 18 | Audit logging | PASS | Primary audit shows successful logins for all three accounts plus the owner and organizer privilege events. Fixtures verify deny, revoke and privilege events. The application database role cannot read or delete audit records. |
+| 19 | Distinct role-based dashboard layouts | PASS | Browser checks distinguish the platform sidebar, organization sidebar and participant horizontal navigation. All six dashboard screenshots match the preceding accepted references. |
+| 20 | Responsive layout and accessibility | PASS | Playwright verified laptop and mobile layouts at 320, 390, 768, 1024 and 1440 px. Keyboard focus, horizontal overflow and the configured axe rules passed. |
+| 21 | Credential security | PASS | Exact-match and pattern checks found zero applicable matches across 193 Git-visible paths, 187 reachable historical blobs, 518 sampled API and web log lines, and six local HTTP responses. Ignore probes and the editorial asset checksum passed. |
+| 22 | Phase 00 and Phase 01 regression | PASS | The starter validator passed on a local export of `fdd7427`. The Phase 01 regression passed seven tests and the disposable PostgreSQL persistence check passed across a restart. |
+
+### Evidence attribution
+
+- **Automated** — Docker Compose configuration, production build, lint, typecheck, formatting, three host unit tests, seven Phase 01 tests, disposable database persistence, the original Phase 00 checkpoint validator, live HTTP readiness, Git and credential scans.
+- **Fixtures** — 18 Phase 02 backend tests against `pijar_phase02_test`, 10 Playwright tests against the isolated origin `http://localhost:3102`, and one targeted Playwright case with synthetic provider configuration. These checks covered OAuth protocol and UI behavior with artificial accounts and signed responses.
+- **Owner-reported live testing** — 21/21 checks for ZF, Akujhong and the designated campus account on `http://localhost:3100`, reaffirmed during the audit. The read-only database independently confirmed account records, roles and successful Google logins. The most recent login observed for the campus account was 12:14:31 WIB. Live browser progression is attributed to the owner. Codex direct Google OAuth completion is **NOT RUN**.
+
+**Phase 02 CLOSED/PASS — 22/22 mandatory criteria.** No remaining Phase 02 blocker. Phase 03 is ready for separate owner approval and remains **NOT RUN**. See [commands and checkpoint record](PROGRESS.md#phase-02i-closure-audit).

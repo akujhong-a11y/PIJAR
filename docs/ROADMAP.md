@@ -32,6 +32,22 @@ Canonical phase list. Each phase requires explicit approval to begin. Tests must
 
 **Gate:** update TASKS.md, PROGRESS.md, CHANGELOG.md; report actual status, request user approval before next phase.
 
+### Phase 02H — UI/UX refinement
+
+**Scope:** Refinement visual halaman publik, login, profil, navigasi akun, dan portal CLIENT, ADMIN, serta SUPERADMIN. Gunakan aset dan komponen PIJAR yang tersedia. Mekanisme autentikasi, redirect, dan otorisasi Phase 02 tetap menjadi batas akses.
+
+**Acceptance criteria:** Hierarki dan navigasi sesuai fungsi setiap portal. State login, status membership dan izin efektif terbaca. Logo dan menu akun mengikuti sesi dan izin aktual. Interaksi dapat digunakan dengan keyboard pada layar 320, 390, 768, 1024, dan 1440 px.
+
+**Verification:** Jalankan lint, typecheck, format, build produksi, regresi browser dan RBAC, serta cek responsif dan aksesibilitas di kelima viewport. Catat laporan pengujian Google pengguna sebagai bukti terpisah dari fixture.
+
+**Gate:** Catat bukti dan langkah pengecekan manual. Hentikan pekerjaan setelah Phase 02H dan tunggu persetujuan eksplisit.
+
+**Status:** PASS pada 2026-12-27 WIB. Bukti uji terisolasi dan langkah pengecekan Google manual tercatat di [PROGRESS.md](../PROGRESS.md#phase-02h-uiux-refinement).
+
+### Phase 02I — Final acceptance audit
+
+**Status:** Phase 02 **CLOSED/PASS** pada 2026-12-27 WIB. Seluruh 22 kriteria wajib terpenuhi. Laporan pengguna atas 21/21 pengujian manual tercatat terpisah dari suite otomatis, fixture dan hasil pemeriksaan database main. Phase 03 siap diajukan untuk persetujuan eksplisit dan masih berstatus **NOT RUN**. [Matriks validasi](../VALIDATION.md#phase-02i--closure-audit)
+
 ## Phase 03 — Event & Album Management
 
 **Scope:** CRUD event/album, undangan dan event access.
