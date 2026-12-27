@@ -259,7 +259,7 @@ test("organizer processes private photos and participant access follows explicit
     await expect(client).toHaveURL("/invite");
     await client.getByRole("button", { name: "Terima undangan" }).click();
     await expect(client.getByRole("main").getByRole("alert")).toHaveText(
-      "Buka kembali tautan undangan asli di tab ini.",
+      "Tautan undangan tidak ditemukan atau tidak valid. Buka kembali tautan undangan asli di tab ini.",
     );
     await client.evaluate((fragment) => {
       window.location.hash = fragment;
@@ -342,6 +342,14 @@ test("organizer processes private photos and participant access follows explicit
     await client.reload();
     await expect(client.getByRole("main").getByRole("alert")).toHaveText(
       "Data tidak tersedia untuk akun ini.",
+    );
+    await client.goto(invite);
+    await client.getByRole("button", { name: "Terima undangan" }).click();
+    await expect(client.getByRole("main").getByRole("alert")).toContainText(
+      "Minta tautan baru kepada penyelenggara.",
+    );
+    await expect(client.getByRole("link", { name: "Buka acara" })).toHaveCount(
+      0,
     );
     await admin.getByText("Hapus album", { exact: true }).click();
     await admin.getByRole("button", { name: "Hapus album ini" }).click();

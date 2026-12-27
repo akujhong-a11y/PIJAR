@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Phase 08C public and authentication redesign
+
+- Reworked the public landing around a panoramic editorial photo, actual organizer and attendee workflows, photo privacy and functional navigation.
+- Updated login, profile, status, invitation and recovery screens using the Phase 08B design system. Kept the existing role redirects, session and invitation contracts.
+- Added regressions for public states at seven widths, malformed and unavailable invitations, service recovery, and image layout reservation. Recorded the approved 08C scope and separate 08D gate in ADR 0014.
+- Matched the landing image sizes to the responsive shell and verified that the 390 px view requests a 384 px candidate at DPR 1. Refreshed the local web service. Phase 08C **PASS**.
+
 ## Unreleased — Phase 08B design system and UI foundation
 
 - Centralized the ivory, bronze and charcoal palette, locally bundled editorial/interface typography, component spacing, contrast, focus, semantic feedback and reduced-motion tokens.

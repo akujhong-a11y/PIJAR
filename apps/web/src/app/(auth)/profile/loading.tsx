@@ -1,11 +1,13 @@
 import { LoadingState } from "@/components/feedback";
+import { PublicState } from "@/components/public-state";
 
 export default function ProfileLoading() {
   return (
-    <div className="shell py-10 md:py-14">
-      <div className="border-t border-border py-5">
-        <LoadingState>Memeriksa sesi…</LoadingState>
-      </div>
-    </div>
+    <PublicState
+      title="Memuat profil"
+      description="PIJAR sedang memeriksa sesi dan akses akun Anda."
+    >
+      <LoadingState>Memeriksa sesi…</LoadingState>
+    </PublicState>
   );
 }

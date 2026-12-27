@@ -172,13 +172,6 @@ body {
   min-height: var(--target-min);
 }
 
-.hero {
-  display: grid;
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  padding-block: clamp(2rem, 4.5vw, 4.5rem);
-}
-
 .hero-title {
   font-family: var(--font-display);
   font-size: var(--text-editorial);
@@ -204,9 +197,10 @@ body {
 
 .login-layout {
   display: grid;
-  gap: clamp(1.5rem, 4.5vw, 4.5rem);
+  align-items: center;
+  gap: clamp(1rem, 3.5vw, 3.25rem);
   max-width: 72rem;
-  padding-block: clamp(2rem, 5.5vw, 5rem);
+  padding-block: clamp(1.5rem, 4vw, 4rem);
 }
 
 .workspace-title {
@@ -224,13 +218,6 @@ body {
 .console-sidebar :focus-visible {
   outline-color: var(--color-canvas);
   outline-offset: 2px;
-}
-
-.feature-strip {
-  display: grid;
-  gap: 1.25rem;
-  border-top: 1px solid var(--color-border);
-  padding-block: 2rem 3.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

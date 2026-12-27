@@ -60,3 +60,11 @@ Radio groups, search, dedicated table and tabs, tooltip, toast, breadcrumb and d
 ### Development preview
 
 From `apps/web`, run `npm.cmd run dev -- --port 3113`, then visit `http://127.0.0.1:3113/design-system`. The page shows synthetic examples and makes no component demo requests to the application API. The route responds with the not-found page in a production build and is absent from navigation. [Testing](TESTING.md#phase-08b-ui-foundation)
+
+## Phase 08C — Editorial public and account pages
+
+The landing presents a concise title and primary account action above a panoramic photograph. At narrow widths, the copy and actions come before a taller crop. The two audience flows use real ordered steps. The privacy section describes private storage, participant visibility, Google verification and event access. The shared footer links to this section and to the operational status page.
+
+Login groups the Google action, session and recovery messages, and privacy information in a single panel. A separately sized portrait crop sits next to the panel on desktop and below it on mobile. The public invitation, status, denied, 404, error and profile loading screens use the `PublicState` layout with existing status semantics. The profile presents actual role, membership, portal and session data.
+
+Both public crops reuse the documented people-free asset. No event-file sources or additional remote fonts are used. Responsive `sizes`, stable aspect ratios and hero-only image preload control delivery. [Public image provenance and usage](../apps/web/README.md) · [Evidence](../VALIDATION.md#phase-08c--public-and-authentication-redesign)

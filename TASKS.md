@@ -114,7 +114,10 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [x] Complete Phase 08A planning. Verify Phase 07 closure and the Git checkpoint, audit 14 current pages and their workflows, and record design direction, implementation gates and regression coverage. [Audit](docs/PHASE08_UI_UX_AUDIT.md) · [Plan](docs/PHASE08_IMPLEMENTATION_PLAN.md)
 - [x] Implement 08B shared tokens, controls, layout foundations and development preview. [Design system](docs/DESIGN_SYSTEM.md#phase-08b--ui-foundation) · [Validation](VALIDATION.md#phase-08b--design-system-and-ui-foundation)
 - [x] Verify 08B static checks, build, responsive and keyboard accessibility, Phase 00–07 regression and runtime. Record scope **PASS** and keep manual provider checks attributed separately. [Acceptance evidence](VALIDATION.md#phase-08b--design-system-and-ui-foundation)
-- [ ] Obtain explicit approval for 08C before reorganizing admin event, album, upload, invitation and Drive surfaces.
+- [x] Record the scope approved for 08C and defer workspace refinement to a proposal under 08D. [ADR 0014](docs/adr/0014-phase-08c-public-and-auth-order.md)
+- [x] Implement public and account presentation for 08C with the approved editorial asset, status and recovery patterns. [Design system](docs/DESIGN_SYSTEM.md#phase-08c--editorial-public-and-account-pages)
+- [x] Verify 08C regression, responsive behavior, accessibility checks and local runtime. Distinguish automated and fixture results from live Google testing. [Evidence](VALIDATION.md#phase-08c--public-and-authentication-redesign)
+- [ ] Obtain explicit approval for 08D before reorganizing workspace operations.
 - [ ] Implement approved scope: Galeri hasil, detail, favorites, preview dan download.
 - [ ] Verify: Playwright pada desktop/mobile, keyboard, expiry link, pencabutan akses setelah penerbitan link, akses foto terlarang, empty/loading/error.
 - [ ] Record evidence, acceptance status and explicit next-phase approval.

@@ -14,3 +14,4 @@ Proposed baseline, pending owner review. Record status, date, context, decision,
 - [ADR-011 Model-agnostic face indexing infrastructure](0011-model-agnostic-indexing.md)
 - [ADR-012 Dependency-based implementation order](0012-roadmap-dependency-order.md)
 - [ADR-013 Google Drive as a photo ingestion source](0013-google-drive-import.md)
+- [ADR-014 Public and authentication work before workspace redesign](0014-phase-08c-public-and-auth-order.md)

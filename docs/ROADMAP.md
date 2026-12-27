@@ -160,7 +160,7 @@ Risiko utama adalah batas Google API atau kebijakan Workspace yang membuat link 
 
 **Scope:** Galeri hasil, detail, favorites, preview dan download.
 
-**Status:** 08A audit dan perencanaan **PASS** dan 08B fondasi desain **PASS** pada 2026-12-27 WIB. 08C dan penerimaan produk kanonis **NOT RUN**. Navigasi galeri hasil kanonis memerlukan kontrak Phase 06. Setiap subphase implementasi memerlukan persetujuan eksplisit. [Audit UI/UX](PHASE08_UI_UX_AUDIT.md) · [Rencana implementasi](PHASE08_IMPLEMENTATION_PLAN.md) · [Validasi 08B](../VALIDATION.md#phase-08b--design-system-and-ui-foundation)
+**Status:** 08A audit dan perencanaan, 08B fondasi desain, dan 08C redesign publik dan autentikasi **PASS**. 08D dan penerimaan produk kanonis **NOT RUN**. Navigasi galeri hasil kanonis memerlukan kontrak Phase 06. Setiap subphase implementasi memerlukan persetujuan eksplisit. [Rencana implementasi](PHASE08_IMPLEMENTATION_PLAN.md) · [ADR 0014](adr/0014-phase-08c-public-and-auth-order.md) · [Validasi 08C](../VALIDATION.md#phase-08c--public-and-authentication-redesign)
 
 **Acceptance criteria:** Satu hasil eligible ke detail; banyak ke galeri; tidak ada hasil ke retry; accessible dan responsive; signed download sesuai izin.
 

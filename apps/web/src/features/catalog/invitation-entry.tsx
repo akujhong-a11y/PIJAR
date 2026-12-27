@@ -3,8 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
-import { catalogMessage, eventSchema, writeCatalog } from "./catalog-http";
-import { textLink } from "./catalog-controls";
+import { Alert } from "@/components/feedback";
+import {
+  CatalogError,
+  catalogMessage,
+  eventSchema,
+  writeCatalog,
+} from "./catalog-http";
 
 const storageKey = "pijar:pending-invitation";
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/;
@@ -50,7 +55,9 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
     event.preventDefault();
     if (pending) return;
     if (!tokenPattern.test(token.current)) {
-      setError("Buka kembali tautan undangan asli di tab ini.");
+      setError(
+        "Tautan undangan tidak ditemukan atau tidak valid. Buka kembali tautan undangan asli di tab ini.",
+      );
       return;
     }
     setPending(true);
@@ -72,7 +79,14 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
       }
       setEventId(result.id);
     } catch (failure) {
-      if (token.current === submittedToken) setError(catalogMessage(failure));
+      if (token.current === submittedToken) {
+        setError(
+          failure instanceof CatalogError &&
+            failure.code === "invitation_unavailable"
+            ? "Undangan tidak berlaku, sudah kedaluwarsa, atau jatah penggunaannya habis. Minta tautan baru kepada penyelenggara."
+            : catalogMessage(failure),
+        );
+      }
     } finally {
       setPending(false);
     }
@@ -80,17 +94,21 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
 
   if (eventId)
     return (
-      <p role="status">
-        Undangan diterima.{" "}
-        <Link className={textLink} href={`/client/events/${eventId}`}>
-          Buka acara
-        </Link>
-      </p>
+      <div className="space-y-3">
+        <Alert tone="success" role="status">
+          Undangan diterima.
+        </Alert>
+        <Button asChild>
+          <Link href={`/client/events/${eventId}`}>Buka acara</Link>
+        </Button>
+      </div>
     );
   if (guest)
     return (
       <div className="space-y-3">
-        <p>Masuk di tab ini untuk menerima undangan acara.</p>
+        <p className="text-sm text-support">
+          Masuk di tab ini agar Anda dapat kembali ke undangan setelah masuk.
+        </p>
         <Button asChild>
           <Link href="/login?next=/invite" prefetch={false}>
             Masuk untuk menerima undangan
@@ -104,11 +122,17 @@ export function InvitationEntry({ guest }: { guest: boolean }) {
       className="space-y-3"
       aria-busy={pending}
     >
-      <p>Terima undangan menggunakan akun yang sedang aktif.</p>
-      <Button type="submit" disabled={pending}>
+      <p className="text-sm text-support">
+        Undangan akan diterima dengan akun yang sedang aktif.
+      </p>
+      <Button type="submit" disabled={pending} aria-busy={pending}>
         {pending ? "Memeriksa undangan…" : "Terima undangan"}
       </Button>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <Alert tone="danger" role="alert">
+          {error}
+        </Alert>
+      )}
     </form>
   );
 }

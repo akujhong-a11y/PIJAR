@@ -1,4 +1,7 @@
+import Link from "next/link";
+import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
+import { PublicState } from "@/components/public-state";
 import type { Portal } from "@/lib/auth-contract";
 import { portalProfile } from "@/services/auth-client";
 import { AccountMenu } from "./account-menu";
@@ -17,6 +20,23 @@ const portalViews = {
 export async function PortalPage({ portal }: { portal?: Portal }) {
   const profile = await portalProfile(portal);
   if (!profile) {
+    if (!portal) {
+      return (
+        <PublicState
+          title="Profil tidak dapat dimuat"
+          description="Layanan akun sedang tidak tersedia. Periksa status layanan atau coba buka kembali profil Anda."
+        >
+          <div className="flex flex-wrap gap-2">
+            <form method="get" action="/profile">
+              <Button type="submit">Buka ulang profil</Button>
+            </form>
+            <Button variant="secondary" asChild>
+              <Link href="/status">Periksa status layanan</Link>
+            </Button>
+          </div>
+        </PublicState>
+      );
+    }
     return (
       <EmptyState
         title="Layanan akun tidak tersedia"

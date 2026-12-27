@@ -1,3 +1,5 @@
+import { ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Alert } from "@/components/feedback";
@@ -6,6 +8,7 @@ import { safeDestination } from "@/lib/auth-contract";
 import { googleLoginConfig } from "@/services/auth-client";
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
+export const metadata: Metadata = { title: "Masuk ke PIJAR" };
 
 export default async function LoginPage({
   searchParams,
@@ -23,7 +26,7 @@ export default async function LoginPage({
     query.error === "restart"
       ? "Sesi masuk sudah berakhir atau tidak cocok. Mulai lagi di tab ini dan pilih akun Google yang ingin digunakan."
       : query.error === "google"
-        ? "Google belum dapat menyelesaikan proses masuk. Mulai percobaan baru dan pilih akun Anda."
+        ? "Proses masuk dengan Google belum selesai. Coba lagi dan pilih akun yang ingin digunakan."
         : query.error === "rate"
           ? "Terlalu banyak percobaan. Coba lagi sebentar."
           : query.error === "unavailable"
@@ -33,7 +36,7 @@ export default async function LoginPage({
     query.notice === "logout"
       ? "Anda sudah keluar."
       : query.notice === "session"
-        ? "Masuk untuk melanjutkan. Sesi Anda mungkin telah berakhir."
+        ? "Sesi Anda mungkin telah berakhir. Masuk kembali untuk melanjutkan."
         : null;
   const unavailable = endpoint
     ? null
@@ -44,61 +47,80 @@ export default async function LoginPage({
 
   return (
     <section
-      className="shell login-layout editorial:grid-cols-[minmax(0,0.83fr)_minmax(0,1.17fr)] editorial:items-center"
+      className="shell login-layout editorial:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]"
       aria-labelledby="login-title"
     >
-      <div className="min-w-0 space-y-5 border-t-2 border-primary pt-6 md:space-y-6 md:pt-8">
+      <div className="min-w-0 border border-border bg-surface px-5 py-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-support underline-offset-4 hover:underline"
+        >
+          <ArrowLeft size={16} aria-hidden /> Kembali ke beranda
+        </Link>
         <h1
           id="login-title"
-          className="font-display text-page tracking-[-0.04em] text-balance"
+          className="mt-4 font-display text-page tracking-[-0.04em] text-balance"
         >
           Masuk ke PIJAR
         </h1>
-        <p className="max-w-sm text-support">
-          Pilih akun Google untuk membuka profil dan area yang tersedia bagi
-          Anda.
+        <p className="mt-3 max-w-sm text-support">
+          Gunakan akun Google untuk menerima undangan atau membuka area yang
+          tersedia bagi Anda.
         </p>
-        {notice && (
-          <Alert
-            role="status"
-            tone={query.notice === "logout" ? "success" : "neutral"}
-            className="max-w-sm"
-          >
-            {notice}
-          </Alert>
-        )}
-        {feedback && (
-          <Alert
-            id="login-feedback"
-            role={error && !unavailable ? "alert" : "status"}
-            tone={unavailable || query.error === "rate" ? "warning" : "danger"}
-            className="max-w-sm"
-          >
-            {feedback}
-          </Alert>
-        )}
-        <GoogleButton
-          endpoint={endpoint}
-          destination={safeDestination(query.next)}
-          describedBy={feedback ? "login-feedback" : undefined}
-        />
-        {(!config || query.error === "unavailable") && (
+        <div className="mt-6 space-y-3">
+          {notice && (
+            <Alert
+              role="status"
+              tone={query.notice === "logout" ? "success" : "neutral"}
+            >
+              {notice}
+            </Alert>
+          )}
+          {feedback && (
+            <Alert
+              id="login-feedback"
+              role={error && !unavailable ? "alert" : "status"}
+              tone={
+                unavailable || query.error === "rate" ? "warning" : "danger"
+              }
+            >
+              {feedback}
+            </Alert>
+          )}
+          <GoogleButton
+            endpoint={endpoint}
+            destination={safeDestination(query.next)}
+            describedBy={feedback ? "login-feedback" : undefined}
+          />
+          {(!config || query.error === "unavailable") && (
+            <Link
+              href="/status"
+              className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4"
+            >
+              Periksa status layanan
+            </Link>
+          )}
+        </div>
+        <p className="mt-5 border-t border-border pt-4 text-sm text-support">
+          Google memverifikasi akun Anda. Akses ke album mengikuti izin acara.{" "}
           <Link
-            href="/status"
-            className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4"
+            href="/#privasi"
+            prefetch={false}
+            className="font-bold underline underline-offset-4"
           >
-            Periksa status layanan
+            Pelajari privasi foto dan akun
           </Link>
-        )}
+          .
+        </p>
       </div>
       <figure>
-        <div className="photo-frame aspect-[9/4] editorial:aspect-[5/4]">
+        <div className="photo-frame aspect-[2/1] editorial:aspect-[4/5]">
           <Image
             src="/pijar-event.webp"
             alt="Meja acara sebelum tamu tiba di taman"
             fill
-            sizes="(min-width: 1280px) 560px, (min-width: 864px) 49vw, 91vw"
-            className="object-[55%_58%]"
+            sizes="(min-width: 1265px) 520px, (min-width: 864px) 41vw, 91vw"
+            className="object-[62%_58%]"
           />
         </div>
         <figcaption className="mt-2 border-t border-border pt-2 text-sm text-support">

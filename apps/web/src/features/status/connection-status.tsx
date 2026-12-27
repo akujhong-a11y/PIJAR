@@ -42,6 +42,12 @@ function StatusResult() {
       >
         {label}
       </Alert>
+      {!isFetching && !data && (
+        <p className="text-sm text-support">
+          Layanan belum merespons. Coba periksa ulang sebelum masuk atau membuka
+          album.
+        </p>
+      )}
       <Button
         variant="secondary"
         disabled={isFetching}

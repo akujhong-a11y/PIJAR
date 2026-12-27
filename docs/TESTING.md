@@ -219,6 +219,17 @@ The component preview and authorization/Drive Playwright cases use synthetic dat
 3. In a permitted test album, confirm inputs, file picker, consent checkboxes, status messages and pagination work via keyboard. With an authorized Drive test image, open its thumbnail dialog, close with Escape and then with **Tutup**, and verify focus returns to the opener. Check progress and already-available retry/recovery behavior. Use the [live Drive checklist](#live-google-drive-walkthrough) for a full provider test.
 4. Start the development preview and review control, disabled, status and dialog examples. Verify `/design-system` on the production Compose web responds with 404. Review a keyboard walkthrough with reduced motion and use a screen reader on the login messages and dialog if available.
 
+## Phase 08C public and authentication redesign
+
+Run `npm.cmd test -- --workers 1` from `apps/web` against the isolated Compose browser fixture at port 3102. `public-states.spec.ts` adds the seven-width state matrix, a status failure-and-recovery HTTP fixture, and an image reservation check that delays the optimized image response. `catalog.spec.ts` checks malformed and revoked invitation messaging against the isolated flow. Google OAuth redirects and callback errors, role navigation, event/album/photo and Drive regressions remain in their existing suites. [Commands and results](../VALIDATION.md#phase-08c--public-and-authentication-redesign)
+
+### Manual checklist for 08C
+
+1. Open `http://localhost:3100` at 390 px and at desktop width. Check the login/portal CTA, **Cara kerja**, privacy section and status links. Use Tab, Enter and the skip-to-content link. Check that the picture retains its frame on a slow connection.
+2. Go to `/login`. Check the return and privacy links, the disabled or pending state where relevant, and the session-ended message when a signed-in idle session expires. Sign in with a permitted Google test account, verify the role destination, then log out and switch accounts. Check the profile access links, global role, memberships and actual session expiry.
+3. With an authorized test invitation, verify the same-tab Google return and the participant link. Test an expired invitation with a separate test record. Verify that a malformed link gives help to reopen the original link and that an inactive invitation asks the participant to contact the organizer. Keep full invitation URLs out of reports.
+4. Check `/access-denied`, an unknown path and `/status`. Verify the displayed recovery actions. For a service outage drill, use an isolated environment. Use a keyboard and a screen reader to review feedback announcements without disclosing personal credentials or private photo URLs.
+
 ## AI evaluation
 Record artifact hash/version, dataset split and number of identities/pairs, threshold, quality rules and failures. Precision=TP/(TP+FP), Recall=TP/(TP+FN), F1=2PR/(P+R), FMR=false accepts/impostor attempts, FNMR=false rejects/genuine attempts. Define denominators and unknown/no-face handling; include ranking recall@K and error cases. Measure actual p50/p95 end-to-end search including query preprocessing, not just DB time. No simulated numbers as actual performance.
 

@@ -17,7 +17,11 @@ const subheading = "font-display text-2xl leading-tight tracking-tight";
 
 function PortalAccess({ portals }: { portals: Profile["portals"] }) {
   if (!portals.length)
-    return <p className="text-sm text-support">Belum ada akses portal.</p>;
+    return (
+      <p className="text-sm text-support">
+        Belum ada area yang dapat dibuka dengan akun ini.
+      </p>
+    );
   const itemStyle =
     "flex min-h-11 items-center justify-between gap-3 py-2 text-sm font-bold";
   return (
@@ -52,8 +56,8 @@ function MembershipList({
 }) {
   if (!organizations.length) {
     return (
-      <p className="py-3 text-sm text-support">
-        Belum ada keanggotaan aktif untuk area ini.
+      <p className="border-t border-border py-4 text-sm text-support">
+        Akun ini belum memiliki keanggotaan organisasi yang aktif.
       </p>
     );
   }
@@ -117,25 +121,33 @@ function AccountDetails({ profile }: { profile: Profile }) {
 export function AccountProfile({ profile }: { profile: Profile }) {
   return (
     <>
-      <h1 className="workspace-title">Profil saya</h1>
-      <div className="grid gap-10 border-t border-border pt-7 lg:grid-cols-[1fr_0.78fr]">
+      <header className="space-y-2">
+        <h1 className="font-display text-page tracking-tight">Profil saya</h1>
+        <p className="text-support">
+          Tinjau akses aktif, keanggotaan, dan sesi untuk akun Anda.
+        </p>
+      </header>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-12">
         <section aria-labelledby="account-title" className="min-w-0 space-y-5">
           <h2 id="account-title" className={subheading}>
             Akun
           </h2>
-          <div className="space-y-2 border-l-2 border-accent bg-paper px-4 py-4 sm:px-5">
+          <div className="space-y-2 border-y border-border bg-paper px-4 py-4 sm:px-5">
             <h3 className="text-sm font-bold text-accent-ink">
               Hak akses aktif
             </h3>
             <PortalAccess portals={profile.portals} />
           </div>
           <AccountDetails profile={profile} />
-          <dl className="break-words text-sm">
+          <dl className="break-words border-t border-border pt-4 text-sm">
             <dt className="text-support">ID akun</dt>
             <dd className="font-mono [overflow-wrap:anywhere]">{profile.id}</dd>
           </dl>
         </section>
-        <section aria-labelledby="organizations-title" className="min-w-0">
+        <section
+          aria-labelledby="organizations-title"
+          className="min-w-0 space-y-5"
+        >
           <h2 id="organizations-title" className={subheading}>
             Keanggotaan organisasi
           </h2>
