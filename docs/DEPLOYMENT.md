@@ -29,7 +29,7 @@ Run `python scripts/init_dev_env.py` from the repository root. It creates ignore
 | `REDIS_PASSWORD` | Generated Redis password. `REDIS_HOST` and `REDIS_PORT` default to `redis` and `6379` in backend settings. |
 | `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` | Provisioning identity passed only to `minio` and `storage-init`. |
 | `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Private bucket, restricted application identity and generated key. Compose sets `S3_ENDPOINT=http://minio:9000`. |
-| `SESSION_SECRET`, `GOOGLE_*`, `AI_*`, `FACE_SIMILARITY_THRESHOLD`, `QUERY_RETENTION_SECONDS`, `MAX_UPLOAD_BYTES`, `MAX_ZIP_EXPANDED_BYTES`, `MAX_ZIP_ENTRIES` | Reserved placeholders for later phases. Keep blank in Phase 01. |
+| `SESSION_SECRET`, `GOOGLE_*`, `AI_*`, `FACE_SIMILARITY_THRESHOLD`, `QUERY_RETENTION_SECONDS` | Reserved placeholders for later phases. Keep blank until the corresponding phase. Phase 04 upload limits are enforced in the application and documented in [API_SPEC.md](API_SPEC.md#implemented-in-phase-04). |
 
 Run `docker compose run --rm migrate alembic current` to inspect the installed revision and `docker compose run --rm migrate alembic upgrade head` for an explicit forward migration. Use the disposable test profile for downgrade verification. PostgreSQL consumes its initial roles and credentials when the volume is first created. Retain the corresponding `.env` for subsequent starts. Changing the file alone does not rotate a saved PostgreSQL role's password.
 

@@ -137,18 +137,20 @@ services:
 
   worker:
     <<: *python-service
-    command: [celery, -A, worker.celery_app, worker, --loglevel=INFO, --concurrency=1, --without-gossip, --without-mingle, --hostname=pijar-worker@localhost]
+    command: [celery, -A, worker.celery_app, worker, --beat, --schedule=/tmp/pijar-beat, --loglevel=INFO, --concurrency=1, --without-gossip, --without-mingle, --hostname=pijar-worker@localhost]
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run python scripts/init_dev_env.py}
+      <<: *api-environment
     depends_on:
+      migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
+      storage-init: { condition: service_completed_successfully }
     healthcheck:
       test: [CMD, celery, -A, worker.celery_app, inspect, --timeout=3, --destination=pijar-worker@localhost, ping]
       interval: 15s
       timeout: 7s
       start_period: 10s
       retries: 6
-    mem_limit: 256m
+    mem_limit: 512m
 
   postgres-test:
     profiles: [test]

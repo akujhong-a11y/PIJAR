@@ -58,7 +58,7 @@ Canonical phase list. Each phase requires explicit approval to begin. Tests must
 
 **Gate:** update TASKS.md, PROGRESS.md, CHANGELOG.md; report actual status, request user approval before next phase.
 
-**Status:** Phase 03 **CLOSED/PASS** pada 2026-12-27 WIB. Pengujian otomatis dan laporan manual pengguna memenuhi kriteria penutupan. Phase 04 menunggu persetujuan eksplisit. [Bukti Phase 03](../VALIDATION.md#phase-03--event-and-album-management)
+**Status:** Phase 03 **CLOSED/PASS** pada 2026-12-27 WIB. Pengujian otomatis dan laporan manual pengguna memenuhi kriteria penutupan. [Bukti Phase 03](../VALIDATION.md#phase-03--event-and-album-management)
 
 ## Phase 04 — Photo Upload Pipeline
 
@@ -69,6 +69,8 @@ Canonical phase list. Each phase requires explicit approval to begin. Tests must
 **Verification:** Uji fixture lokal, batas ukuran, traversal, ZIP bomb, MIME palsu, retry idempotent.
 
 **Gate:** update TASKS.md, PROGRESS.md, CHANGELOG.md; report actual status, request user approval before next phase.
+
+**Status — Phase 04:** **CLOSED/PASS** pada 2026-12-27 WIB. Audit, pengujian otomatis, verifikasi runtime utama, dan laporan manual pengguna memenuhi kriteria penutupan. Phase 05 menunggu persetujuan eksplisit. [Bukti Phase 04](../VALIDATION.md#phase-04--photo-upload-pipeline)
 
 ## Phase 05 — AI Face Indexing
 

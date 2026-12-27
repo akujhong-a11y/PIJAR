@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Phase 04 Photo Upload Pipeline
+
+- Added scoped JPEG/PNG and ZIP upload, private original storage, metadata, thumbnails and event-wide deduplication.
+- Added a PostgreSQL-backed queue, real Celery processing with bounded retry, staged object reconciliation and job status in Admin albums.
+- Added explicit photo sharing and protected previews in participant albums. Thumbnail delivery rechecks photo visibility and the current event grant.
+- Applied migration `0004_photo_ingestion` to the main local stack after isolated testing and activated matching API, web and worker images.
+- Closed Phase 04 as **CLOSED/PASS** on 2026-12-27 WIB. Recorded the owner's manual results, repeated the required regressions, verified a complete JPEG/PNG ZIP in the isolated Celery worker and confirmed private storage on the main stack.
+
 ## Unreleased — Phase 03 Event & Album Management
 
 - Added scoped event and album management for active organization admins, protected participant event pages, and invitation links and QR codes.

@@ -19,6 +19,8 @@ from app.security.web_session import now_utc
 from app.services.auth_audit import audit
 from app.services.catalog import get_event, issue_invitation, managed_organizations, missing, redeem_invitation, scoped_events
 
+from app.services.photo_jobs import assert_no_active_upload
+
 router = APIRouter(prefix="/api/v1", tags=["events and albums"])
 write = [Depends(require_origin)]
 Limit = Annotated[int, Query(ge=1, le=100)]
@@ -89,6 +91,7 @@ def update_event(event_id: UUID, body: EventUpdate, request: Request, db: DB, pr
 @router.delete("/events/{event_id}", status_code=204, dependencies=write)
 def delete_event(event_id: UUID, request: Request, db: DB, principal: Current) -> Response:
     event = get_event(db, principal, event_id, "managed", lock=True)
+    assert_no_active_upload(db, event.id)
     record(db, request, principal, "event.deleted", event.org_id, event.id)
     db.delete(event)
     db.commit()
@@ -145,6 +148,7 @@ def update_album(album_id: UUID, body: AlbumWrite, request: Request, db: DB, pri
 @router.delete("/albums/{album_id}", status_code=204, dependencies=write)
 def delete_album(album_id: UUID, request: Request, db: DB, principal: Current) -> Response:
     album = manage_album(db, principal, album_id)
+    assert_no_active_upload(db, album.event_id, album.id)
     record(db, request, principal, "album.deleted", album.org_id, album.id)
     db.delete(album)
     db.commit()

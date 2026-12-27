@@ -39,6 +39,12 @@ PostgreSQL + pgvector. UUID IDs, UTC timestamps, explicit FK, unique constraints
 | system_settings | key unique, value non-secret, changed_by |
 | storage_usage | org_id,event_id,byte_count, calculated_at |
 
+## Implemented in Phase 04
+
+Alembic `0004_photo_ingestion` adds `upload_batches`, `photos` and `photo_object_cleanup`. An album's organization and event form a composite reference for batches. Photos reference the batch's organization, event and album together. An event-wide unique constraint on `(event_id, sha256)` prevents duplicate originals across albums while preserving the first placement. Indexes support album pagination, the active work queue and staged cleanup. File names, raw images and EXIF fields are omitted from logs and metadata responses.
+
+PostgreSQL records progress and retry eligibility. Private object keys are scoped by environment, organization and event. Deleting a terminal batch through its album or event queues object cleanup. Active ingestion blocks album or event deletion until the batch reaches a terminal state. The forward migration is additive. Run downgrade only on a disposable database. Downgrade removes Phase 04 tables without cleaning up object storage.
+
 ## Relations
 Organization 1:N events, event 1:N albums, album 1:N photos, photo 1:N faces, face 1:N versioned embeddings. Users M:N organizations via membership, M:N authorized events via gallery_access. Event 1:N batches, jobs and invitations. Search sessions belong to a user and event. Favoriting/download/logging does not grant access.
 

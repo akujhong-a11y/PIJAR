@@ -29,3 +29,27 @@ services:
     networks: [edge]
     depends_on:
       auth-browser-api: { condition: service_healthy }
+
+  auth-browser-worker:
+    profiles: [auth-browser]
+    image: pijar-python:phase01
+    command: [celery, -A, worker.celery_app, worker, --beat, --schedule=/tmp/pijar-beat, --loglevel=INFO, --concurrency=1, --without-gossip, --without-mingle, --hostname=pijar-photo-test@localhost]
+    networks: [services]
+    environment:
+      APP_ENV: test
+      POSTGRES_HOST: postgres-auth-test
+      POSTGRES_DB: pijar_phase02_test
+      POSTGRES_USER: ${POSTGRES_USER:-pijar_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/init_dev_env.py}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run python scripts/init_dev_env.py}
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:-pijar-private-dev}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-pijar-app}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?Run python scripts/init_dev_env.py}
+      PIJAR_WORKER_BROKER_DB: "8"
+    healthcheck:
+      test: [CMD, celery, -A, worker.celery_app, inspect, --timeout=3, --destination=pijar-photo-test@localhost, ping]
+      interval: 5s
+      timeout: 7s
+      retries: 8
+    mem_limit: 512m

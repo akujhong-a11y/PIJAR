@@ -1,6 +1,46 @@
 # PIJAR Progress
 
-Date 2026-12-27 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 started from clean checkpoint `9dd99b0` on `main` and `origin/main`. Phase 03 is **CLOSED/PASS**. Phase 04–17 are **NOT RUN**. [Phase 03 acceptance matrix](VALIDATION.md#phase-03--event-and-album-management)
+Date 2026-12-27 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 started from clean checkpoint `9dd99b0` on `main` and `origin/main`. Phase 03 is **CLOSED/PASS** at `dd3ebcf`. Phase 04 is **CLOSED/PASS**. Phase 05–17 are **NOT RUN**. [Phase 04 acceptance matrix](VALIDATION.md#phase-04--photo-upload-pipeline)
+
+## Phase 04 implementation and local runtime
+
+2026-12-27 WIB. Phase 03 was closed at clean checkpoint `dd3ebcf` on `main` and `origin/main` before implementation. The owner authorized Phase 04 and activation on the main local stack. [ADR 0010](docs/adr/0010-private-photo-ingestion.md) records the upload, worker and photo access decisions.
+
+Scoped Admins upload batches of JPEG/PNG or one ZIP from an event album after confirming authorization to process the images. The API bounds multipart data and rejects mismatched file signatures. The worker validates ZIP directory metadata, entry paths, types, CRCs, compression ratio, counts, expanded bytes and decoded pixel count. MinIO holds originals and generated thumbnails in private object storage. Celery drains jobs and reconciles cleanup. PostgreSQL records retries, event checksum deduplication and per-photo sharing. Client previews require both an active invitation-derived grant to the published event and explicit photo visibility. Visibility defaults to private.
+
+| Check | Command or probe | Result |
+|---|---|---|
+| Backend, migration and Phase 02/03 regressions | `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py` | **PASS**, 24 tests in 15.00 s. Upgrade/downgrade used disposable PostgreSQL. Verified MinIO privacy and deletion, ZIP and MIME limits, fault recovery, retry, event deduplication and cross-tenant denial. |
+| Phase 01 regression and persistence | `docker compose --profile test run --rm --no-deps -T phase01-tests` and `python scripts/test_db_persistence.py` | **PASS**, 7 tests in 7.38 s on the updated main runtime, including the actual Celery diagnostic. Disposable PostgreSQL retained a synthetic record after restart. |
+| Frontend quality | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format` | **PASS**. The initial typecheck identified an optional query snapshot. The fixed result and subsequent production build passed. |
+| Production images | `docker compose --profile test build api phase02-tests phase01-tests` and `docker compose build web` | **PASS**. Dependencies installed from hash-pinned lockfiles. |
+| Playwright with actual Celery and MinIO | `docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser up -d --no-build --wait --wait-timeout 90 auth-browser-api auth-browser-web auth-browser-worker` and `npm.cmd test -- --output <temp-dir>` | **PASS**, 11 tests in 1.7 min. The upload, thumbnail, share and revoke case passed in 48.8 s. Both test URLs pointed to `http://localhost:3102` with `PIJAR_TEST_GOOGLE_UNCONFIGURED=1`. Axe and layout checks covered 320, 768 and 1440 px for the new views. The fixture cleanup queue was empty before the three browser services were stopped. |
+| Main Docker runtime | `docker compose config --quiet`, `docker compose run --rm --no-deps migrate alembic upgrade 0004_photo_ingestion`, then `docker compose up -d --no-build --no-deps --force-recreate --wait --wait-timeout 110 api web worker` | **PASS**. API/worker image `f2ba37d64647`, web image `5745f6da2983` and Next.js build `w6BMtHVwAyZM3r1sJZCTW`. Runtime and browser-test image IDs match. API, web, worker, PostgreSQL, Redis and MinIO were healthy. |
+| Main database and HTTP | Read-only SQL, readiness, OpenAPI and protected guest routes | **PASS**. Revision `0004_photo_ingestion`. The counts remained 4 accounts, 1 membership, 1 event, 1 album, 2 invitations and 2 participant grants. No upload batch was created on the main stack during testing. PostgreSQL, Redis and MinIO container IDs and the local configuration checksum match the snapshot. Google OAuth still reports enabled. Readiness and web status returned 200, and protected guest reads returned 401. |
+| Credential and Git checks | `git -c core.autocrlf=false diff --check dd3ebcf`, ignore probes and local scan | **PASS**. No matches in 228 Git-visible files, 275 historical blobs, seven local responses and 30 sampled API/web log lines after activation. No sensitive file was staged. |
+
+A JPEG generated in API container memory verified EXIF orientation, thumbnail scaling and EXIF omission. Playwright reports and synthetic screenshots are in the Windows temp directory `pijar-phase04-50ac3920`. [Manual checklist](docs/TESTING.md#phase-04-manual-walkthrough)
+
+**Implementation checkpoint PARTIAL.** At this checkpoint, owner manual testing and the separate closure audit were still pending.
+
+## Phase 04 closure audit
+
+2026-12-27 WIB. Audited the working tree and Git-visible additions against `dd3ebcf`. The owner reported all manual Photo Upload & Processing checks succeeded. The report is recorded separately from the isolated suites and the read-only runtime checks. Codex direct live Google sign-in was **NOT RUN**.
+
+| Check | Command and result |
+|---|---|
+| Mandatory backend and Phase 02/03 regressions | `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py` **PASS**, 24 tests in 14.37 s. The migration downgrade and upgrade ran only on disposable PostgreSQL. |
+| Phase 01 regression and persistence | `docker compose --profile test run --rm --no-deps -T phase01-tests` **PASS**, seven tests in 8.10 s, including the actual Celery diagnostic. `python scripts/test_db_persistence.py` **PASS** against the disposable PostgreSQL service. |
+| Frontend and production build | `npm.cmd run lint`, `npm.cmd run typecheck` and `npm.cmd run format` **PASS**. Reused the successful production build for the same API/worker and web images on the main and isolated stacks. API and worker each matched all 35 local application, Alembic and worker files. |
+| Browser, responsive and accessibility | `docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser start --wait --wait-timeout 90 auth-browser-api auth-browser-web auth-browser-worker` and `npm.cmd test -- --output <temp-dir>` **PASS**, 11 tests in 51.8 s. Test URLs used `http://localhost:3102` and `PIJAR_TEST_GOOGLE_UNCONFIGURED=1`. Playwright covered 320, 768 and 1440 px for new views and verified actual thumbnail delivery and revocation. |
+| Additional complete ZIP probe | An inline Python HTTP test through `docker compose --profile test run --rm --no-deps -T phase02-tests python -` submitted a synthetic ZIP with a JPEG and a PNG to the isolated API. Celery completed both photos and served both thumbnails. The same ZIP in a second album of that event reported two duplicates, zero new photos, and preserved the initial placement. **PASS**. |
+| Main readiness and runtime | `docker compose config --quiet`, `docker compose ps`, `docker inspect`, web/API health and guest authorization probes **PASS**. Main API and worker image `f2ba37d64647`, web image `5745f6da2983`, Next.js build `w6BMtHVwAyZM3r1sJZCTW`. All six main services were healthy. Google OAuth reported enabled, and guest requests for photo list, thumbnail and upload status returned 401. |
+| Database and storage | Read-only `psql` and SDK probes through `docker compose exec -T api python -` **PASS**. Main PostgreSQL reported `0004_photo_ingestion` and pgvector 0.8.3. Two image batches completed with one duplicate across them. One ZIP batch saved two photos and reported two rejected entries with `invalid_image`. Five ready photos matched original and thumbnail object metadata, and all ten anonymous HEAD requests returned 403. Both scope foreign keys were present and no photo had a mismatched album. |
+| Git and sensitive data | `git -c core.autocrlf=false diff --check dd3ebcf`, `git -c core.autocrlf=false diff --cached --check`, and `git check-ignore --no-index` probes **PASS**. A local Python scan used `git ls-files`, `git rev-list --objects --all`, `git cat-file`, seven local responses and the 60-minute sample from `docker compose logs --no-color --since 60m api web`. Zero applicable matches across 228 files, 275 historical blobs, seven responses and 293 log lines. |
+
+The Playwright result and synthetic screenshots are in the Windows temp directory `pijar-phase04-closure-e5745c54`. Only the isolated browser services were started and stopped for the rerun. The main stack was checked without changing its containers, database records or photo objects.
+
+**Decision — Phase 04 CLOSED/PASS.** No Phase 04 application changes or manual retest were needed. Review the full working tree against `dd3ebcf`, including the untracked Phase 04 files, for a manual Git checkpoint. Phase 05 requires separate explicit approval.
 
 ## Phase 03 implementation
 
@@ -318,4 +358,4 @@ The running web and API bind to `http://localhost:3100` and `http://localhost:81
 
 ## Git checkpoint
 
-`main` and the local `origin/main` reference remain at `9dd99b0`. Review the Phase 03 working tree and its untracked files before creating a manual checkpoint. Phase 04 requires explicit approval.
+`main` and the local `origin/main` reference are at Phase 03 checkpoint `dd3ebcf`. Review the Phase 04 diff and new files before considering a manual checkpoint. Phase 04 is **CLOSED/PASS**. Phase 05 requires explicit approval.

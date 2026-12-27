@@ -10,3 +10,4 @@ Proposed baseline, pending owner review. Record status, date, context, decision,
 - [ADR-007 Phase 01 local runtime](0007-phase-01-local-runtime.md)
 - [ADR-008 Web OIDC, sessions and permission scope](0008-web-oidc-sessions.md)
 - [ADR-009 Tenant-scoped event access](0009-event-access.md)
+- [ADR-010 Private photo ingestion and preview](0010-private-photo-ingestion.md)

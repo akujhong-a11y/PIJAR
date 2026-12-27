@@ -145,4 +145,31 @@ Date 2026-12-27 WIB. Working tree on `main` at `a09d479`, Windows PowerShell, No
 
 **Manual evidence reported by the owner.** The owner confirmed completing the walkthrough for events, albums, publication, invitations, Client access and access restrictions. The read-only database audit corroborated catalog writes, redemption and revocation. Codex direct live Google sign-in was **NOT RUN**.
 
-**Phase 03 CLOSED/PASS.** All 11 mandatory audit areas passed. No product changes or manual retest were required for closure. Phase 04 remains **NOT RUN** pending explicit approval.
+**Phase 03 CLOSED/PASS.** All 11 mandatory audit areas passed. No product changes or manual retest were required for closure. At Phase 03 closure, Phase 04 was **NOT RUN** pending explicit approval.
+
+## Phase 04 — Photo Upload Pipeline
+
+2026-12-27 WIB. Baseline `dd3ebcf` on `main` and `origin/main`. The [closure progress record](PROGRESS.md#phase-04-closure-audit) lists commands, results and artifacts.
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| ZIP and multiple photos | PASS | API integration and isolated Celery verified JPEG/PNG ingestion. A complete two-image ZIP produced two ready photos and thumbnails. |
+| Event and album integration | PASS | Upload and preview flowed through scoped albums. Composite foreign keys bind each batch and photo to its tenant, event and album. |
+| File validation and upload security | PASS | Signature/MIME mismatch, request limits, unsupported entries and corrupt image cases rejected safely. |
+| ZIP Slip, ZIP Bomb and path traversal | PASS | Size, entry count, path and high expansion ratio checks passed on disposable fixtures. Worker reads ZIP entries without filesystem extraction. |
+| Private MinIO storage | PASS | Metadata matched originals and thumbnails for all five ready photos on the main stack. All ten anonymous HEAD attempts returned 403. |
+| PostgreSQL metadata persistence | PASS | Disposable migration upgrade/downgrade and PostgreSQL restart passed. Main revision `0004_photo_ingestion` contains batch and photo metadata with no mismatched album scope. |
+| Redis and Celery | PASS | The actual worker ran the Phase 01 diagnostic and processed the isolated ZIP and Playwright upload. |
+| Thumbnail generation | PASS | JPEG and PNG inputs yielded bounded JPEG thumbnails. Earlier same-image probes verified EXIF orientation and metadata removal. |
+| Processing status and error handling | PASS | Isolated tests verified persisted counts, completion and partial results. A main ZIP batch recorded two ready photos and two `invalid_image` rejections. |
+| Retry and duplicate handling | PASS | A simulated temporary storage failure exercised idempotent retry. A repeated ZIP in a different album of the same event preserved the original placement and counted both photos as duplicates. |
+| Server-side RBAC and tenant isolation | PASS | Two-tenant tests denied foreign writes and reads. Guest photo and upload API requests returned 401 on the main stack. |
+| Client access authorization | PASS | Integration and Playwright verified ready-photo visibility, active event grants, and denial after visibility or invitation revocation. |
+| Responsive UI and accessibility | PASS | Playwright and axe covered 320, 768 and 1440 px for Admin upload and Client preview. Existing keyboard and portal checks passed. |
+| Phase 01–03 regressions | PASS | 24 backend tests, seven Phase 01 tests, disposable persistence and 11 Playwright tests passed. Lint, typecheck, formatting and the production build passed. |
+| Latest local Docker runtime | PASS | API, web, PostgreSQL, Redis, Celery worker and MinIO healthy. Main runtime used the exact browser-tested images and API and worker source hashes matched the workspace. |
+| Credentials and private datasets | PASS | Zero applicable matches in 228 Git-visible files, 275 reachable Git blobs, seven HTTP responses and 293 API/web log lines. Git ignore probes covered local secrets, private images, datasets and backups. |
+
+**Owner-reported manual evidence.** The owner confirmed that all Phase 04 manual Photo Upload & Processing checks succeeded. The main database and read-only MinIO probes corroborated persisted uploads and private object metadata. Codex direct live Google sign-in was **NOT RUN**.
+
+**Phase 04 CLOSED/PASS.** All 16 mandatory audit areas passed. The application was unchanged during closure. Phase 05 remains **NOT RUN** pending explicit approval.

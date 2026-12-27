@@ -29,10 +29,10 @@ async function checkCatalogLayout(
   }
 }
 
-test("organizer manages an event and album, participant redeems and loses revoked access", async ({
+test("organizer processes private photos and participant access follows explicit sharing and the invitation", async ({
   browser,
 }, testInfo) => {
-  test.setTimeout(145_000);
+  test.setTimeout(165_000);
   const baseURL = process.env.PIJAR_AUTH_BROWSER_URL;
   if (!baseURL)
     return test.skip(true, "Requires the isolated auth-browser Docker profile");
@@ -113,6 +113,42 @@ test("organizer manages an event and album, participant redeems and loses revoke
       admin.getByRole("heading", { name: "Pembukaan resmi" }),
     ).toBeVisible();
 
+    await admin.getByText("Unggah dan kelola foto", { exact: true }).click();
+    const input = admin.getByLabel("File foto", { exact: true });
+    await input.setInputFiles({
+      name: "synthetic.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAIAAAAUMWhjAAAAJElEQVR4nGNYHKhCU8QwasGoBaMWjFowasGoBaMWjFowNCwAAMX7SC60CEiiAAAAAElFTkSuQmCC",
+        "base64",
+      ),
+    });
+    await admin
+      .getByLabel("Saya memiliki izin untuk mengunggah dan memproses foto ini.")
+      .check();
+    const response = admin.waitForResponse(
+      (reply) =>
+        reply.url().endsWith("/uploads/images") &&
+        reply.request().method() === "POST",
+    );
+    await admin
+      .getByRole("button", { name: "Unggah foto", exact: true })
+      .click();
+    expect((await response).status()).toBe(202);
+    await expect(
+      admin.getByText("Foto · Selesai", { exact: true }),
+    ).toBeVisible({ timeout: 35_000 });
+    const managedThumbnail = admin.getByRole("img", { name: "Foto acara" });
+    await expect
+      .poll(() =>
+        managedThumbnail.evaluate(
+          (image: HTMLImageElement) => image.naturalWidth,
+        ),
+      )
+      .toBe(32);
+    await expect(admin.getByText("Khusus pengelola")).toBeVisible();
+    await checkCatalogLayout(admin, "admin-photo-upload", testInfo);
+
     await admin.getByRole("button", { name: "Buat undangan" }).click();
     const source = admin.getByLabel("Tautan undangan baru");
     await expect(source).toBeVisible();
@@ -163,6 +199,36 @@ test("organizer manages an event and album, participant redeems and loses revoke
       client.getByRole("button", { name: "Tambah album" }),
     ).toHaveCount(0);
     await checkCatalogLayout(client, "client-event", testInfo);
+    await client.getByText("Lihat foto album", { exact: true }).click();
+    await expect(
+      client.getByText("Belum ada foto yang dapat dilihat."),
+    ).toBeVisible();
+    await admin
+      .getByRole("button", { name: "Bagikan ke peserta", exact: true })
+      .click();
+    await expect(admin.getByText("Dibagikan ke peserta")).toBeVisible();
+    await client.reload();
+    await client.getByText("Lihat foto album", { exact: true }).click();
+    const participantThumbnail = client.getByRole("img", {
+      name: "Foto acara",
+    });
+    await expect
+      .poll(() =>
+        participantThumbnail.evaluate(
+          (image: HTMLImageElement) => image.naturalWidth,
+        ),
+      )
+      .toBe(32);
+    const previewUrl = await participantThumbnail.getAttribute("src");
+    expect(previewUrl).toBeTruthy();
+    if (!previewUrl) throw new Error("Expected participant thumbnail URL");
+    await checkCatalogLayout(client, "client-photo-preview", testInfo);
+    await admin
+      .getByRole("button", { name: "Sembunyikan", exact: true })
+      .click();
+    await expect(admin.getByText("Khusus pengelola")).toBeVisible();
+    expect((await clientContext.request.get(previewUrl)).status()).toBe(404);
+
     await client.getByRole("link", { name: "Kembali ke daftar acara" }).click();
     await client.getByRole("link", { name: "Pameran Fotografi Uji" }).click();
     await expect(

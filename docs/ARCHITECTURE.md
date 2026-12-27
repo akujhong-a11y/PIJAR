@@ -19,7 +19,7 @@ flowchart TD
 ```
 Modular monolith API with dedicated workers rather than many services. PostgreSQL and pgvector are one database. AI and file processing never run on the browser main thread. Web and mobile share API contracts.
 
-Phase 01 provisions Redis and runs one diagnostic Celery task. Phase 04 introduces ingestion jobs. Phase 05 adds licensed face indexing. See [ADR 0007](adr/0007-phase-01-local-runtime.md).
+The Phase 01 Redis/Celery diagnostic remains available. Phase 04 adds a Celery scheduler and bounded worker for uploads, thumbnails and cleanup. PostgreSQL owns job state, and Redis carries dispatch. A database lease prevents overlapping ingestions for the same database. The worker periodically reconciles abandoned and queued work. Phase 05 adds licensed face indexing. See [ADR 0007](adr/0007-phase-01-local-runtime.md).
 
 ## Phase 02 authentication boundary
 

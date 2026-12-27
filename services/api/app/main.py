@@ -9,6 +9,7 @@ from redis.retry import Retry
 from app.api.auth import router as auth
 from app.api.catalog import router as catalog
 from app.api.health import api_v1, health
+from app.api.photos import router as photos
 from app.core.config import Settings
 from app.core.database import make_engine
 from app.core.http import configure_http
@@ -59,4 +60,5 @@ def create_app(settings: Settings | None = None, *, oidc: GoogleOIDC | None = No
     app.include_router(api_v1)
     app.include_router(auth)
     app.include_router(catalog)
+    app.include_router(photos)
     return app

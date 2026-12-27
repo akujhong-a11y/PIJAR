@@ -46,17 +46,30 @@ Event reads accept `scope=all|managed|participant` with `all` as the default. Th
 
 An expired, revoked, exhausted or unavailable invitation returns 404 for a new redemption. Out-of-scope resources return a generic 404. Duplicate tenant slugs and attempts to issue an invitation before publishing return 409. Schema validation returns 422. Cookie writes require the exact origin. The web forwards only the catalog method and path allowlist under `/api/catalog`.
 
+## Implemented in Phase 04
+
+The Admin uploads to an existing scoped album. Uploads return HTTP 202 and PostgreSQL supplies status and counts. The same `Idempotency-Key` UUID and identical content return the existing batch. A changed request with the same key returns 409.
+
+| Method and route under `/api/v1` | Contract |
+|---|---|
+| `POST /albums/{id}/uploads/images` | Scoped ADMIN submits multipart `files` (1–10 JPEG/PNG), `attest=true` and optional `participant_visible=true`. |
+| `POST /albums/{id}/uploads/zip` | Same contract with one ZIP file. |
+| `GET /albums/{id}/uploads`, `GET /uploads/{id}` | Scoped ADMIN reads batch history or status, totals, ready/duplicate/rejected counts, attempts, sanitized error code and retry eligibility. |
+| `POST /uploads/{id}/retry` | Scoped ADMIN requeues the same recoverable batch within its retry window. Repeating a request while queued or running returns the same batch. |
+| `GET /albums/{id}/photos` | Paginated ready photos. The default participant scope requires a current grant to the published event and photo visibility. `scope=managed` requires an organization ADMIN grant. |
+| `PATCH /photos/{id}` | Scoped ADMIN sets `participant_visible` to a Boolean. |
+| `GET /photos/{id}/thumbnail` | Fetches the authorized JPEG thumbnail. Accepts the same scope as the list and rechecks access independently. |
+
+Lists use the existing UUID cursor envelope. Uploads cap request size at 40 MiB, each JPEG/PNG at 10 MiB, and ZIP at 32 MiB. The worker enforces up to 50 ZIP entries, 80 MiB expanded bytes, 100:1 compression ratio per file and 20 megapixels per image. Batch states are `receiving`, `queued`, `running`, `succeeded`, `partial` and `failed`. Retriable processing failures allow up to three attempts with a six-hour window after a recoverable failure. A terminal input failure needs a new upload. Next.js proxies the method/path allowlist under `/api/photos`. Protected responses use `no-store`. Object keys and original files are private. See [ingestion design](adr/0010-private-photo-ingestion.md).
+
 ## Planned application contracts
 
 Future business endpoints use `/api/v1` and JSON UTF-8. Authenticated web sessions use secure cookies. Mobile uses an appropriate OIDC/PKCE and secure session or token design. Business routes enforce role and scope on the server. Async jobs return 202 with a job ID, and retryable uploads/imports use idempotency keys. Use cursor pagination and explicit maximum limits.
 
 | Method & endpoint | Purpose | Access |
 |---|---|---|
-| POST /uploads/images | Upload batch | Admin |
-| POST /uploads/zip | Upload archive | Admin |
 | POST /imports/google-drive | Drive import | Admin |
 | GET /jobs/{id} | Job progress | Scoped admin |
-| POST /jobs/{id}/retry | Retry eligible job | Scoped admin |
 | POST /search/face | Submit own photo/consent within event | Active scoped client grant, including a separate grant for admins and superadmins |
 | GET /search/{id}/results | Candidate results | Active session owner with valid consent, client grant and per-photo permission |
 | GET /photos/{id} | Photo metadata and preview authorization | Photo permission |
@@ -69,4 +82,4 @@ Future business endpoints use `/api/v1` and JSON UTF-8. Authenticated web sessio
 | POST /privacy/deletion-request | Deletion request | Authenticated |
 
 ## Contracts
-Upload multipart event_id, album_id, files; ZIP multipart archive; return batch_id/job_id/status. Drive request source_url, event_id, album_id, import_mode(public/authorized); validate ownership and URL; no arbitrary URLs. Search multipart event_id, photo, consent_record_id; response search_id, status, expires_at; result items photo_id and allowed thumbnail reference, rank, pagination (no raw vector, no identity assertion). Apply tenant, event, consent and photo permissions before ranking and recheck current access before returning results or issuing preview/download links. Phase 06 defines empty, single and multiple eligible-result outcomes and the quality error. Phase 08 uses those outcomes for navigation. Job response state, processed/total, failed count and sanitized error summaries. Photo response includes authorized metadata and an expiring URL. Consent grant/revoke endpoints are to be designed in Phase 02/05 with the privacy workflow. Require verified consent before indexing or search.
+Drive request source_url, event_id, album_id, import_mode(public/authorized); validate ownership and URL; no arbitrary URLs. Search multipart event_id, photo, consent_record_id; response search_id, status, expires_at; result items photo_id and allowed thumbnail reference, rank, pagination (no raw vector, no identity assertion). Apply tenant, event, consent and photo permissions before ranking and recheck current access before returning results or issuing preview/download links. Phase 06 defines empty, single and multiple eligible-result outcomes and the quality error. Phase 08 uses those outcomes for navigation. Job response state, processed/total, failed count and sanitized error summaries. Photo response includes authorized metadata and an expiring URL. Consent grant/revoke endpoints are to be designed in Phase 02/05 with the privacy workflow. Require verified consent before indexing or search.

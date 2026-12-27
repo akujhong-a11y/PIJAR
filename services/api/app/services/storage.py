@@ -36,9 +36,22 @@ class ObjectStorage:
     def upload(self, key: str, content: bytes) -> None:
         self.client.put_object(Bucket=self.bucket, Key=key, Body=content)
 
+    def put(self, key: str, content, media_type: str) -> None:
+        self.client.put_object(Bucket=self.bucket, Key=key, Body=content, ContentType=media_type)
+
+    def open(self, key: str):
+        return closing(self.client.get_object(Bucket=self.bucket, Key=key)["Body"])
+
     def read(self, key: str) -> bytes:
-        with closing(self.client.get_object(Bucket=self.bucket, Key=key)["Body"]) as body:
+        with self.open(key) as body:
             return body.read()
+
+    def delete_prefix(self, prefix: str) -> None:
+        if not prefix.startswith(("development/photos/", "test/photos/")) or not prefix.endswith("/"):
+            raise ValueError("Invalid photo object prefix")
+        for page in self.client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=prefix):
+            for item in page.get("Contents", []):
+                self.delete(item["Key"])
 
     def delete(self, key: str) -> None:
         self.client.delete_object(Bucket=self.bucket, Key=key)

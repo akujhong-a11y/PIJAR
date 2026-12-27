@@ -15,7 +15,7 @@ Design web-first with mobile-friendly flows. Guest landing communicates value an
 | --- | --- | --- |
 | SUPERADMIN | Platform overview, API status section and existing `/status` page, readable platform access, profile and logout | Organization, account, service and audit views in Phase 10. |
 | ADMIN | Active organizations, `/admin/events`, scoped event detail with album and invitation sections, profile and logout | Uploads in Phase 04, Drive imports in Phase 07, operations dashboard in Phase 09. |
-| CLIENT | Participant home, `/client/events`, invited event detail, profile and logout | Event-scoped search and photo views in their roadmap phases. |
+| CLIENT | Participant home, `/client/events`, invited event detail with authorized album previews, profile and logout | Search, photo detail and downloads in their roadmap phases. |
 
 Publish links for future capabilities once their authorized destinations are available. The current organizer sidebar links to existing memberships. A link scrolls to organization details within the current workspace.
 

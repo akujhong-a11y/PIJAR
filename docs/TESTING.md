@@ -113,6 +113,41 @@ docker compose up -d --no-build --no-deps --wait api web
 
 The owner reported completing the Phase 03 manual walkthrough on 2026-12-27 WIB. The closure audit records the scope of that report, the isolated browser evidence and the read-only observations from the main stack. Use the checklist above when rerunning manual acceptance. [Closure matrix](../VALIDATION.md#phase-03--event-and-album-management)
 
+## Phase 04 commands
+
+Run the combined backend suite against the disposable auth database before starting its browser worker. The tests exercise image/ZIP ingestion, tenant and photo authorization, private MinIO data, upload limits, malformed or unsafe ZIP entries, deduplication and retry. The storage fault is injected in the isolated integration test to exercise the retry boundary.
+
+```powershell
+docker compose --profile test build api phase02-tests phase01-tests
+docker compose build web
+docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py integration/test_phase04.py
+docker compose --profile test run --rm --no-deps -T phase01-tests
+python scripts/test_db_persistence.py
+docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser up -d --no-build --wait auth-browser-api auth-browser-web auth-browser-worker
+
+Push-Location apps/web
+$env:PIJAR_WEB_TEST_URL = 'http://localhost:3102'
+$env:PIJAR_AUTH_BROWSER_URL = 'http://localhost:3102'
+$env:PIJAR_TEST_GOOGLE_UNCONFIGURED = '1'
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run format
+npm.cmd test -- --output <temp-dir>
+Pop-Location
+```
+
+Playwright sends a synthetic PNG through the production web proxy and polls actual upload state while Celery processes it. The fixture account checks private and shared states, thumbnail delivery, visibility revocation, and the existing invitation flow. Its Redis broker uses a separate logical database. The worker connects to disposable PostgreSQL and confines its objects to the test namespace. The test browser does not use live Google sign-in.
+
+### Phase 04 manual walkthrough
+
+The owner reported completing the Phase 04 manual checks on 2026-12-27 WIB. The closure matrix records this report alongside separate automated and read-only runtime evidence, including the completed synthetic JPEG/PNG ZIP probe. Use the checklist below for later reruns. [Closure matrix](../VALIDATION.md#phase-04--photo-upload-pipeline)
+
+1. Sign in as an authorized organization ADMIN and open `/admin/events`. Open an event and an album, then select **Unggah dan kelola foto**.
+2. Use authorized or synthetic JPEG/PNG files and a small ZIP. Confirm the authority checkbox. Leave participant visibility unchecked on the first upload. Observe queued/running state and the server's final counts.
+3. Upload a copy in the same event. Verify the duplicate count and the original photo's album and visibility. Confirm that an unsupported file or ZIP receives clear feedback.
+4. Share a ready photo with participants. Sign in as an invited CLIENT, open `/client/events`, select the published event, then **Lihat foto album**. Confirm only shared photos appear. Hide a photo or revoke its invitation and reload to verify that access ends.
+5. Repeat from a narrow viewport and with the keyboard. Observe any retry action after a recoverable failure. Keep filenames, photo contents, invitation tokens and session details out of the report.
+
 ## AI evaluation
 Record artifact hash/version, dataset split and number of identities/pairs, threshold, quality rules and failures. Precision=TP/(TP+FP), Recall=TP/(TP+FN), F1=2PR/(P+R), FMR=false accepts/impostor attempts, FNMR=false rejects/genuine attempts. Define denominators and unknown/no-face handling; include ranking recall@K and error cases. Measure actual p50/p95 end-to-end search including query preprocessing, not just DB time. No simulated numbers as actual performance.
 

@@ -1,9 +1,18 @@
-from celery import Celery
+import logging
+import os
 
-from app.core.config import QueueSettings
+from celery import Celery
+from celery.exceptions import SoftTimeLimitExceeded
+
+from app.core.config import QueueSettings, Settings
+from app.core.database import make_engine
+from app.services.photo_jobs import run_ingestion
+from app.services.storage import ObjectStorage
 
 settings = QueueSettings()
-celery_app = Celery("pijar", broker=settings.redis_url(0), backend=settings.redis_url(1))
+broker_db = int(os.environ.get("PIJAR_WORKER_BROKER_DB", "0"))
+celery_app = Celery("pijar", broker=settings.redis_url(broker_db), backend=settings.redis_url(broker_db + 1))
+logger = logging.getLogger(__name__)
 celery_app.conf.update(
     task_default_queue="pijar.diagnostics",
     accept_content=["json"],
@@ -23,9 +32,32 @@ celery_app.conf.update(
     worker_hijack_root_logger=False,
     task_soft_time_limit=5,
     task_time_limit=10,
+    beat_schedule={
+        "drain-photo-ingestion": {
+            "task": "pijar.photos.drain",
+            "schedule": 5,
+            "options": {"expires": 5},
+        },
+    },
 )
 
 
 @celery_app.task(name="pijar.diagnostics.worker_probe", max_retries=2)
 def worker_probe() -> dict[str, str]:
     return {"status": "completed", "source": "celery-worker"}
+
+
+@celery_app.task(name="pijar.photos.drain", ignore_result=True, soft_time_limit=100, time_limit=110)
+def drain_photos() -> None:
+    config = Settings()
+    engine = make_engine(config)
+    storage = ObjectStorage(config)
+    try:
+        run_ingestion(engine, storage)
+    except SoftTimeLimitExceeded:
+        logger.warning("Photo ingestion reached its time limit")
+    except Exception as exc:
+        logger.error("Photo ingestion interrupted: %s", type(exc).__name__)
+    finally:
+        storage.close()
+        engine.dispose()

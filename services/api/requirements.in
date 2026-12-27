@@ -3,10 +3,12 @@ boto3==1.45.8
 celery[redis]==5.7.0
 fastapi==0.168.5
 httpx==0.29.0
+pillow==13.0.0
 psycopg[binary]==3.3.11
 pyjwt[crypto]==2.15.1
 pydantic==2.14.4
 pydantic-settings==2.16.4
+python-multipart==0.0.37
 redis==8.2.1
 sqlalchemy==2.1.10
 uvicorn==0.58.0

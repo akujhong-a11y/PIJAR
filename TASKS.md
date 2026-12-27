@@ -70,9 +70,11 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [x] Record the owner's manual walkthrough and close Phase 03 as **CLOSED/PASS** on 2026-12-27 WIB. [Acceptance matrix](VALIDATION.md#phase-03--event-and-album-management)
 
 ## Phase 04 — Photo Upload Pipeline
-- [ ] Implement approved scope: Multiple upload, ZIP, storage privat, thumbnail, deduplikasi dan jobs.
-- [ ] Verify: Uji fixture lokal, batas ukuran, traversal, ZIP bomb, MIME palsu, retry idempotent.
-- [ ] Record evidence, acceptance status and explicit next-phase approval.
+- [x] Verify Phase 03 CLOSED/PASS and clean checkpoint `dd3ebcf` before implementation.
+- [x] Implement JPEG/PNG and ZIP uploads, private MinIO storage, Celery processing, thumbnails, deduplication and scoped Admin/Client album integration.
+- [x] Verify validation, upload limits, ZIP safety, migration and persistence, retry, tenant isolation and Phase 01–03 regressions.
+- [x] Apply the forward migration and verify the latest API, web and worker images on the main local stack.
+- [x] Record the owner's manual test report and close Phase 04 as **CLOSED/PASS** on 2026-12-27 WIB. Phase 05 requires explicit approval. [Acceptance matrix](VALIDATION.md#phase-04--photo-upload-pipeline)
 
 ## Phase 05 — AI Face Indexing
 - [ ] Implement approved scope: Seleksi model berlisensi, deteksi, quality gate, embedding dan evaluasi.

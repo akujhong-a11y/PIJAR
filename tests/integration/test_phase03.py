@@ -12,6 +12,7 @@ import httpx
 import pytest
 from alembic import command
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 from pydantic import SecretStr
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
@@ -122,7 +123,7 @@ def test_reversible_catalog_migration_preserves_identity(database, identities):
     finally:
         migrate(config, "head")
     with engine.connect() as conn:
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0003_event_and_album"
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == ScriptDirectory.from_config(config).get_current_head()
         assert conn.scalar(text("SELECT to_regclass('event_invitations') IS NOT NULL"))
 
 

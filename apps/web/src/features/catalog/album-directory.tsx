@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import { PhotoAlbum } from "@/features/photos/photo-album";
 import { albumSchema, catalog, pageSchema, writeCatalog } from "./catalog-http";
 import {
   CatalogForm,
@@ -52,6 +53,7 @@ export function AlbumDirectory({
                   <h3 className="font-bold [overflow-wrap:anywhere]">
                     {album.title}
                   </h3>
+                  <PhotoAlbum albumId={album.id} admin={admin} />
                   {admin && (
                     <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                       <details className="min-w-0 max-w-full">

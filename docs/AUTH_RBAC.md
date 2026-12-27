@@ -39,7 +39,7 @@ These commands run under the local migration operator account. The application/A
 
 ## Phase 03 event access
 
-FastAPI grants `event:manage` through active ADMIN membership of an active organization. It checks this scope for event, album and invitation changes. Participants with an active redeemed grant can read the published event and its albums. Revoking or expiring an invitation ends access granted by it. SUPERADMIN can read a specific event through a separate invitation or a matching organization ADMIN membership. The slug and resource UUID select metadata but do not grant access. The event grant currently permits event and album metadata reads. Photo access remains governed by its own roadmap criteria.
+FastAPI grants `event:manage` through active ADMIN membership of an active organization. It checks this scope for event, album and invitation changes. Participants with an active redeemed grant can read the published event and its albums. Revoking or expiring an invitation ends access granted by it. SUPERADMIN can read a specific event through a separate invitation or a matching organization ADMIN membership. The slug and resource UUID select metadata but do not grant access. The Phase 04 participant thumbnail endpoint additionally requires a ready photo with explicit participant visibility. Only a managing organization ADMIN may toggle visibility, submit an upload or retry a batch. The photo's audience and current published event grant are rechecked on every preview. A global SUPERADMIN role adds no catalog or photo grant.
 
 ## Planned product capabilities
 
