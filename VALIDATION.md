@@ -124,3 +124,25 @@ Date 2026-12-27 WIB. Working tree on `main` at `a09d479`, Windows PowerShell, No
 - **Owner-reported live testing** — 21/21 checks for ZF, Akujhong and the designated campus account on `http://localhost:3100`, reaffirmed during the audit. The read-only database independently confirmed account records, roles and successful Google logins. The most recent login observed for the campus account was 12:14:31 WIB. Live browser progression is attributed to the owner. Codex direct Google OAuth completion is **NOT RUN**.
 
 **Phase 02 CLOSED/PASS — 22/22 mandatory criteria.** No remaining Phase 02 blocker. Phase 03 is ready for separate owner approval and remains **NOT RUN**. See [commands and checkpoint record](PROGRESS.md#phase-02i-closure-audit).
+
+## Phase 03 — Event and Album Management
+
+2026-12-27 WIB. Baseline `9dd99b0` on `main` and `origin/main`. The [closure progress record](PROGRESS.md#phase-03-closure-audit) lists the commands and artifacts.
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Event and album management | PASS | Isolated PostgreSQL integration verified scoped creation, reads, updates and deletion. Playwright completed the ADMIN forms and participant album view. The owner reported exercising event and album management. |
+| Event lifecycle and publication | PASS | API tests exercised draft, published and archived states, rejected an invalid state, and denied participants access to archived events. Browser fixtures published an event. The owner reported exercising publication. |
+| Invitation and participant access | PASS | Disposable API tests covered expiry, revocation, use limits under concurrent redemption and idempotent retry. Slugs confer no access. Playwright verified QR rendering, redemption and loss of reads after revocation. The owner reported exercising invitations and Client access. |
+| Migration and persistence | PASS | `0003_event_and_album` downgraded and upgraded in the disposable database while preserving Phase 02 identity and membership. The main database reports the expected revision, retained catalog and audit rows, and the three composite tenant foreign keys. The disposable PostgreSQL restart test preserved a synthetic record. |
+| Server-side RBAC and tenant isolation | PASS | API tests cover active scoped ADMIN writes, cross-tenant rejection, invalid or missing sessions, Client read-only access and no automatic catalog grant for SUPERADMIN. Cookie writes require the expected origin. The owner reported access restriction checks. |
+| Admin and Client integration | PASS | Same-image Playwright verified the Admin catalog, generated invitation and Client event and album view. The owner reported testing the corresponding flows on the local stack. |
+| Input validation and error handling | PASS | API tests cover empty fields, invalid slugs and status, duplicate slugs, invalid invitation limits and generic unavailable-resource responses. Browser tests cover empty and revoked-access states. |
+| Responsive UI and accessibility | PASS | Playwright checked catalog views at 320, 768 and 1440 px for overflow and axe violations. The regression suite covered the existing responsive layouts and keyboard navigation. |
+| Phase 01 and 02 regression | PASS | Seven Phase 01 tests plus disposable persistence, 21 combined backend tests and 11 Playwright tests passed. Lint, typecheck and Prettier passed. Phase 02 OAuth fixtures are separate from the live sign-in evidence. |
+| Latest local Docker runtime | PASS | Six main services healthy. API readiness and web-to-API status returned 200. Guest catalog reads returned 401. Main web and API matched the production build from runtime synchronization and the independently inspected browser test images. |
+| Credential and sensitive-data security | PASS | Zero applicable findings in 216 Git-visible files, 227 reachable historical blobs, seven HTTP responses and 423 sampled API and web log lines. Git ignore probes cover local secrets, database backups, personal images and private datasets. The test suite verified invitation digest storage and omission of raw tokens from audit records and listing responses. |
+
+**Manual evidence reported by the owner.** The owner confirmed completing the walkthrough for events, albums, publication, invitations, Client access and access restrictions. The read-only database audit corroborated catalog writes, redemption and revocation. Codex direct live Google sign-in was **NOT RUN**.
+
+**Phase 03 CLOSED/PASS.** All 11 mandatory audit areas passed. No product changes or manual retest were required for closure. Phase 04 remains **NOT RUN** pending explicit approval.

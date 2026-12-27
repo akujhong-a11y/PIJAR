@@ -8,7 +8,8 @@ PIJAR merupakan rancangan platform web dan mobile untuk menemukan dokumentasi pr
 - Blueprint: v1.0 (draft perencanaan, 26 Desember 2026).
 - Versi produk target: v1.0.0; pengembangan awal v0.1.0 direncanakan.
 - Phase 00 selesai dengan acceptance **PASS**, disimpan di `main` pada commit `fdd7427`. Bukti historis tersedia di [VALIDATION.md](VALIDATION.md).
-- Phase 01 selesai dengan acceptance **PASS** pada `9834bbe`. Phase 02 **CLOSED/PASS** dengan 22/22 kriteria audit terpenuhi, termasuk laporan pengguna atas 21/21 pengujian manual pada build terbaru `localhost:3100`. Phase 03 siap diajukan untuk persetujuan tersendiri. [Matriks validasi](VALIDATION.md#phase-02i--closure-audit) · [Catatan audit](PROGRESS.md#phase-02i-closure-audit)
+- Phase 01 selesai dengan acceptance **PASS** pada `9834bbe`. Phase 02 **CLOSED/PASS** dengan 22/22 kriteria audit dan laporan pengguna atas 21/21 pengujian manual. [Matriks validasi](VALIDATION.md#phase-02i--closure-audit) · [Catatan audit](PROGRESS.md#phase-02i-closure-audit)
+- Phase 03 aktif di stack lokal `localhost:3100`. Admin membuka **Kelola acara** dari portal Admin. CLIENT membuka **Lihat acara saya** untuk melihat acara yang diizinkan. Phase 03 **CLOSED/PASS** pada 2026-12-27 WIB setelah audit dan laporan pengujian manual pengguna. Phase 04 menunggu persetujuan eksplisit. [Matriks penutupan](VALIDATION.md#phase-03--event-and-album-management)
 
 ## Mulai di Windows / VS Code
 Prasyarat: Git, Docker Desktop dalam mode Linux/WSL2, dan Python 3.13. Untuk pengujian web di host, gunakan Node 24, npm 11 dan Chrome atau Edge.

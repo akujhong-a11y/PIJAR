@@ -28,19 +28,30 @@ FastAPI assigns `X-Request-ID`. Errors use `{"error":{"code":"...","message":"..
 
 Responses use `Cache-Control: no-store`. Protected operations use 401 for an absent, invalid, revoked or expired session and 403 for denied permission or request origin. Cookie-authenticated mutations require the exact configured web `Origin`. Auth throttling returns 429 with `Retry-After`. Browser sign-in, callback and session actions are forwarded by Next.js under `/api/auth`. See [operational and bootstrap instructions](AUTH_RBAC.md).
 
+## Implemented in Phase 03
+
+Event reads accept `scope=all|managed|participant` with `all` as the default. The server applies the chosen scope to the current session. Event lists also accept an optional `org_id`. Lists accept `after` (the previous page's UUID cursor) and `limit` (1–100, default 25), returning `{items, next}`. The cursor is null after the final item.
+
+| Method and route under `/api/v1` | Contract |
+|---|---|
+| `GET /events`, `GET /events/{id}` | List or read allowed event metadata. A participant grant must be active and the event must be published. |
+| `POST /events` | Scoped ADMIN creates a draft with `org_id`, `title`, `slug` and optional `description`. Returns 201. |
+| `PATCH /events/{id}` | Scoped ADMIN updates title, slug, description or status. Status accepts `draft`, `published` or `archived`. |
+| `DELETE /events/{id}` | Scoped ADMIN deletes an event and its Phase 03 children. Returns 204. |
+| `GET /events/{id}/albums`, `POST /events/{id}/albums` | Scoped read and scoped ADMIN creation. The write body contains `title`. |
+| `PATCH /albums/{id}`, `DELETE /albums/{id}` | Scoped ADMIN edits the title or deletes the album. |
+| `GET /events/{id}/invitations`, `POST /events/{id}/invitations` | Scoped ADMIN lists invitation metadata or creates an invitation for a published event. `valid_hours` is 1–168 and `usage_limit` is 1–100. The creation response returns the opaque token once. |
+| `DELETE /events/{id}/invitations/{invitation_id}` | Scoped ADMIN revokes an invitation. Grants from that invitation stop authorizing reads. Returns 204. |
+| `POST /invitations/redeem` | An authenticated visitor submits `{token}` and receives the authorized event. Repeating redemption while the grant is active does not consume another use. |
+
+An expired, revoked, exhausted or unavailable invitation returns 404 for a new redemption. Out-of-scope resources return a generic 404. Duplicate tenant slugs and attempts to issue an invitation before publishing return 409. Schema validation returns 422. Cookie writes require the exact origin. The web forwards only the catalog method and path allowlist under `/api/catalog`.
+
 ## Planned application contracts
 
 Future business endpoints use `/api/v1` and JSON UTF-8. Authenticated web sessions use secure cookies. Mobile uses an appropriate OIDC/PKCE and secure session or token design. Business routes enforce role and scope on the server. Async jobs return 202 with a job ID, and retryable uploads/imports use idempotency keys. Use cursor pagination and explicit maximum limits.
 
 | Method & endpoint | Purpose | Access |
 |---|---|---|
-| GET /events | Allowed event list | Scoped client/admin |
-| POST /events | Create event | Admin |
-| GET/PATCH/DELETE /events/{id} | Read/update/delete | Read scoped; mutate admin |
-| GET/POST /events/{id}/albums | List/create albums | Scoped read/admin write |
-| PATCH/DELETE /albums/{id} | Modify album | Admin |
-| POST /events/{id}/invitations | Create limited invitation | Admin |
-| POST /invitations/redeem | Redeem scoped invitation | Authenticated |
 | POST /uploads/images | Upload batch | Admin |
 | POST /uploads/zip | Upload archive | Admin |
 | POST /imports/google-drive | Drive import | Admin |

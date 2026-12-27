@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Building2, Check, ChevronRight } from "lucide-react";
 import type { Profile } from "@/lib/auth-contract";
 import { WorkspaceTopbar } from "./workspace-topbar";
@@ -52,6 +53,12 @@ export function AdminWorkspace({ profile }: { profile: Profile }) {
               <h1 className="text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl">
                 Area penyelenggara
               </h1>
+              <Link
+                href="/admin/events"
+                className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4"
+              >
+                Kelola acara
+              </Link>
             </header>
             <section aria-labelledby="admin-organization" className="space-y-3">
               <div className="space-y-1.5">

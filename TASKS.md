@@ -62,10 +62,12 @@ Canonical acceptance details: docs/ROADMAP.md. Check only with verified evidence
 - [x] Record the owner's 21/21 live report, corroborate the three accounts with read-only evidence and close Phase 02 as PASS against the full [22-criterion matrix](VALIDATION.md#phase-02i--closure-audit).
 
 ## Phase 03 — Event & Album Management
-- [ ] Obtain explicit owner approval to begin Phase 03 after Phase 02 acceptance.
-- [ ] Implement approved scope: CRUD event/album, undangan dan event access.
-- [ ] Verify: Integration test CRUD, validasi state, invitation dan cross-tenant.
-- [ ] Record evidence, acceptance status and explicit next-phase approval.
+- [x] Obtain explicit owner approval to begin Phase 03 after Phase 02 acceptance. Verify the clean checkpoint `9dd99b0` on `main` and `origin/main`.
+- [x] Implement event and album CRUD, invitation link and QR, redemption and participant access.
+- [x] Verify CRUD, state validation, invitation expiry and revocation, and cross-tenant rejection. Run migration, browser, accessibility and regression suites.
+- [x] Record implementation evidence and the open manual acceptance gate.
+- [x] Activate Phase 03 on the authorized local runtime. Verify the forward migration, catalog routes, and preserved OAuth and membership configuration.
+- [x] Record the owner's manual walkthrough and close Phase 03 as **CLOSED/PASS** on 2026-12-27 WIB. [Acceptance matrix](VALIDATION.md#phase-03--event-and-album-management)
 
 ## Phase 04 — Photo Upload Pipeline
 - [ ] Implement approved scope: Multiple upload, ZIP, storage privat, thumbnail, deduplikasi dan jobs.

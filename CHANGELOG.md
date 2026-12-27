@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Phase 03 Event & Album Management
+
+- Added scoped event and album management for active organization admins, protected participant event pages, and invitation links and QR codes.
+- Added reversible Alembic revision `0003_event_and_album` with tenant foreign keys, event grants, invitation limits and scoped API permissions.
+- Added invitation redemption and revocation checks, management audit entries, and isolated API and browser coverage.
+- Activated Phase 03 on the authorized local runtime with the forward migration and new API and web containers. Verified the catalog routes and preserved Google OAuth settings, roles and memberships.
+- Closed Phase 03 as **CLOSED/PASS** on 2026-12-27 WIB. Recorded the owner's manual report separately from the automated suites, confirmed the active runtime and database, and completed the credential and sensitive-data audit.
+
 ## Unreleased — Phase 02 Authentication & RBAC
 
 - Added a reversible PostgreSQL identity migration for accounts, sessions, roles, permissions, tenant memberships and audit records.

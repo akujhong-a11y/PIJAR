@@ -2,7 +2,11 @@
 
 Phase 01 applies `0001_enable_pgvector`. Phase 02 adds `0002_identity_and_rbac`, creating `users`, `oauth_accounts`, `sessions`, `roles`, `permissions`, `role_permissions`, `organizations`, `organization_members` and `audit_logs`. Role and permission codes are string keys. Other Phase 02 entities use UUIDs or composite keys. The Google account link uses a unique provider/subject pair, with at most one Google link per account. Sessions have unique digests, UTC expiry and revocation, and indexes for user and expiry. Memberships require valid account, organization and role references. The application role receives column-scoped grants, configured using `PIJAR_APP_USER` in the migration service. It cannot change global roles or delete audit rows.
 
-Phase 02 downgrade removes its identity tables and leaves pgvector installed. Use this downgrade only on disposable databases. Use a reviewed backup and recovery procedure before considering a downgrade on any database with user records. Remaining business tables below are the logical design for later phases.
+Phase 02 downgrade removes its identity tables and leaves pgvector installed. Use this downgrade only on disposable databases. Use a reviewed backup and recovery procedure before considering a downgrade on any database with user records.
+
+Phase 03 revision `0003_event_and_album` adds `events`, `albums`, `event_invitations` and `gallery_access` plus `event:manage` on the scoped ADMIN role. Events enforce a unique tenant/slug pair, title and status checks. Composite foreign keys preserve the same organization and event through albums, invitations and grants. Invitation digests are unique. Usage counts are bounded, and an active event grant is identified by event, account and permission. Active grant and event-child indexes support scoped reads. Application grants permit catalog CRUD and limited updates to invitation and access fields.
+
+Deleting an event removes its Phase 03 children. A Phase 03 downgrade drops the four tables and its permission while preserving Phase 02 identities and memberships. Test downgrade on a disposable database. Retention configuration and photo-level grants remain in their roadmap phases.
 
 PostgreSQL + pgvector. UUID IDs, UTC timestamps, explicit FK, unique constraints, status checks. Tenant-owned entities carry org_id; event-owned entities carry event_id and org_id. Composite FKs enforce parent scope. Use soft deletion only where justified by retention; biometric removal requires actual deletion/reconciliation. Table names are canonical proposals.
 
@@ -16,7 +20,7 @@ PostgreSQL + pgvector. UUID IDs, UTC timestamps, explicit FK, unique constraints
 | role_permissions | role_code, permission_code, composite PK |
 | organizations | id, slug, name, status, created_at. Quotas are planned. |
 | organization_members | org_id, user_id, role_code (CLIENT/ADMIN), status and created_at with composite identity |
-| events | org_id, id, title, slug, status, retention_at; unique(org_id,slug) |
+| events | org_id, id, title, slug, description, status, created_at; unique(org_id,slug) |
 | albums | org_id,event_id,id,title |
 | photos | org_id,event_id,album_id,id, original_key, thumbnail_key, sha256, dimensions, status |
 | photo_faces | org_id,event_id,photo_id,id, bbox, quality, consent eligibility, status |
@@ -24,8 +28,8 @@ PostgreSQL + pgvector. UUID IDs, UTC timestamps, explicit FK, unique constraints
 | upload_batches | org_id,event_id,id, uploader_id, source, status, totals |
 | import_jobs | org_id,event_id,batch_id,id, source_type, idempotency_key, state, attempts |
 | indexing_jobs | org_id,event_id,photo_id,id, model_id,model_version, state, attempts |
-| gallery_access | org_id,event_id,user_id,permission, expiration, revoked_at; unique(event_id,user_id,permission) |
-| event_invitations | org_id,event_id, token_hash, expiration, revoked_at, usage_limit |
+| gallery_access | org_id,event_id,user_id,invitation_id,permission, expires_at, revoked_at; unique(event_id,user_id,permission) |
+| event_invitations | org_id,event_id,id,token_hash,expires_at,revoked_at,usage_limit,used_count |
 | search_sessions | org_id,event_id,user_id,id,status, expires_at; no permanent selfie/vector |
 | favorites | user_id,photo_id,org_id,event_id; unique(user_id,photo_id) |
 | download_logs | user_id,photo_id,event_id,org_id,at,outcome |

@@ -37,6 +37,10 @@ The [Phase 02I closure audit](../VALIDATION.md#phase-02i--closure-audit) records
 
 These commands run under the local migration operator account. The application/API does not expose the bootstrap command. Mobile authentication and secure device storage are planned for Phase 14. Event/photo permissions and retention workflows remain in their roadmap phases.
 
+## Phase 03 event access
+
+FastAPI grants `event:manage` through active ADMIN membership of an active organization. It checks this scope for event, album and invitation changes. Participants with an active redeemed grant can read the published event and its albums. Revoking or expiring an invitation ends access granted by it. SUPERADMIN can read a specific event through a separate invitation or a matching organization ADMIN membership. The slug and resource UUID select metadata but do not grant access. The event grant currently permits event and album metadata reads. Photo access remains governed by its own roadmap criteria.
+
 ## Planned product capabilities
 
 Clients, admins and superadmins sign in through Google OIDC. Unauthenticated guests can access public pages and invitation entry points in the initial release. Separate login from optional Drive authorization. Use verified provider subject as stable account link, not email alone; avoid automatic unsafe account linking. Validate issuer, audience, expiry, signature, nonce/state and PKCE as appropriate. Web sessions use secure HttpOnly SameSite cookies, expiry/revocation and CSRF protection for writes; mobile secure storage and approved native OIDC flow. Require reauth for sensitive admin changes; never trust frontend roles.

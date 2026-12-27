@@ -1,6 +1,64 @@
 # PIJAR Progress
 
-Date 2026-12-27 (WIB). Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe` on `main`. Phase 02 is **CLOSED/PASS** with 22 of 22 mandatory audit criteria met. Phase 03–17 are **NOT RUN**. Phase 03 is ready for separate owner approval.
+Date 2026-12-27 WIB. Phase 00 and Phase 01 closed with **PASS** at `fdd7427` and `9834bbe`. Phase 02 is **CLOSED/PASS**. Phase 03 started from clean checkpoint `9dd99b0` on `main` and `origin/main`. Phase 03 is **CLOSED/PASS**. Phase 04–17 are **NOT RUN**. [Phase 03 acceptance matrix](VALIDATION.md#phase-03--event-and-album-management)
+
+## Phase 03 implementation
+
+The Phase 02 stack was healthy at the checkpoint. [ADR 0009](docs/adr/0009-event-access.md) records the Phase 03 decisions. Event and album writes use an active ADMIN grant in the owning organization. The participant path requires a current event grant. Invitation links and QR use the same opaque token. Creation, redemption, revocation and scoped writes are audited with resource IDs. The fragment-based invitation flow preserves the token in the same tab through sign-in.
+
+Alembic `0003_event_and_album` adds `events`, `albums`, `event_invitations` and `gallery_access` plus the scoped `event:manage` permission. Composite foreign keys enforce tenant ownership. The event lock serializes redemption and event changes. The isolated test runs exercise upgrade and downgrade while preserving Phase 02 identity rows. Phase 03 changes are in the source and isolated stack. The [manual checklist](docs/TESTING.md#manual-acceptance-on-the-local-stack) records how to activate and exercise them locally when approved.
+
+The first Playwright run passed the ten prior browser cases and reached the correct revoked-access message in the new case. The assertion also matched the Next.js route announcer. Scoped the assertion to the main content and reran the suite.
+
+| Check | Actual command and result |
+|---|---|
+| Frontend lint, typecheck and formatting | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run format` from `apps/web` **PASS**. |
+| Production build | `docker compose --profile test config --quiet` and `docker compose --profile test build web api phase01-tests phase02-tests` **PASS**. Next.js generated the Admin, participant and invitation routes. |
+| Host backend unit tests | `..\..\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests` from `services/api` **PASS**, 3 tests in 7.28 s. |
+| Phase 02 and 03 API integration | `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py` **PASS**, 21 tests in 7.26 s. Includes the signed OAuth return to `/invite`, tenant CRUD, validation, authorization, concurrency and migration boundaries. |
+| Phase 01 regression | `docker compose --profile test run --rm --no-deps -T phase01-tests` **PASS**, 7 tests in 6.10 s. `python scripts/test_db_persistence.py` **PASS** on the disposable PostgreSQL service. |
+| Playwright and accessibility | `npm.cmd test -- --output <temp-dir>` with `PIJAR_WEB_TEST_URL` and `PIJAR_AUTH_BROWSER_URL` set to `http://localhost:3102` and `PIJAR_TEST_GOOGLE_UNCONFIGURED=1` **PASS**, 11 tests in 41.0 s. `npm.cmd test -- tests/catalog.spec.ts --output <temp-dir>` **PASS**, 1 test in 13.9 s, with an added check for dark and light pixels in the QR canvas. |
+| Git and main-stack scope | `git -c core.autocrlf=false diff --check` **PASS**. Main web, API and database container identities match the Phase 02 checkpoint runtime. A read-only query still reports primary migration `0002_identity_and_rbac`. |
+
+Browser reports and screenshots are under `pijar-phase03-final-82b63cba` and `pijar-phase03-qr-d924d688` in the Windows temp directory. At the implementation checkpoint, manual testing with real accounts and the final acceptance audit were **NOT RUN**. See the [Phase 03 validation matrix](VALIDATION.md#phase-03--event-and-album-management).
+
+### Phase 03 files
+
+- Backend. `services/api/alembic/versions/0003_event_and_album.py`; under `services/api/app/`, `api/catalog.py`, `api/auth.py`, `core/http.py`, `main.py`, `models/catalog.py`, `schemas/catalog.py` and `services/catalog.py`.
+- Web routes. `apps/web/src/app/admin/events/page.tsx`, `admin/events/[id]/page.tsx`, `api/catalog/[...segments]/route.ts`, `client/events/page.tsx`, `client/events/[id]/page.tsx` and `invite/page.tsx`, relative to `apps/web/src/app/` after the first path.
+- Web components. Under `apps/web/src/features/catalog/`, `album-directory.tsx`, `catalog-controls.tsx`, `catalog-http.ts`, `catalog-pages.tsx`, `catalog-style.ts`, `event-details.tsx`, `event-directory.tsx`, `event-fields.tsx`, `invitation-entry.tsx` and `invitation-panel.tsx`. Also `apps/web/src/features/auth/admin-workspace.tsx`, `client-workspace.tsx` in the same directory, `apps/web/src/lib/auth-contract.ts`, and `apps/web/package.json` and its lockfile.
+- Tests. `apps/web/tests/catalog.spec.ts`, `tests/integration/test_phase02.py` and `tests/integration/test_phase03.py`.
+- Documentation. `README.md`, `PROMPT.md`, `TASKS.md`, `PROGRESS.md`, `CHANGELOG.md`, `VALIDATION.md`, and under `docs/`, `API_SPEC.md`, `ARCHITECTURE.md`, `AUTH_RBAC.md`, `DATABASE.md`, `ROADMAP.md`, `TESTING.md`, `UI_UX_GUIDELINES.md`, `adr/README.md` and `adr/0009-event-access.md`.
+
+## Phase 03 local runtime verification
+
+2026-12-27 WIB. The owner authorized synchronizing the local stack. The working tree already contained the catalog API, the event and album pages, `Kelola acara` on `/admin` and `Lihat acara saya` on `/client`. The main containers still served Phase 02. `/admin/events`, `/client/events` and `/api/v1/events` returned HTTP 404, and PostgreSQL was at `0002_identity_and_rbac` with the four catalog tables absent.
+
+Docker Engine `29.10.2`, Compose `v5.8.1` and `docker compose config --quiet` passed. `docker compose build api web` built the current working tree. `docker compose run --rm --no-deps migrate alembic upgrade 0003_event_and_album` applied the forward migration. `docker compose up -d --no-build --no-deps --force-recreate --wait --wait-timeout 110 api web` activated API image `105efc1c9a86` and web image `64e71acb73b5` with Next.js build `ixn4Ex4B_gWQudESrGbWF`. All six primary services were healthy. The database, cache, MinIO, worker and existing startup job container identities matched the pre-run snapshot. All four catalog tables were present, and `event:manage` was assigned to scoped ADMIN. The existing ADMIN membership remained active, and user IDs, assigned roles, account statuses and memberships matched the pre-migration snapshot. Google OAuth remained enabled with `http://localhost:3100/api/auth/google/callback`, and the `.env` checksum matched.
+
+Primary HTTP and guest browser probes **PASS**. FastAPI readiness, web-to-API status and OpenAPI returned 200. Event, album and catalog proxy reads without a session returned 401. The browser now recognizes `/admin/events` and `/client/events`, redirects visitors without a session to login, and shows the enabled Google button. `/invite` is served on the public web origin. The authenticated event and album flows use the same images on the isolated browser stack. The main catalog started with zero events and albums.
+
+The combined Phase 02 and 03 backend command in [Phase 03 commands](docs/TESTING.md#phase-03-commands) passed 21 tests in 9.22 s on the disposable database. All 28 running API and Alembic source files matched the working tree. With both browser test URLs on `http://localhost:3102`, `npm.cmd test -- --output <runtime-evidence-dir>` passed 11 tests in 2.2 min. The identical-image browser run covered Admin event and album management, QR, Client invitation redemption and rejection after revocation, navigation, RBAC, responsive layout and accessibility. The new screenshots are in the Windows temp directory `pijar-phase03-runtime-4f462b88`. The two browser test services were stopped after verification.
+
+**Local runtime verification PASS.** At this checkpoint, manual testing with existing accounts and the closure audit were pending. Codex direct completion of the Google provider flow was **NOT RUN**.
+
+## Phase 03 closure audit
+
+2026-12-27 WIB. Reviewed the working tree and Git-visible additions against Phase 02 checkpoint `9dd99b0`. The owner reported completion of the manual event, album, publication, invitation, Client access and access restriction checks on the updated local stack. The report is recorded as owner evidence. The automated Google flows use fixtures. Codex direct live Google sign-in was **NOT RUN**.
+
+| Check | Actual command and result |
+|---|---|
+| Frontend | `npm.cmd run lint`, `npm.cmd run typecheck` and `npm.cmd run format` from `apps/web` **PASS**. The initial invocation `npm.cmd run format:check` was absent from package scripts. The repository's `format` script completed successfully. |
+| Backend, migration and Phase 02 regression | `docker compose --profile test run --rm --no-deps -T phase02-tests python -m pytest -q -p no:cacheprovider tests integration/test_phase02.py integration/test_phase03.py` **PASS**, 21 tests in 8.57 s. Upgrade and downgrade ran against the disposable auth database. |
+| Phase 01 regression and persistence | `docker compose --profile test run --rm --no-deps -T phase01-tests` **PASS**, 7 tests in 7.59 s. `python scripts/test_db_persistence.py` **PASS** after restarting only `postgres-test`. |
+| Browser and accessibility | `docker compose -f compose.yaml -f compose.auth-test.yaml --profile auth-browser start --wait --wait-timeout 90 auth-browser-api auth-browser-web` followed by `npm.cmd test -- --output <temp-dir>` from `apps/web` **PASS**, 11 tests in 2.1 min. Both browser test URLs used `http://localhost:3102` with `PIJAR_TEST_GOOGLE_UNCONFIGURED=1`. Catalog checks covered 320, 768 and 1440 px and axe. The Phase 02 cases checked the portal layouts, navigation and keyboard behavior. |
+| Compose and production build | `docker compose config --quiet`, `docker compose ps`, `docker inspect` and HTTP health and guest probes **PASS**. Reused the prior successful `docker compose build api web` for the exact images still running on the main stack and used in the browser rerun. The 28 API and Alembic file hashes matched the working tree. |
+| Database and audit | Read-only `psql` through `docker compose exec -T postgres` **PASS**. The main database reports `0003_event_and_album` and pgvector 0.8.3. It has one published event, one album, two invitations and two participant grant rows. Audit actions include event and album creation, event updates, two redemptions and a revocation. The three composite foreign keys are present. The active organization ADMIN grant is retained and `event:manage` belongs to ADMIN. The API role has insert-only audit privileges. |
+| Git and credential audit | `git -c core.autocrlf=false diff --check 9dd99b0`, `git -c core.autocrlf=false diff --cached --check` and `git check-ignore --no-index` probes **PASS**. A local Python scan used `git ls-files`, `git rev-list --objects --all`, `git cat-file`, seven HTTP responses and `docker compose logs --no-color --since 60m api web`. It returned zero applicable findings. |
+
+Main runtime at `http://localhost:3100` serves API image `105efc1c9a86` and web image `64e71acb73b5`, with Next.js build `ixn4Ex4B_gWQudESrGbWF`. The API, web, PostgreSQL, Redis, Celery worker and MinIO were healthy. The API readiness and web status returned 200, and catalog requests without a session returned 401 through both API and web. Google OAuth configuration reports enabled. Browser reports and synthetic screenshots are in the Windows temp directory `pijar-phase03-closure-a961f97b`. The two isolated browser services were stopped after testing.
+
+**Decision — Phase 03 CLOSED/PASS.** No application changes were needed during closure and no mandatory blocker remains. Review `git status --short --untracked-files=all` and the Phase 03 diff from `9dd99b0`, including the new files, before a manual Git checkpoint. Phase 04 requires explicit approval.
 
 ## Phase 02I closure audit
 
@@ -260,4 +318,4 @@ The running web and API bind to `http://localhost:3100` and `http://localhost:81
 
 ## Git checkpoint
 
-`main` remains at `9834bbe`. Review `git status --short --untracked-files=all` and `git diff --check` before creating a manual checkpoint. Phase 03 requires explicit owner approval following Phase 02 live verification.
+`main` and the local `origin/main` reference remain at `9dd99b0`. Review the Phase 03 working tree and its untracked files before creating a manual checkpoint. Phase 04 requires explicit approval.

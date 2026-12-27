@@ -82,11 +82,11 @@ export function ClientWorkspace({ profile }: { profile: Profile }) {
               pada profil.
             </p>
             <Link
-              href="/profile"
+              href="/client/events"
               prefetch={false}
               className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-bold underline underline-offset-4"
             >
-              Lihat profil <ArrowRight size={16} aria-hidden />
+              Lihat acara saya <ArrowRight size={16} aria-hidden />
             </Link>
           </div>
         </div>

@@ -24,7 +24,7 @@ from app.services.membership import MembershipNotFound, set_membership
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"], responses={
     401: {"model": ErrorResponse}, 403: {"model": ErrorResponse},
 })
-DESTINATIONS = {"/profile", "/client", "/admin", "/superadmin"}
+DESTINATIONS = {"/profile", "/client", "/admin", "/superadmin", "/invite"}
 PORTALS: tuple[Portal, ...] = ("client", "admin", "superadmin")
 FLOW_SECONDS = 600
 
@@ -90,6 +90,8 @@ def login_destination(principal: Principal, requested: str | None = None) -> str
     ]
     if "profile:read" in principal.permissions:
         destinations.append("/profile")
+    if requested == "/invite":
+        return requested
     if requested is not None and requested in destinations:
         return requested
     return destinations[0] if destinations else "/access-denied"

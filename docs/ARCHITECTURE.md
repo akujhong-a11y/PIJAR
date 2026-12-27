@@ -25,6 +25,10 @@ Phase 01 provisions Redis and runs one diagnostic Celery task. Phase 04 introduc
 
 Next.js provides same-origin browser access to the explicitly forwarded login, callback and session actions. FastAPI exchanges the authorization code with Google, checks the provider signature and identity claims, and returns HttpOnly cookies through Next.js. Redis stores the one-time browser transaction and rate counters. PostgreSQL persists the account, session digest, roles, active organization memberships and audit events. Portal server components request the backend permission decision on each protected render. See [ADR 0008](adr/0008-web-oidc-sessions.md).
 
+## Phase 03 event boundary
+
+The FastAPI catalog applies organization scope or an event-specific participant grant to each read. Organization writes require active ADMIN membership. Event-row locks serialize mutations and invitation redemption. An exact-origin check protects writes under the same-origin Next.js proxy. Invitations share a token-bearing `/invite` fragment as a link or local QR, retain the token in the same tab through Google sign-in, and redeem it in a POST body. The event grant is bound to the invitation's expiry and revocation status. See [ADR 0009](adr/0009-event-access.md).
+
 ## Phase 01 local topology
 
 ```mermaid
@@ -52,4 +56,4 @@ Upload creates batch and job with idempotency key â†’ staging private storage â†
 Health endpoints distinguish process liveness/dependency readiness. Structured logs contain request/job identifiers, status and durations only, never secrets or biometric payloads. Metrics on jobs, latency, DB, storage. CPU inference baseline, horizontal workers if validated. Backups include relational DB and objects with deletion reconciliation, recovery tested before production.
 
 ## Repository boundaries
-apps/web/src/{app,components,features,hooks,lib,services,styles,types}; apps/mobile/{lib/core,lib/features,lib/shared,test}; services/api/{app,alembic,tests}; services/ai-worker/{worker,tests}; packages/{ui,contracts,config}; tests/{integration,e2e,performance,security}; infrastructure/{docker,nginx,database,monitoring,deployment}. The active implementation covers Phase 01 infrastructure and Phase 02 web identity, authorization and portals. Share API contracts across clients.
+apps/web/src/{app,components,features,hooks,lib,services,styles,types}; apps/mobile/{lib/core,lib/features,lib/shared,test}; services/api/{app,alembic,tests}; services/ai-worker/{worker,tests}; packages/{ui,contracts,config}; tests/{integration,e2e,performance,security}; infrastructure/{docker,nginx,database,monitoring,deployment}. The implementation covers infrastructure, web identity and portals, and the Phase 03 event catalog. Share API contracts across clients.

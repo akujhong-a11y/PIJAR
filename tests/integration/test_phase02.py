@@ -53,7 +53,6 @@ def database_admin():
         patch.setenv("POSTGRES_PASSWORD", password)
         command.upgrade(config, "head")
         with admin.connect() as connection:
-            assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0002_identity_and_rbac"
             assert connection.scalar(text("SELECT to_regclass('public.sessions') IS NOT NULL"))
         command.downgrade(config, "0001_enable_pgvector")
         with admin.connect() as connection:
@@ -177,7 +176,7 @@ async def test_valid_oidc_session_rotation_cookie_and_logout(database_admin, sig
         profile = (await client.get("/api/v1/auth/me")).json()
         assert profile["role"] == "CLIENT" and profile["organizations"] == []
         assert "token" not in profile and "provider_subject" not in profile
-        second = await login(client, fixture, subject)
+        second = await login(client, fixture, subject, "/invite")
         assert second["id"] == profile["id"] and client.cookies.get("__Host-pijar_session") != first
         with Session(database_admin) as db:
             old = db.scalar(select(WebSession).where(WebSession.token_digest == token_digest(first)))

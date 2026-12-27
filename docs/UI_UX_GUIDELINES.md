@@ -14,10 +14,12 @@ Design web-first with mobile-friendly flows. Guest landing communicates value an
 | Portal | Phase 02 navigation | Planned additions |
 | --- | --- | --- |
 | SUPERADMIN | Platform overview, API status section and existing `/status` page, readable platform access, profile and logout | Organization, account, service and audit views in Phase 10. |
-| ADMIN | Active organization links to the membership details in `/admin`, profile and logout | Events and albums in Phase 03, uploads in Phase 04, Drive imports in Phase 07, operations dashboard in Phase 09. |
-| CLIENT | Participant home, access section in `/client`, profile and logout | Authorized event entry, event-scoped search and photo views in their roadmap phases. |
+| ADMIN | Active organizations, `/admin/events`, scoped event detail with album and invitation sections, profile and logout | Uploads in Phase 04, Drive imports in Phase 07, operations dashboard in Phase 09. |
+| CLIENT | Participant home, `/client/events`, invited event detail, profile and logout | Event-scoped search and photo views in their roadmap phases. |
 
 Publish links for future capabilities once their authorized destinations are available. The current organizer sidebar links to existing memberships. A link scrolls to organization details within the current workspace.
+
+Phase 03 uses the `/invite` entry with a token fragment on the shared link and QR. The browser retains the pending token in the same tab during Google sign-in. Event and album management use the existing workspaces and confirmation before deletion.
 
 ## Interaction
 Admin upload center shows image/ZIP/Drive tabs, validated constraints, progress by actual job state, accessible retry and cancellation where safe. Admin dashboard prioritizes event readiness, failures, storage and access. Superadmin uses operational tables, filters and real service health, with confirmation of sensitive operations and audit. No biometric browser. Mobile prioritizes camera permission, local picker, minimal payloads, reconnect and clear expired sessions. Desktop sidebar collapses at narrow widths; no horizontal scroll except relevant data tables. Gallery 24–48 items per fetch proposed, optimized thumbnails and on-demand originals. Test public/empty/loading/error/success/forbidden states, screen readers, keyboard, high zoom, 320px+ and representative tablet/desktop widths.

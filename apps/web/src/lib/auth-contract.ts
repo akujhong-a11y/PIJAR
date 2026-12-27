@@ -23,7 +23,7 @@ export const profileContract = z.object({
 
 export type Profile = z.infer<typeof profileContract>;
 
-const returnPaths = ["/profile", "/client", "/admin", "/superadmin"];
+const returnPaths = ["/profile", "/client", "/admin", "/superadmin", "/invite"];
 
 export function safeDestination(
   value: string | string[] | undefined,

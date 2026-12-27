@@ -34,7 +34,8 @@ def configure_http(app: FastAPI) -> None:
             failure = type(exception).__name__
             response = error_response(request, 500, "internal_error", "Request failed")
         response.headers["X-Request-ID"] = request.state.request_id
-        if request.url.path.startswith("/api/v1/auth/"):
+        private_paths = ("/api/v1/auth", "/api/v1/events", "/api/v1/albums", "/api/v1/invitations")
+        if any(request.url.path == path or request.url.path.startswith(path + "/") for path in private_paths):
             response.headers["Cache-Control"] = "no-store"
             response.headers["Referrer-Policy"] = "no-referrer"
         logger.log(
